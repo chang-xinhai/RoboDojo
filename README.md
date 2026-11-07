@@ -148,7 +148,34 @@ ordinary RGB keeps its current RTX settings.
 Projection uses Isaac Sim's official `StructuredLightCamera`. Its output models
 visible-spectrum illumination displayed in grayscale; it is not a spectral NIR
 sensor model. Ordinary RGB and GT optical-Z depth retain their definitions.
-Depth reconstruction and tactile sensing are not included.
+
+### Optional fingertip tactile capture
+
+Add `--tactile` to `scripts/robodojo.sh eval` or `client` with the dual X5
+profile. Use `--structured-light` alongside it to capture stereo IR at the same
+physics state. Both flags are off by default. For custom runners, set
+`camera.tactile.enabled: true` and select the regular RGB and optical-Z depth
+annotators as needed.
+
+The `tactile` observation maps `left_finger_0`, `left_finger_1`,
+`right_finger_0`, and `right_finger_1` to:
+
+- `rgb`, a 320×240 (height × width) uint8 Taxim image with three RGB channels.
+- `indentation`, a float32 optical height map in metres on the same pixel grid.
+- `contact`, a boolean for a visible surface within the virtual gel layer.
+
+The 6×8 mm optical patch follows each original inner jaw. Its virtual gel
+reference is 0.6 mm in front of the jaw. The native RTX depth cameras sample
+current surface geometry for both rigid and PhysX FEM objects. The observation
+models visible optical indentation. The original jaw still supplies mechanical
+contact, and the camera's near plane can hide surfaces at or beyond that jaw.
+Evaluation records four tactile RGB video streams. The observation exposes the
+raw indentation to downstream consumers.
+
+Isaac Lab's GelSight R1.5 calibration downloads on first use. To use a local
+copy, set `ROBODOJO_TACTILE_CALIBRATION_ROOT` to the directory containing
+`gelsight_r15_data/bg.jpg` and `gelsight_r15_data/polycalib.npz`. Custom runners
+can set `camera.tactile.calibration_root` to the same directory.
 
 ## 🗂️ Repository Structure
 

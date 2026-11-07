@@ -115,8 +115,7 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
             self.end_flag = [False] * self.num_envs
             self.take_action_cnt = [0] * self.num_envs
             # Per-env streaming video writers: {env_idx: {camera_key: writer}}.
-            # Replaces the old full-episode frame cache; only vision frames are
-            # streamed to disk as they arrive instead of buffered in RAM.
+            # Stream image frames to disk as they arrive.
             self.video_writers: dict[int, dict[str, VideoStreamWriter]] = {}
             self.episode_nums = self.num_envs
             self.unstable_nums = 0
@@ -873,38 +872,40 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
             return [idx for idx in range(self.num_envs) if not self.end_flag[idx]]
 
         def _stream_vision(self, env_idx, frame):
-            """Append ordinary RGB and optional grayscale stereo to video streams.
+            """Append ordinary RGB, optional grayscale stereo, and tactile RGB.
 
             Writers are created lazily and finalized with the episode outcome.
             Stereo streams use three identical channels for the existing encoder;
             the observation retains the original single-channel arrays.
             """
-            vision = frame.get("vision") if isinstance(frame, dict) else None
-            if not vision:
+            vision = frame.get("vision", {})
+            tactile = frame.get("tactile", {})
+            if not vision and not tactile:
                 return
             writers = self.video_writers.setdefault(env_idx, {})
             fps = self.obs_manager.collect_freq
+            streams = {f"tactile_{pad}": data["rgb"] for pad, data in tactile.items()}
             for cam_key, cam_data in vision.items():
                 if not isinstance(cam_data, dict):
                     continue
-                streams = {cam_key: cam_data.get("color")}
+                streams[cam_key] = cam_data.get("color")
                 for eye, gray in cam_data.get("structured_light", {}).items():
                     if eye not in ("left", "right"):
                         continue
                     if gray.ndim != 2 or gray.dtype != np.uint8:
                         raise ValueError(f"Structured-light {cam_key}/{eye} must be a uint8 grayscale image.")
                     streams[f"{cam_key}_ir_{eye}"] = np.repeat(gray[..., None], 3, axis=-1)
-                for stream_key, color in streams.items():
-                    if color is None:
-                        continue
-                    color = np.ascontiguousarray(color)
-                    if color.ndim != 3 or color.shape[2] not in (3, 4):
-                        continue
-                    if stream_key not in writers:
-                        height, width, channels = color.shape
-                        tmp_path = os.path.join(self._stream_dir, f"env{env_idx}_{stream_key}.tmp.mp4")
-                        writers[stream_key] = VideoStreamWriter(tmp_path, height, width, channels, fps=fps)
-                    writers[stream_key].append(color)
+            for stream_key, color in streams.items():
+                if color is None:
+                    continue
+                color = np.ascontiguousarray(color)
+                if color.ndim != 3 or color.shape[2] not in (3, 4):
+                    continue
+                if stream_key not in writers:
+                    height, width, channels = color.shape
+                    tmp_path = os.path.join(self._stream_dir, f"env{env_idx}_{stream_key}.tmp.mp4")
+                    writers[stream_key] = VideoStreamWriter(tmp_path, height, width, channels, fps=fps)
+                writers[stream_key].append(color)
 
         def _sweep_stream_dir(self):
             """Remove orphan temp videos left by a previous hard kill/crash."""

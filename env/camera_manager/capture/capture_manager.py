@@ -18,7 +18,7 @@ class CaptureManager:
     dictionaries are retained in ``info``. No depth reconstruction is performed.
     """
 
-    def __init__(self, num_envs: int, config, camera_manager: CameraManager, device: torch.device):
+    def __init__(self, num_envs: int, config, camera_manager: CameraManager, robot_manager, device: torch.device):
         self.num_envs = num_envs
         self.camera_manager = camera_manager
         self.sim = None
@@ -26,15 +26,29 @@ class CaptureManager:
         sl_config = config.get("structured_light", {}) or {}
         if sl_config.get("enabled", False):
             from env.camera_manager.structured_light import StructuredLightManager
+
             self.structured_light = StructuredLightManager(sl_config, camera_manager)
+        self.tactile = None
+        tactile_config = config.get("tactile", {}) or {}
+        if tactile_config.get("enabled", False):
+            from env.camera_manager.capture.tactile_capture import TactileCapture
+
+            self.tactile = TactileCapture(tactile_config, robot_manager)
 
     def scene_configs(self, ordinary_configs):
-        return {} if self.structured_light is None else self.structured_light.scene_configs(ordinary_configs)
+        configs = {}
+        if self.structured_light is not None:
+            configs.update(self.structured_light.scene_configs(ordinary_configs))
+        if self.tactile is not None:
+            configs.update(self.tactile.scene_configs())
+        return configs
 
     def initialize(self, sim):
         self.sim = sim
         if self.structured_light is not None:
             self.structured_light.bind(sim.scene)
+        if self.tactile is not None:
+            self.tactile.bind(sim)
 
     def capture(self, render: Callable[[], None], passes: int = 1):
         """Render and refresh cameras through public APIs without advancing physics.
@@ -52,6 +66,8 @@ class CaptureManager:
                 if not camera.is_initialized:
                     raise RuntimeError(f"Camera {camera.cfg.prim_path} is not initialized.")
                 camera.update(0.0, force_recompute=True)
+        if self.tactile is not None:
+            self.tactile.capture()
         if self.structured_light is not None:
             self.structured_light.capture(render)
 
@@ -80,8 +96,12 @@ class CaptureManager:
         """Sensors are invalidated by scene/CameraManager.reset, with no reattach."""
         if self.structured_light is not None:
             self.structured_light.reset()
+        if self.tactile is not None:
+            self.tactile.reset()
 
     def destroy(self):
         if self.structured_light is not None:
             self.structured_light.destroy()
+        if self.tactile is not None:
+            self.tactile.destroy()
         self.sim = None

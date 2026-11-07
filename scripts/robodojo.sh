@@ -97,7 +97,8 @@ run_eval() {
   local eval_num="${EVAL_NUM:-}"
   local structured_light="${ROBODOJO_STRUCTURED_LIGHT:-false}"
   local structured_light_pattern="${ROBODOJO_STRUCTURED_LIGHT_PATTERN:-}"
-  local sl_env=()
+  local capture_env=()
+  local tactile="${ROBODOJO_TACTILE:-false}"
   local dry_run="false"
 
   while [[ $# -gt 0 ]]; do
@@ -117,6 +118,7 @@ run_eval() {
       --eval-num) need_value "$@"; eval_num="$2"; shift 2 ;;
       --structured-light) structured_light="true"; shift ;;
       --structured-light-pattern) need_value "$@"; structured_light_pattern="$2"; shift 2 ;;
+      --tactile) tactile="true"; shift ;;
       --dry-run) dry_run="true"; shift ;;
       -h|--help)
         cat <<'EOF'
@@ -139,6 +141,7 @@ Common options:
   --eval-env ENV        Simulator conda env (default: RoboDojo)
   --structured-light    Enable optional structured-light capture
   --structured-light-pattern PATH  Local pattern file (requires --structured-light)
+  --tactile             Enable four-fingertip optical tactile capture
   --dry-run             Print command without running it
 
 Split / multi-machine: use `robodojo.sh server` + `robodojo.sh client` (see docs/SPLIT_EVAL.md).
@@ -163,7 +166,7 @@ EOF
       structured_light_pattern="${PWD}/${structured_light_pattern}"
     fi
   fi
-  sl_env=("ROBODOJO_STRUCTURED_LIGHT=${structured_light}" "ROBODOJO_STRUCTURED_LIGHT_PATTERN=${structured_light_pattern}")
+  capture_env=("ROBODOJO_STRUCTURED_LIGHT=${structured_light}" "ROBODOJO_STRUCTURED_LIGHT_PATTERN=${structured_light_pattern}" "ROBODOJO_TACTILE=${tactile}")
   if [[ "${structured_light}" == "true" ]]; then
     printf '[robodojo] structured-light enabled; pattern=%q\n' "${structured_light_pattern:-gemini335L}"
   fi
@@ -216,7 +219,7 @@ EOF
 
   if [[ "${dry_run}" == "true" ]]; then
     printf '[robodojo eval] dry-run: '
-    if [[ "${structured_light}" == "true" ]]; then printf 'env %q %q ' "${sl_env[@]}"; fi
+    if [[ "${structured_light}" == "true" || "${tactile}" == "true" ]]; then printf 'env %q %q %q ' "${capture_env[@]}"; fi
     printf 'bash %q' "${ROOT_DIR}/scripts/internal/run_policy_eval.sh"
     printf ' %q' "${policy_dir}"
     printf ' %q' "${eval_args[@]}"
@@ -227,7 +230,7 @@ EOF
   local start_sec end_sec elapsed_sec
   start_sec="$(date +%s)"
   (
-    env "${sl_env[@]}" bash "${ROOT_DIR}/scripts/internal/run_policy_eval.sh" "${policy_dir}" "${eval_args[@]}"
+    env "${capture_env[@]}" bash "${ROOT_DIR}/scripts/internal/run_policy_eval.sh" "${policy_dir}" "${eval_args[@]}"
   )
   end_sec="$(date +%s)"
   elapsed_sec=$((end_sec - start_sec))
@@ -372,7 +375,8 @@ run_client() {
   local limit=""
   local structured_light="${ROBODOJO_STRUCTURED_LIGHT:-false}"
   local structured_light_pattern="${ROBODOJO_STRUCTURED_LIGHT_PATTERN:-}"
-  local sl_env=()
+  local capture_env=()
+  local tactile="${ROBODOJO_TACTILE:-false}"
   local dry_run="false"
 
   while [[ $# -gt 0 ]]; do
@@ -403,6 +407,7 @@ run_client() {
       --limit) need_value "$@"; limit="$2"; shift 2 ;;
       --structured-light) structured_light="true"; shift ;;
       --structured-light-pattern) need_value "$@"; structured_light_pattern="$2"; shift 2 ;;
+      --tactile) tactile="true"; shift ;;
       --dry-run) dry_run="true"; shift ;;
       -h|--help)
         cat <<'EOF'
@@ -443,6 +448,7 @@ Common options:
   --limit NUM            Batch mode task limit after filtering
   --structured-light    Enable optional structured-light capture
   --structured-light-pattern PATH  Local pattern file (requires --structured-light)
+  --tactile             Enable four-fingertip optical tactile capture
   --dry-run              Print the resolved eval_policy.sh command without running it
 EOF
         return 0
@@ -465,7 +471,7 @@ EOF
       structured_light_pattern="${PWD}/${structured_light_pattern}"
     fi
   fi
-  sl_env=("ROBODOJO_STRUCTURED_LIGHT=${structured_light}" "ROBODOJO_STRUCTURED_LIGHT_PATTERN=${structured_light_pattern}")
+  capture_env=("ROBODOJO_STRUCTURED_LIGHT=${structured_light}" "ROBODOJO_STRUCTURED_LIGHT_PATTERN=${structured_light_pattern}" "ROBODOJO_TACTILE=${tactile}")
   if [[ "${structured_light}" == "true" ]]; then
     printf '[robodojo] structured-light enabled; pattern=%q\n' "${structured_light_pattern:-gemini335L}"
   fi
@@ -539,7 +545,7 @@ EOF
     if [[ "${dry_run}" == "true" ]]; then
       batch_args+=(--dry-run)
     fi
-    env "${sl_env[@]}" bash "${ROOT_DIR}/scripts/internal/smoke_all_tasks.sh" "${batch_args[@]}"
+    env "${capture_env[@]}" bash "${ROOT_DIR}/scripts/internal/smoke_all_tasks.sh" "${batch_args[@]}"
     return $?
   fi
 
@@ -581,6 +587,7 @@ EOF
       printf ' --structured-light'
       if [[ -n "${structured_light_pattern}" ]]; then printf ' --structured-light-pattern %q' "${structured_light_pattern}"; fi
     fi
+    if [[ "${tactile}" == "true" ]]; then printf ' --tactile'; fi
     printf '\n'
     return 0
   fi
@@ -595,7 +602,7 @@ EOF
     echo "[robodojo client]   - the port is correct and not blocked by a firewall" >&2
   fi
 
-  env "${sl_env[@]}" bash "${ROOT_DIR}/scripts/eval_policy.sh" "${client_args[@]}"
+  env "${capture_env[@]}" bash "${ROOT_DIR}/scripts/eval_policy.sh" "${client_args[@]}"
 }
 
 run_sweep() {

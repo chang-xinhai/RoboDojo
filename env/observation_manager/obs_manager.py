@@ -92,8 +92,7 @@ class ObsManager:
             self.capture_manager.capture(self.env.render, passes=self.capture_render_passes)
 
     def get_obs(self, env_idx_list=None):  # batch
-        if env_idx_list is None:
-            env_idx_list = range(self.num_envs)
+        env_idx_list = range(self.num_envs) if env_idx_list is None else list(env_idx_list)
         obs = dict()
         for env_idx in env_idx_list:
             obs[env_idx] = dict()
@@ -159,6 +158,11 @@ class ObsManager:
                         obs[env_idx]["vision"].setdefault(role, {})["structured_light"] = (
                             structured_light.observation(env_idx, role)
                         )
+
+            tactile = self.capture_manager.tactile
+            if tactile is not None:
+                for env_idx in env_idx_list:
+                    obs[env_idx]["tactile"] = tactile.observation(env_idx)
 
             if self.collect_intrinsic_matrix or self.collect_extrinsic_matrix:
                 for ith in range(self.camera_manager.num_cams):

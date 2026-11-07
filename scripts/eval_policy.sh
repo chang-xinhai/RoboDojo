@@ -29,10 +29,13 @@ policy_server_url=""
 extra_args=()
 structured_light="${ROBODOJO_STRUCTURED_LIGHT:-false}"
 structured_light_pattern="${ROBODOJO_STRUCTURED_LIGHT_PATTERN:-}"
-sl_args=()
+tactile="${ROBODOJO_TACTILE:-false}"
+capture_args=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --tactile)
+      tactile="true"; shift ;;
     --structured-light)
       structured_light="true"; shift ;;
     --structured-light-pattern)
@@ -81,10 +84,13 @@ if [[ -n "${structured_light_pattern}" ]]; then
   fi
 fi
 if [[ "${structured_light}" == "true" ]]; then
-  sl_args+=(--structured-light)
+  capture_args+=(--structured-light)
   if [[ -n "${structured_light_pattern}" ]]; then
-    sl_args+=(--structured-light-pattern "${structured_light_pattern}")
+    capture_args+=(--structured-light-pattern "${structured_light_pattern}")
   fi
+fi
+if [[ "${tactile}" == "true" ]]; then
+  capture_args+=(--tactile)
 fi
 
 for var_name in root_dir task_name env_cfg_type device_id policy_name port; do
@@ -175,7 +181,7 @@ while : ; do
     --seed "$seed" \
     --host "$host" \
     --headless \
-    "${sl_args[@]}" \
+    "${capture_args[@]}" \
     "${extra_args[@]}" \
     "$@"
   rc=$?

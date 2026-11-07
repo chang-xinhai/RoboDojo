@@ -63,10 +63,13 @@ parser.add_argument("--seed", type=int, required=True, help="policy seed for eva
 
 parser.add_argument("--structured-light", action="store_true", help="Enable optional structured-light capture.")
 parser.add_argument("--structured-light-pattern", type=str, help="Local pattern file; requires --structured-light.")
+parser.add_argument("--tactile", action="store_true", help="Enable optional four-fingertip optical tactile capture.")
 
 # Preserve RoboDojo's evaluation CLI; these are public Kit launcher configuration inputs.
 parser.add_argument("--headless", action="store_true", help="Run without a viewport.")
-parser.add_argument("--enable_cameras", action="store_true", help="Enable camera outputs (always enabled for evaluation).")
+parser.add_argument(
+    "--enable_cameras", action="store_true", help="Enable camera outputs (always enabled for evaluation)."
+)
 add_launcher_args(parser)
 args_cli = parser.parse_args()
 if args_cli.structured_light_pattern:
@@ -330,11 +333,17 @@ def main():
     OmegaConf.update(env_cfg, "eval_cfg.num_envs", num_envs, force_add=True)
     env_cfg = process_randomization(env_cfg)
     env_cfg, eval_num = process_config(env_cfg, task_name=task_name)
-    # Some task profiles replace camera configuration in process_config.
+    # Apply optional sensors after task profiles select their camera configuration.
     if args_cli.structured_light:
         OmegaConf.update(env_cfg, "camera.structured_light.enabled", True, force_add=True)
         if args_cli.structured_light_pattern:
-            OmegaConf.update(env_cfg, "camera.structured_light.pattern", args_cli.structured_light_pattern, force_add=True)
+            OmegaConf.update(
+                env_cfg, "camera.structured_light.pattern", args_cli.structured_light_pattern, force_add=True
+            )
+    if args_cli.tactile:
+        OmegaConf.update(env_cfg, "camera.tactile.enabled", True, force_add=True)
+        if calibration_root := os.environ.get("ROBODOJO_TACTILE_CALIBRATION_ROOT"):
+            OmegaConf.update(env_cfg, "camera.tactile.calibration_root", calibration_root, force_add=True)
 
     if os.environ.get("EVAL_NUM"):
         _env_eval_num = os.environ.get("EVAL_NUM")
@@ -464,8 +473,9 @@ if __name__ == "__main__":
     from isaaclab_physx.physics import PhysxCfg
 
     with launch_simulation(SimulationCfg(device=args_cli.device, physics=PhysxCfg()), args_cli):
-        import omni.kit.app
         from omegaconf import OmegaConf
+        import omni.kit.app
+
         from env.global_configs import *
         from src.eval_client.eval_env import create_eval_env
         from utils.cluttered_generator import UnStableError

@@ -56,6 +56,7 @@ class TaskEnv(BaseEnv):
             self.num_envs,
             self.capture_config,
             self.camera_manager,
+            self.robot_manager,
             self.device,
         )
 
