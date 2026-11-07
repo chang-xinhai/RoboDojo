@@ -43,14 +43,5 @@ def seed_everywhere(seed: int = -1) -> int:
     Returns:
         The seed used for random generator.
     """
-    # set seed for replicator
-    try:
-        import omni.replicator.core as rep
-
-        rep.set_global_seed(seed)
-    except ModuleNotFoundError:
-        pass
-    random.seed(seed)
-    np.random.seed(seed)
-    # set seed for torch and other libraries
+    # Task randomization uses these generators, independent of stage-owned graphs.
     set_seed(seed)
