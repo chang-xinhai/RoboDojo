@@ -34,6 +34,9 @@ class TactileCapture:
         self._renderer = None
         self._frames = {}
         self._scene_keys = {}
+        self.force_enabled = bool(config.get("force_enabled", True))
+        self.force_sensors = {}
+        self._clock = None
         # Leave clearance to the opposite jaw at empty closure (~0.807 mm).
         self.thickness_m = float(config.get("gel_thickness_m", 0.0006))
         self.camera_distance_m = float(config.get("camera_distance_m", 0.010))
@@ -108,6 +111,13 @@ class TactileCapture:
                 )
                 cfg.validate_config()
                 configs[key] = cfg
+                if self.force_enabled:
+                    from isaaclab.sensors import ContactSensorCfg
+
+                    configs[f"force_{name}"] = ContactSensorCfg(
+                        prim_path=spec["parent_path"], update_period=0.0, track_pose=True,
+                        track_friction_forces=True, max_contact_data_count_per_prim=0,
+                    )
         return configs
 
     @staticmethod
@@ -141,6 +151,11 @@ class TactileCapture:
 
         self._frames.clear()
         self.cameras = {name: sim.scene[key] for name, key in self._scene_keys.items()}
+        self._clock = sim.sim
+        self.force_sensors = {name: sim.scene[f"force_{name}"] for name in self.cameras} if self.force_enabled else {}
+        for name, sensor in self.force_sensors.items():
+            if not sensor.is_initialized or sensor.num_instances != self.num_envs:
+                raise RuntimeError(f"Contact sensor for {name} was not initialized for all environments.")
         for name, camera in self.cameras.items():
             if not camera.is_initialized or camera.num_instances != self.num_envs:
                 raise RuntimeError(f"Optical tactile camera {name} is not initialized for all environments.")
@@ -169,6 +184,11 @@ class TactileCapture:
         if not self.cameras:
             raise RuntimeError("Bind optical tactile cameras before capture.")
         frames = {}
+        if self.force_enabled:
+            from env.camera_manager.capture.fingertip_force import read_pad_force
+
+            step = self._clock.get_physics_step_count()
+            time_s = step * self._clock.get_physics_dt()
         for name, camera in self.cameras.items():
             camera.update(0.0, force_recompute=True)
             depth = camera.data.output["distance_to_image_plane"].torch[..., 0]
@@ -182,6 +202,12 @@ class TactileCapture:
                 "indentation": indentation.cpu().numpy(),
             }
 
+            if self.force_enabled:
+                frames[name]["force"] = read_pad_force(self.force_sensors[name], spec, self.num_envs)
+                frames[name]["force_step"] = step
+                frames[name]["force_time"] = time_s
+        if self.force_enabled and self._clock.get_physics_step_count() != step:
+            raise RuntimeError("Physics advanced during tactile observation capture.")
         self._frames = frames
 
     def observation(self, env_idx):
@@ -190,7 +216,7 @@ class TactileCapture:
             raise IndexError("Tactile environment index out of range.")
         if not self._frames:
             raise RuntimeError("Capture tactile observations before reading them.")
-        return {
+        result = {
             name: {
                 "rgb": frame["rgb"][env_idx].copy(),
                 "indentation": frame["indentation"][env_idx].copy(),
@@ -198,6 +224,18 @@ class TactileCapture:
             }
             for name, frame in self._frames.items()
         }
+
+        for name, frame in self._frames.items():
+            if "force" in frame:
+                vector = frame["force"][env_idx]
+                result[name].update(
+                    normal_force_n=float(vector[2]),
+                    shear_force_xy_n=vector[:2].copy(),
+                    force_physics_step=frame["force_step"],
+                    force_sim_time_s=frame["force_time"],
+                    force_source="physx_rigid_finger_link",
+                )
+        return result
 
     def reset(self):
         self._frames.clear()
@@ -207,3 +245,5 @@ class TactileCapture:
         self._frames.clear()
         self._renderer = None
         self.cameras.clear()
+        self.force_sensors.clear()
+        self._clock = None

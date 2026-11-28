@@ -27,6 +27,8 @@ class PadForceGrid:
         self.counts = {s: np.zeros((self.rows, self.cols), dtype=np.uint32) for s in mounts}
         self.source_count = {s: 0 for s in mounts}
         self.last_time = 0.0
+        self.control_impulses = {side: np.zeros(3, dtype=np.float64) for side in mounts}
+        self.control_time = 0.0
 
     def sample(self, events):
         links = None
@@ -70,9 +72,37 @@ class PadForceGrid:
                 event.setdefault("pad_contacts", []).append(projection)
                 self.source_count[side] += 1
                 if valid:
+                    # The pair impulse acts on shape_a; shape_b receives its opposite.
+                    on_pad = f_local if shape == "shape_a" else -f_local
+                    self.control_impulses[side] += self.dt * np.array(
+                        [-on_pad @ normal, on_pad @ right, on_pad @ down]
+                    )
                     col, row = uv.astype(int)
                     self.impulses[side][row, col] += self.dt * np.array([compression, shear])
                     self.counts[side][row, col] += 1
+
+    def control_observation(self, sim_time):
+        """Consume one control interval independently of the camera integration window."""
+        duration = sim_time - self.control_time
+        if not np.isfinite(duration) or duration < 0:
+            raise ValueError("Invalid control force interval")
+        result = {}
+        for side, impulse in self.control_impulses.items():
+            mean = impulse / duration if duration else np.zeros(3)
+            if not np.isfinite(mean).all():
+                raise ValueError(f"Invalid pad force on {side}")
+            result[side] = dict(
+                normal_force_n=float(mean[0]),
+                shear_force_xy_n=mean[1:].tolist(),
+                force_window_start_s=self.control_time,
+                force_sim_time_s=float(sim_time),
+                force_valid=bool(duration),
+                force_source="physx_pad_window",
+            )
+        for impulse in self.control_impulses.values():
+            impulse.fill(0.0)
+        self.control_time = float(sim_time)
+        return result
 
     def observation(self, sim_time, images, metadata):
         duration = float(sim_time - self.last_time)

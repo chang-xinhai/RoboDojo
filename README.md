@@ -174,6 +174,13 @@ contact, and the camera's near plane can hide surfaces at or beyond that jaw.
 Evaluation records four tactile RGB video streams. The observation exposes the
 raw indentation to downstream consumers.
 
+On Isaac Sim 6.2, `--tactile` additionally enables per-finger rigid-contact force
+readout and an episode force CSV. The optional force-conditioned DP adapter supplies
+three signed components per finger to the policy. The separate buzz-wire runner
+exposes two pad resultants to its agent on each control tick.
+See [force inputs, example commands and hardware transfer](docs/tactile_force.md).
+Set `camera.tactile.force_enabled: false` in a camera profile for optical-only capture.
+
 Isaac Lab's GelSight R1.5 calibration downloads on first use. To use a local
 copy, set `ROBODOJO_TACTILE_CALIBRATION_ROOT` to the directory containing
 `gelsight_r15_data/bg.jpg` and `gelsight_r15_data/polycalib.npz`. Custom runners

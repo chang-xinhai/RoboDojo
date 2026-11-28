@@ -200,6 +200,7 @@ def main():
             recorder.frame(obs, images, info)
 
         obs = task.observe()
+        obs["tactile"] = force_grid.control_observation(obs["sim_time"])
         recorder.row(obs, None, None, None, [])
         capture(obs)
         # Finish the current control tick and close all sensor streams when a
@@ -218,9 +219,9 @@ def main():
                 break
             action = agent.act(obs)
             command = get_joint_action(task, action)
-            task.step(command)
+            obs = task.step(command)
             joint_targets.append(command.copy())
-            obs = task.observe()
+            obs["tactile"] = force_grid.control_observation(obs["sim_time"])
             recorder.row(
                 obs,
                 action,

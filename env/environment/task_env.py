@@ -64,6 +64,11 @@ class TaskEnv(BaseEnv):
         # Finalize robot mounts and camera declarations before the scene clone plan is built.
         self.interactiveSceneCfg = self.robot_manager._get_SceneCfg(
             num_envs=self.num_envs, env_spacing=self.env_spacing, replicate_physics=False)
+        tactile = self.capture_manager.tactile
+        if tactile is not None and tactile.force_enabled:
+            for idx, robot in enumerate(self.robot_manager.robot_list):
+                if robot.type == "target" and self.robot_manager.use_scene_cfg[idx]:
+                    getattr(self.interactiveSceneCfg, f"robot{idx}").spawn.activate_contact_sensors = True
         camera_configs = self.camera_manager.scene_configs()
         camera_configs.update(self.capture_manager.scene_configs(camera_configs))
         for key, camera_cfg in camera_configs.items():

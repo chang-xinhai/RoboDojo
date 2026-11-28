@@ -9,6 +9,7 @@ import numpy as np
 
 from env.global_configs import *
 from env.global_configs import BENCHMARK
+from env.camera_manager.capture.fingertip_force import frame_force_rows, write_force_csv
 from env.observation_manager.obs_manager import ObsManager
 from env.seed_manager.seed_manager import SeedManager
 from utils.cluttered_generator import UnStableError
@@ -117,6 +118,7 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
             # Per-env streaming video writers: {env_idx: {camera_key: writer}}.
             # Stream image frames to disk as they arrive.
             self.video_writers: dict[int, dict[str, VideoStreamWriter]] = {}
+            self.force_rows = {}
             self.episode_nums = self.num_envs
             self.unstable_nums = 0
             self.unstable_envs: set[int] = set()
@@ -885,6 +887,10 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
             writers = self.video_writers.setdefault(env_idx, {})
             fps = self.obs_manager.collect_freq
             streams = {f"tactile_{pad}": data["rgb"] for pad, data in tactile.items()}
+            if streams and any("normal_force_n" in sample for sample in tactile.values()):
+                first_stream = next(iter(streams))
+                frame_index = writers[first_stream].n_frames if first_stream in writers else 0
+                self.force_rows.setdefault(env_idx, []).extend(frame_force_rows(tactile, frame_index))
             for cam_key, cam_data in vision.items():
                 if not isinstance(cam_data, dict):
                     continue
@@ -925,6 +931,7 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
                 env_idx_list = list(self.video_writers.keys())
             for env_idx in list(env_idx_list):
                 writers = self.video_writers.pop(env_idx, {})
+                self.force_rows.pop(env_idx, None)
                 for writer in writers.values():
                     try:
                         writer.abort()
@@ -933,6 +940,9 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
 
         def save_video(self, env_idx, video_path, tag):
             writers = self.video_writers.pop(env_idx, {})
+            rows = self.force_rows.pop(env_idx, [])
+            if rows:
+                write_force_csv(video_path.replace(".mp4", f"_tactile_force_{tag}.csv"), rows)
             for cam_key, writer in writers.items():
                 tmp_path = writer.out_path
                 final_path = video_path.replace(".mp4", f"_{cam_key}_{tag}.mp4")
