@@ -62,7 +62,11 @@ bash scripts/robodojo.sh buzz-wire \
 "$ISAAC_PYTHON" -m src.buzz_wire_capture.verify_capture "$OUTPUT"
 ```
 
-On the default 06-i01 appearance (seed 0), this GPT-6.2 Astra Extra High controller scored 1 after 3,751 control steps (93.7575 simulated seconds). It used measured robot and wand poses for feedback. The recording contains 939 frames per camera and tactile pad. The final wand pose was 1.594 mm and 0.0685° from target. Two fresh replays reproduced the recorded states and score. To replay the recorded actions from reset, run:
+The historical 06-i01 recording at the physics revision published in `d909314` scored 1 after 3,751 controls (93.7575 simulated seconds). GPT-6.2 Astra Extra High generated the feedback controller. It used measured robot and wand poses and landed 1.594 mm and 0.0685° from the goal. Two independent replays reproduced the score. The recording contains 939 frames per camera and tactile pad.
+
+A fresh check on the revised contact implementation in `3b4ac7f` found two regressions on the same seed. Replaying those fixed commands completed the route but released the wand 87.67° from the goal, scoring 0. Running the original controller in feedback touched the wire on control 2,225 and scored 0. The capture's `launch.json` records its policy hash, source archive hash, checkout revisions, and loaded MJCF compiler. An extracted source archive can run with the same external simulator, calibration and frozen assets.
+
+To replay the recorded actions from reset, run:
 
 ```bash
 "$ISAAC_PYTHON" -m src.buzz_wire_capture.replay \

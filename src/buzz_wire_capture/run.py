@@ -54,6 +54,13 @@ def policy_class(path):
     return module.Agent
 
 
+def checkout_commit(path):
+    """A standalone recording archive or external dependency may have no checkout."""
+    if not (path / ".git").exists():
+        return None
+    return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
+
+
 def get_joint_action(task, action):
     import numpy as np
 
@@ -130,7 +137,7 @@ def main():
         source_snapshot_sha256=hashlib.sha256(frozen_source.read_bytes()).hexdigest(),
         instance_sha256=hashlib.sha256((args.instance / "instance.json").read_bytes()).hexdigest(),
         commits={
-            key: subprocess.check_output(["git", "-C", str(folder), "rev-parse", "HEAD"], text=True).strip()
+            key: checkout_commit(folder)
             for key, folder in [
                 ("roboexact", ROOT),
                 ("roboarc", args.roboarc),
@@ -166,6 +173,18 @@ def main():
 
         _, task_class = load_task_class("buzz_wire_3d")
         task = task_class(args.instance.resolve(), args.roboarc.resolve(), app)
+        import mujoco
+
+        compiler = mujoco.mj_versionString()
+        library = Path(mujoco.__file__).parent / f"libmujoco.so.{compiler}"
+        request["model_compiler"] = dict(
+            runtime_version=compiler,
+            python_version=mujoco.__version__,
+            distribution_version=request["versions"]["mujoco"],
+            packaged_library_sha256=hashlib.sha256(library.read_bytes()).hexdigest() if library.is_file() else None,
+        )
+        request["versions"]["mujoco"] = compiler
+        (out / "launch.json").write_text(dumps(request))
         task.reset()
         description = task.describe()
         from src.buzz_wire_capture.visual_assets import bind_visual_assets
