@@ -2,6 +2,14 @@
 
 Use the same published action archive, instance and seed in the native and Isaac physics engines. Each engine owns its robot, scene, task dynamics and terminal state. Video encoding uses a preview frame rate. The simulation timestamps in the frame indices determine the physical time of every image.
 
+## Substep contact forces and torques
+
+Add `--contact-wrenches` to the public `roboarc-lite replay` command to record `contact_wrenches.jsonl.gz`. The first JSON record declares the time step and coordinate frame. Each subsequent record describes one completed public PhysX solver substep, including steps without contacts. Internal settling before the episode clock starts is excluded. The stream records the normal impulse at each contact point and the friction impulse at each SDK patch anchor, with world positions in metres. Each impulse acts on actor A, with an equal and opposite impulse on actor B.
+
+The `bodies` field sums the impulses and their moments around the declared world-space origin, and gives their time-averaged force and torque in N and N·m. These sums cover the normal and sliding impulses reported by PhysX. Angular-friction couples applied by the adapter, grasp constraints, joint drives and gravity have their own physical contributions. The Buzz tactile grid assigns patch shear to a nearby normal contact for binning. Use the raw patch anchor positions to calculate contact moments.
+
+For live access, enter `ContactWrenchStream(task, reference_world_m=(x, y, z))` from `task.RoboDojo.roboarc_lite.core.contact_wrenches` before stepping. Its `latest` field holds the last completed substep and clears when the task resets. Passing a path as the second argument records the same stream to a new gzip file.
+
 ## Isaac capture
 
 Create the recorder after resetting the task, with Isaac Sim and RTX initialized and rendering enabled. The task exposes its USD stage and a camera dictionary via `task.describe()["cameras"]`. Each camera needs its source name, position, target, up, vertical field of view in degrees, and image resolution in pixels. A moving camera uses its USD rigid-body path as `parent_path` and local position vectors. Static cameras use world coordinates. Supply the source near and far clip planes in metres.

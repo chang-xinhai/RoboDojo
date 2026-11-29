@@ -346,6 +346,8 @@ class MJCFPhysX:
             ix = np.arange(len(b), dtype=np.int32)
             self._free_view.set_transforms(_f32(p), ix)
             self._free_view.set_velocities(_f32(vs), ix)
+        if stream := getattr(self, "contact_wrench_stream", None):
+            stream.reset()
         self.contacts = []
         self.substep = 0
         self.tick = 0
@@ -539,7 +541,7 @@ class MJCFPhysX:
         if self.angular_friction is not None:
             self.angular_friction.filters_changed = True
 
-    def _advance(self, read=True, sample_drive_effort=False):
+    def _advance(self, read=True, sample_drive_effort=False, report_contact_wrenches=True):
         self._hook("before_substep")
         if self.author.motors.explicit:
             self.author.motors.apply_explicit(self)
@@ -557,9 +559,14 @@ class MJCFPhysX:
             # The published puzzle tick pairs the final substep's drive load
             # with its contacts, then publishes the integrated positions.
             self._last_substep_effort = self.sync_shadow().qfrc_actuator.copy()
+        stream = getattr(self, "contact_wrench_stream", None) if report_contact_wrenches else None
+        if stream is not None:
+            stream.begin()
         self.sim.step(render=False)
         self.data.time += self.sub_dt
         self.substep += 1
+        if stream is not None:
+            stream.finish(self.substep, self.data.time)
         if read:
             self.sync_shadow()
         self._hook("after_substep")

@@ -1,6 +1,7 @@
 """Replay the official seed-zero controls on a fresh PhysX task and capture the original grader's result."""
 
 import argparse
+from contextlib import nullcontext
 import gzip
 import hashlib
 import importlib.metadata
@@ -29,6 +30,9 @@ def options():
     parser.add_argument("--scenes", type=Path, help="IKEA scene root extracted from the published IKEA image")
     parser.add_argument("--max-steps", type=int, help="Run only a prefix for diagnosis")
     parser.add_argument("--no-video", action="store_true", help="Physics-only diagnostic")
+    parser.add_argument(
+        "--contact-wrenches", action="store_true", help="Save solver contact and friction impulses for every substep"
+    )
     parser.add_argument("--ikea-sampled-usd", action="store_true",
                         help="For IKEA, publish physical poses to USD only when a camera captures them")
     args = parser.parse_args()
@@ -173,6 +177,8 @@ def execute(args, checkout=None):
             cmd += ["--max-rows", str(args.max_steps)]
         if args.no_video:
             cmd += ["--no-record"]
+        if args.contact_wrenches:
+            cmd += ["--contact-wrenches"]
         if args.ikea_sampled_usd:
             cmd += ["--ikea-sampled-usd"]
         # The child archives its complete runtime and validates the bytes it
@@ -284,7 +290,12 @@ def execute(args, checkout=None):
 
             recorder = PhysXRecorder(task, out, fps=12)
         obs = task.observe()
-        with gzip.open(out / "states.jsonl.gz", "wt", compresslevel=1) as states:
+        from task.RoboDojo.roboarc_lite.core.contact_wrenches import ContactWrenchStream
+
+        contacts = (
+            ContactWrenchStream(task, out / "contact_wrenches.jsonl.gz") if args.contact_wrenches else nullcontext()
+        )
+        with contacts, gzip.open(out / "states.jsonl.gz", "wt", compresslevel=1) as states:
             for i in range(cap + 1):
                 if i:
                     obs = task.step(actions[i - 1])
@@ -400,6 +411,8 @@ def main():
             params += ["--max-steps", str(args.max_steps)]
         if args.no_video:
             params += ["--no-video"]
+        if args.contact_wrenches:
+            params += ["--contact-wrenches"]
         if args.ikea_sampled_usd:
             params += ["--ikea-sampled-usd"]
         env = os.environ.copy()

@@ -227,6 +227,8 @@ class buzz_wire_3d:
         self.robot.simview.update_articulations_kinematic()
         get_physx_interface().update_transformations(True, True)
         self.action = np.array(self.spec["home_action"])
+        if stream := getattr(self, "contact_wrench_stream", None):
+            stream.reset()
         self.tick = self.control_step = self.sub_count = 0
         self.events = []
         self.last_contacts = []
@@ -267,7 +269,12 @@ class buzz_wire_3d:
                     # The release retains the torque entering the last solved substep.
                     # A touch can end the episode after any benchmark tick.
                     self.robot.sample_motor_efforts()
+                stream = getattr(self, "contact_wrench_stream", None)
+                if stream is not None:
+                    stream.begin()
                 self.sim.step(render=False)
+                if stream is not None:
+                    stream.finish(self.sub_count, self.sub_count * self.sub_dt)
                 self.grasp.sample(self.events)
                 if self.contact_observer is not None:
                     self.contact_observer(self.events)

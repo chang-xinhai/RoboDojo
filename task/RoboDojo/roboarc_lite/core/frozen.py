@@ -136,8 +136,9 @@ class FrozenPhysXTask(MJCFPhysX):
         if self._world_birth is None:
             # Some adapters create the source grasp manager during initialization.
             self._world_birth = w.capture_state()
+        # Internal settling precedes the public time origin.
         for _ in range(self._settle * self.substeps):
-            self._advance()
+            self._advance(report_contact_wrenches=False)
         self.data.time = 0.0
         self.substep = 0
         self.data.ncon = 0

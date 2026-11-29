@@ -23,6 +23,7 @@ def run(args, app):
     from scripts.roboarc_lite.replay import code_identity, loaded_files, model_compiler_identity
     from scripts.roboarc_lite.source_identity import source_identity
 
+    from ..core.contact_wrenches import ContactWrenchStream
     from .camera import frame_grid
     from .source import file_sha
     from .task import IkeaTask
@@ -66,7 +67,8 @@ def run(args, app):
     physically_completed=0
     end=settled=None
     stop="action_horizon"
-    with env.sampled_usd(args.ikea_sampled_usd), (PhysXRecorder(env,out,fps=25,scale=1.) if args.record else nullcontext()) as camera:
+    contacts = ContactWrenchStream(env, out / "contact_wrenches.jsonl.gz") if args.contact_wrenches else nullcontext()
+    with contacts, env.sampled_usd(args.ikea_sampled_usd), (PhysXRecorder(env,out,fps=25,scale=1.) if args.record else nullcontext()) as camera:
         def observe_frame():
             if camera:
                 if env.rows:
@@ -129,6 +131,7 @@ def main():
     p.add_argument("--scenes",type=Path);p.add_argument("--out",type=Path,required=True)
     p.add_argument("--trajectory",type=Path);p.add_argument("--max-rows",type=int)
     p.add_argument("--record",action=argparse.BooleanOptionalAction,default=True)
+    p.add_argument("--contact-wrenches", action="store_true", help="Save unfiltered contact and friction impulses for every solver substep")
     p.add_argument("--ikea-sampled-usd", action="store_true",
                    help="Publish physical transforms to USD only on camera samples. Default publishes on each physics step.")
     p.add_argument("--stop-on-breakdown",action=argparse.BooleanOptionalAction,default=False)

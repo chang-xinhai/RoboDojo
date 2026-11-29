@@ -85,6 +85,7 @@ class PadForceGrid:
             metadata["tactile_" + side]["force_window"] = dict(
                 start_s=self.last_time,
                 end_s=sim_time,
+                shear_location="nearest normal contact to the SDK friction anchor",
                 source_contact_reports=self.source_count[side],
                 projected_contact_reports=int(self.counts[side].sum()),
             )
