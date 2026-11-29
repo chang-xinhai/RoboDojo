@@ -1,7 +1,7 @@
 """PhysX contact response of the twelve source ALOHA finger-pad shapes."""
 
 import numpy as np
-from pxr import PhysxSchema, UsdPhysics, UsdShade
+from pxr import PhysxSchema, Sdf, UsdPhysics, UsdShade
 
 # Fit F = effective_normal_mass * (k * penetration - c * separating_speed)
 # to measured MuJoCo contacts from two release instances, equally weighted.
@@ -34,6 +34,33 @@ def apply_pad_response(author):
         UsdShade.MaterialBindingAPI.Apply(author.stage.GetPrimAtPath(path)).Bind(
             materials[mu], materialPurpose="physics"
         )
+
+
+    apply_clock_arbor_response(author)
+
+
+def apply_clock_arbor_response(author):
+    """Map the measured normal response of the three released shaft surfaces."""
+    model = author.m
+    if not any(model.geom(g).name == "clock::fourth_arbor" for g in author.shapes):
+        return
+    reference = author.shapes[int(model.geom("left/left_g2").id)]
+    source_binding = UsdShade.MaterialBindingAPI(author.stage.GetPrimAtPath(reference))
+    source = PhysxSchema.PhysxMaterialAPI(source_binding.ComputeBoundMaterial("physics")[0].GetPrim())
+    for wheel in ("center", "third", "fourth"):
+        g = int(model.geom(f"clock::{wheel}_arbor").id)
+        prim = author.stage.GetPrimAtPath(author.shapes[g])
+        binding = UsdShade.MaterialBindingAPI(prim)
+        original = binding.ComputeBoundMaterial("physics")[0]
+        path = original.GetPath().ReplaceName("clockArborNativeSliding" + str(g))
+        if not Sdf.CopySpec(author.stage.GetRootLayer(), original.GetPath(), author.stage.GetRootLayer(), path):
+            raise RuntimeError(f"Could not copy the released Clock material for {wheel}")
+        material = UsdShade.Material.Get(author.stage, path)
+        normal = PhysxSchema.PhysxMaterialAPI.Apply(material.GetPrim())
+        normal.CreateCompliantContactAccelerationSpringAttr(True)
+        normal.CreateCompliantContactStiffnessAttr(source.GetCompliantContactStiffnessAttr().Get())
+        normal.CreateCompliantContactDampingAttr(source.GetCompliantContactDampingAttr().Get())
+        binding.Bind(material, materialPurpose="physics")
 
 
 def apply_rail_response(author, equality, joint_a, joint_b, mimic):
