@@ -1,0 +1,375 @@
+"""Replay the official seed-zero controls on a fresh PhysX task and capture the original grader's result."""
+
+import argparse
+import gzip
+import hashlib
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+import zipfile
+
+from scripts.roboarc_lite.catalog import file_sha256, load_catalog, reference_for
+from scripts.roboarc_lite.dependencies import dependency_for
+from scripts.roboarc_lite.media.capture import reference_stride
+
+
+def options():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--task", required=True, choices=sorted(load_catalog()["reference"]))
+    parser.add_argument("--roboarc", required=True, type=Path)
+    parser.add_argument("--instances", required=True, type=Path, help="Directory of frozen puzzle instances")
+    parser.add_argument("--out", required=True, type=Path, help="Fresh output directory")
+    parser.add_argument("--scenes", type=Path, help="IKEA scene root extracted from the published IKEA image")
+    parser.add_argument("--max-steps", type=int, help="Run only a prefix for diagnosis")
+    parser.add_argument("--no-video", action="store_true", help="Physics-only diagnostic")
+    parser.add_argument("--ikea-sampled-usd", action="store_true",
+                        help="For IKEA, publish physical poses to USD only when a camera captures them")
+    args = parser.parse_args()
+    if args.ikea_sampled_usd and not args.task.startswith("ikea-"):
+        parser.error("--ikea-sampled-usd applies to IKEA task replays")
+    if args.max_steps is not None and args.max_steps < 1:
+        parser.error("--max-steps must be positive")
+    return args
+
+
+def jsonable(item):
+    if hasattr(item, "tolist"):
+        return item.tolist()
+    raise TypeError(type(item).__name__)
+
+
+def dump(path, data):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, default=jsonable, indent=2, allow_nan=False) + "\n")
+    tmp.replace(path)
+
+
+def code_identity(root, out):
+    files = sorted(
+        {
+            p
+            for folder in [
+                "scripts/roboarc_lite",
+                "task/RoboDojo/roboarc_lite",
+                "task/RoboDojo/buzz_wire",
+                "src/buzz_wire_capture",
+            ]
+            for p in (root / folder).rglob("*.py")
+        }
+        | {
+            root / name
+            for name in (
+                "scripts/roboarc_lite/lite.json",
+                "src/__init__.py",
+                "task/RoboDojo/task_registry.py",
+                "task/RoboDojo/tasks/roboarc_lite.py",
+                "task/RoboDojo/tasks/buzz_wire_3d.py",
+            )
+        }
+    )
+    hashes = {}
+    with zipfile.ZipFile(out / "source_snapshot.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        for p in files:
+            name = str(p.relative_to(root))
+            content = p.read_bytes()
+            hashes[name] = hashlib.sha256(content).hexdigest()
+            archive.writestr(name, content)
+    return {"files": hashes, "sha256": hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()}
+
+
+def loaded_files(root, identity):
+    """Check that each imported RoboExact runtime module came from the archived bytes."""
+    checked = []
+    for module, obj in tuple(sys.modules.items()):
+        name = module.replace(".", "/")
+        relative = next((p for p in (name + ".py", name + "/__init__.py") if p in identity["files"]), None)
+        if relative is None:
+            continue
+        source = Path(obj.__file__).resolve()
+        if source != root / relative or file_sha256(source) != identity["files"][relative]:
+            raise RuntimeError(f"Loaded {module} outside the recorded runtime snapshot")
+        checked.append(relative)
+    return sorted(checked)
+
+
+def soft_reset_geometry(task):
+    import numpy as np
+
+    state = getattr(task, "_current_state", {})
+    found = {}
+    for field in ("particles", "fem"):
+        for name, record in state.get(field, {}).items():
+            val = record.get("position_m") if isinstance(record, dict) else record
+            if val is None:
+                continue
+            x = np.asarray(val, dtype="<f8").reshape(-1, 3)
+            if len(x):
+                found[name] = dict(
+                    source=field,
+                    points=len(x),
+                    centroid_m=x.mean(axis=0),
+                    min_m=x.min(axis=0),
+                    max_m=x.max(axis=0),
+                    positions_f64_le_sha256=hashlib.sha256(x.tobytes()).hexdigest(),
+                )
+    return found
+
+
+def execute(args, checkout=None):
+    import numpy as np
+
+    root = Path(__file__).resolve().parents[2]
+    source = args.roboarc.resolve()
+    dependency = dependency_for(args.task)
+    if dependency:
+        extra = args.instances.resolve().parent / "source-geometry" / dependency
+        if extra.is_dir():
+            sys.path.insert(0, str(extra))
+    studio = args.instances.resolve().parent / "studio"
+    if studio.is_dir():
+        os.environ.setdefault("TOPOGYM_VISUAL_ASSET_ROOT", str(studio))
+    archive, reference = reference_for(args.task, source)
+    if args.task.startswith("ikea-"):
+        scene_root = args.scenes or args.instances.resolve().parent / "ikea/scenes"
+        cmd = [
+            sys.executable,
+            "-m",
+            "task.RoboDojo.roboarc_lite.ikea.replay",
+            "--task",
+            args.task,
+            "--roboarc",
+            str(source),
+            "--scenes",
+            str(scene_root),
+            "--instances",
+            str(args.instances.resolve()),
+            "--out",
+            str(args.out.resolve()),
+        ]
+        if args.max_steps:
+            cmd += ["--max-rows", str(args.max_steps)]
+        if args.no_video:
+            cmd += ["--no-record"]
+        if args.ikea_sampled_usd:
+            cmd += ["--ikea-sampled-usd"]
+        rc = subprocess.run(cmd, check=False).returncode
+        if rc == 0 and checkout is not None:
+            # Preserve the complete frozen runtime, including the shared rigid solver and recorder.
+            out = args.out.resolve()
+            dump(out / "code_identity.json", code_identity(root, out))
+        return rc
+
+    from isaacsim import SimulationApp
+
+    instance = (args.instances / (args.task + "-i01")).resolve()
+    data = json.loads((instance / "instance.json").read_text())
+    with np.load(archive, allow_pickle=False) as saved:
+        actions = saved["actions"]
+    if (
+        list(actions.shape) != reference["shape"]
+        or actions.shape[1] != data["action_dim"]
+        or not np.isfinite(actions).all()
+    ):
+        raise ValueError("Official action archive and instance disagree")
+    control_hz = float(data["control_hz"])
+    stride = reference_stride(control_hz, len(actions))
+    cap = min(args.max_steps or len(actions), len(actions))
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    launch = {
+        "task": args.task,
+        "mode": "privileged",
+        "seed": data["seed"],
+        "backend": "Isaac Sim / PhysX",
+        "reference": reference,
+        "requested_rows": cap,
+        "control_hz": control_hz,
+        "capture_stride": stride,
+        "instance_file_sha256": file_sha256(instance / "instance.json"),
+        "isaacsim": importlib.metadata.version("isaacsim"),
+        "roboarc_commit": subprocess.check_output(["git", "-C", source, "rev-parse", "HEAD"], text=True).strip(),
+        "roboexact_commit": subprocess.check_output(
+            ["git", "-C", checkout or root, "rev-parse", "HEAD"], text=True
+        ).strip(),
+        "runtime_source": "isolated_snapshot" if checkout is not None else "caller",
+    }
+    identity = code_identity(root, out)
+    dump(out / "code_identity.json", identity)
+    started = time.monotonic()
+    device = int(os.environ.get("ROBOARC_ISAAC_GPU", 0))
+    physics_device = int(os.environ.get("ROBOARC_PHYSICS_GPU", device))
+    kit_threads = int(os.environ.get("ROBOARC_KIT_THREADS", 3))
+    if kit_threads < 1:
+        raise ValueError("ROBOARC_KIT_THREADS must be positive")
+    launch["kit_worker_threads"] = kit_threads
+    launch["physics_threads"] = 1
+    dump(out / "launch.json", launch)
+    extra_args = ["--/physics/numThreads=1", "--/renderer/multiGpu/enabled=false"]
+    if directory := os.environ.get("ROBOARC_SHADER_CACHE"):
+        shader_cache = Path(directory).resolve()
+        shader_cache.mkdir(parents=True, exist_ok=True)
+        extra_args.append(f"--/rtx/shaderDb/driverShaderCachePath={shader_cache}")
+    app = SimulationApp(
+        {
+            "active_gpu": device,
+            "physics_gpu": physics_device,
+            "headless": True,
+            "disable_viewport_updates": True,
+            "create_new_stage": False,
+            "multi_gpu": False,
+            "renderer": "RayTracedLighting",
+            "limit_cpu_threads": kit_threads,
+            "extra_args": extra_args,
+        }
+    )
+    task = recorder = None
+    failed = False
+    try:
+        from task.RoboDojo.task_registry import load_task_class
+
+        task = load_task_class("roboarc_lite")[1](instance, source, app)
+        task.reset()
+        description = dict(task.describe())
+        if args.task == "buzz-wire-3d-02" and (not args.no_video or (instance / "source_visuals").is_dir()):
+            from src.buzz_wire_capture.visual_assets import bind_visual_assets
+
+            description["visuals"] = bind_visual_assets(task, instance / "source_visuals", explicit=True)
+        description["reset_soft_geometry"] = soft_reset_geometry(task)
+        if not args.no_video and args.task != "buzz-wire-3d-02":
+            from task.RoboDojo.roboarc_lite.visuals import bind
+
+            description["visuals"] = bind(task, instance, out / "textures")
+        dump(out / "scene.json", description)
+        if not args.no_video:
+            from scripts.roboarc_lite.media.capture import PhysXRecorder
+
+            recorder = PhysXRecorder(task, out, fps=12)
+        obs = task.observe()
+        with gzip.open(out / "states.jsonl.gz", "wt", compresslevel=1) as states:
+            for i in range(cap + 1):
+                if i:
+                    obs = task.step(actions[i - 1])
+                if obs["step"] != i:
+                    raise RuntimeError(f"Unexpected control clock {obs['step']} on row {i}")
+                row = {
+                    k: obs[k]
+                    for k in (
+                        "step",
+                        "sim_time",
+                        "physics_step",
+                        "status",
+                        "grade",
+                        "failure",
+                        "joint_positions",
+                        "joint_velocities",
+                        "tcp_pose_wxyz",
+                        "narrow_mechanism",
+                        "cloth_coupling",
+                        "rope_tension",
+                        "grasp_active",
+                        "active_grasp_welds",
+                        "body_twists_world",
+                        "body_poses_wxyz",
+                        "wand_pose_wxyz",
+                    )
+                    if k in obs
+                }
+                if i:
+                    row["requested_controls"] = actions[i - 1].tolist()
+                    operator = getattr(task, "operator", None)
+                    if operator is not None:
+                        row["applied_controls"] = np.asarray(operator._targets).tolist()
+                terminal = obs["status"] != "running"
+                if terminal or i == cap or i % stride == 0:
+                    row["metrics"] = obs["metrics"]
+                    if recorder:
+                        recorder.capture(obs)
+                states.write(json.dumps(row, default=jsonable, separators=(",", ":"), allow_nan=False) + "\n")
+                if terminal or i == cap:
+                    break
+            end = obs["status"] if terminal else ("prefix_limit" if cap < len(actions) else "reference_exhausted")
+        if recorder:
+            recorder.close()
+            recorder = None
+        if checkout is not None:
+            identity["loaded_files"] = loaded_files(root, identity)
+            dump(out / "code_identity.json", identity)
+        result = dict(
+            task=args.task,
+            backend=launch["backend"],
+            source="official_reference",
+            reference_sha256=reference["sha256"],
+            input_rows=len(actions),
+            executed_rows=i,
+            complete_reference_or_terminal=(terminal or i == len(actions)),
+            status=obs["status"],
+            grade=obs["grade"],
+            failure=obs["failure"],
+            termination=end,
+            sim_time_s=obs["sim_time"],
+            metrics=obs["metrics"],
+            wall_time_s=time.monotonic() - started,
+        )
+        dump(out / "result.json", result)
+        print(json.dumps({k: v for k, v in result.items() if k != "metrics"}, default=jsonable), flush=True)
+    except BaseException:
+        failed = True
+        (out / "error.txt").write_text(traceback.format_exc())
+        traceback.print_exc()
+    finally:
+        if recorder:
+            recorder.close()
+        if task:
+            task.close()
+        app.close(exit_code=int(failed))
+    return int(failed)
+
+
+def main():
+    args = options()
+    root = Path(__file__).resolve().parents[2]
+    with tempfile.TemporaryDirectory(prefix="roboarc-lite-runtime-") as temp:
+        scratch = Path(temp)
+        code_identity(root, scratch)
+        stage = scratch / "checkout"
+        with zipfile.ZipFile(scratch / "source_snapshot.zip") as archive:
+            archive.extractall(stage)
+        params = [
+            "--task",
+            args.task,
+            "--roboarc",
+            str(args.roboarc.resolve()),
+            "--instances",
+            str(args.instances.resolve()),
+            "--out",
+            str(args.out.resolve()),
+        ]
+        if args.scenes:
+            params += ["--scenes", str(args.scenes.resolve())]
+        if args.max_steps:
+            params += ["--max-steps", str(args.max_steps)]
+        if args.no_video:
+            params += ["--no-video"]
+        env = os.environ.copy()
+        for variable in ("ROBOARC_SHADER_CACHE", "TOPOGYM_VISUAL_ASSET_ROOT", "TOPOGYM_ASSET_ROOT"):
+            if env.get(variable):
+                env[variable] = str(Path(env[variable]).resolve())
+        paths = [str(Path(p).resolve()) for p in env.get("PYTHONPATH", "").split(os.pathsep) if p]
+        env["PYTHONPATH"] = os.pathsep.join([str(stage), *paths])
+        start = (
+            "import pathlib,sys; from scripts.roboarc_lite.replay import execute,options;"
+            "checkout=pathlib.Path(sys.argv.pop(1)); raise SystemExit(execute(options(),checkout))"
+        )
+        return subprocess.run(
+            [sys.executable, "-u", "-c", start, str(root), *params], cwd=stage, env=env, check=False
+        ).returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

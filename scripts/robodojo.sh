@@ -13,6 +13,7 @@ Commands:
   eval        Run one RoboDojo task through an XPolicyLab policy eval.sh (server + client on localhost)
   server      Start only the policy server (for split / multi-machine eval)
   client      Run only the sim client against an already-running policy server
+  roboarc-lite List, prepare, or replay the 30 published RoboARC-Lite tasks
   buzz-wire   Run and record a frozen RoboARC task on Isaac Sim with its Franka / 2F-85 policy
   smoke       Run selected/all tasks; default sequential, or balanced multi-GPU with --gpu-ids
   benchmark   Run selected/all tasks; default sequential, or balanced multi-GPU with --gpu-ids
@@ -678,6 +679,23 @@ case "${command}" in
   doctor) run_doctor "$@" ;;
   tasks) run_tasks "$@" ;;
   dimensions) run_dimensions "$@" ;;
+  roboarc-lite)
+    case "${1:-}" in
+      list) shift; exec python3 "${ROOT_DIR}/scripts/roboarc_lite/list_tasks.py" "$@" ;;
+      prepare) shift; exec python3 "${ROOT_DIR}/scripts/roboarc_lite/prepare_instances.py" "$@" ;;
+      native) shift; exec python3 "${ROOT_DIR}/scripts/roboarc_lite/native_reference.py" "$@" ;;
+      replay)
+        shift
+        packages=""
+        for package in "${ROOT_DIR}"/third_party/IsaacLab/source/*; do
+          [[ -d "$package" ]] && packages="${packages:+${packages}:}${package}"
+        done
+        export PYTHONPATH="${ROOT_DIR}:${packages}${PYTHONPATH:+:${PYTHONPATH}}"
+        exec "${ISAAC_PYTHON:-python3}" -m scripts.roboarc_lite.replay "$@"
+        ;;
+      --help|-h|'') echo 'Usage: robodojo.sh roboarc-lite {list|prepare|native|replay} [options]' ;;
+      *) echo "Unknown roboarc-lite operation: $1" >&2; exit 2 ;;
+    esac ;;
   buzz-wire) run_buzz_wire "$@" ;;
   eval) run_eval "$@" ;;
   server) run_server "$@" ;;

@@ -1,0 +1,164 @@
+"""Replay an official bimanual IKEA trajectory in Isaac Sim and score measured PhysX state."""
+import argparse
+from contextlib import nullcontext
+import json
+import os
+from pathlib import Path
+import sys
+import time
+from zipfile import ZipFile, ZIP_DEFLATED
+
+
+def dump(path, obj):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, allow_nan=False,
+                              default=lambda x: x.tolist() if hasattr(x,"tolist") else str(x)) + "\n")
+    tmp.replace(path)
+
+
+def run(args, app):
+    import numpy as np
+    from .task import IkeaTask
+    from .camera import frame_grid
+    from .source import file_sha
+    from scripts.roboarc_lite.media.capture import PhysXRecorder
+    out = args.out.resolve()
+    out.mkdir(exist_ok=False,parents=True)
+    package = Path(__file__).resolve().parent
+    repo = package.parents[3]
+    modules = (*package.glob("*.py"), *(package.parent / "core").glob("*.py"),
+               *(repo / "scripts/roboarc_lite/media").glob("*.py"),
+               repo / "src/__init__.py", repo / "src/buzz_wire_capture/__init__.py",
+               repo / "src/buzz_wire_capture/sensors.py")
+    with ZipFile(out / "source_snapshot.zip", "x", ZIP_DEFLATED) as archive:
+        for path in sorted(modules):
+            archive.write(path, path.relative_to(repo))
+    scene_root = args.scenes or (args.instances.parent / "ikea/scenes")
+    env = IkeaTask(args.task, scene_root, args.roboarc, app, textured_floor=args.record)
+    source = env.release
+    trajectory = args.trajectory or source.reference
+    actions = source.read_actions(trajectory)
+    rows = len(actions)
+    limit = min(args.max_rows or rows, rows)
+    settle = int(round(env.source_api.SETTLE_S / env.control_dt))
+    grid = frame_grid(rows,settle)
+    sampled = set(grid)
+    begin = time.monotonic()
+    details = dict(task=f"roboarc-ikea-{source.name}-i00", backend="Isaac Sim PhysX", seed=0,
+                   target_gpu=os.environ.get("ROBOARC_ISAAC_GPU"), input_rows=rows, row_limit=limit, input_trajectory=str(trajectory),
+                   input_sha256=file_sha(trajectory), actuators=list(source.acts), physics_dt=env.control_dt/4,
+                   control_dt=env.control_dt, scene_binding_sha256=source.binding["scene_digest"],
+                   compiled_home_sha256=source.source_state_sha, declared_home_sha256=source.binding["initial_state_sha256"],
+                   camera_time_grid="release render_video.py: reset, ceil((rows+400)/750), end of final 1s hold",
+                   cameras=env.cameras, selected_condition="official source action replay", capture=bool(args.record),
+                   usd_publication="camera_samples" if args.ikea_sampled_usd else "every_physics_step")
+    dump(out/"launch.json",details)
+    trace = {}
+    for name,width in (("qpos",env.model.nq),("qvel",env.model.nv),("applied",env.model.nu)):
+        trace[name]=np.lib.format.open_memmap(out/(name+".npy"),mode="w+",dtype=np.float64,shape=(1+limit+settle,width))
+    def record(row):
+        trace["qpos"][row]=env.data.qpos
+        trace["qvel"][row]=env.data.qvel
+        trace["applied"][row]=env.last_target
+    record(0)
+    physically_completed=0
+    end=settled=None
+    stop="action_horizon"
+    with env.sampled_usd(args.ikea_sampled_usd), (PhysXRecorder(env,out,fps=25,scale=1.) if args.record else nullcontext()) as camera:
+        def observe_frame():
+            if camera:
+                if env.rows:
+                    env.sync_render()
+                camera.capture(env.observe())
+                if env.rows == 0:
+                    from PIL import Image
+                    for name, (rgb, _, _) in camera.rgb.streams.items():
+                        Image.fromarray(np.asarray(rgb.get_data())[..., :3]).save(out / (name + "-reset.png"))
+        observe_frame()
+        for index,target in enumerate(actions[:limit],1):
+            env.step(target)
+            physically_completed=index;record(index)
+            if index in sampled:observe_frame()
+            if index%args.progress_interval==0 or index==limit:
+                dump(out/"progress.json",dict(control_rows=index,physics_steps=env.physics_steps,sim_time_s=float(env.data.time),
+                     first_breakdown=env.validity.breakdown,weld_events=env.weld_events,wall_s=time.monotonic()-begin,
+                     max_part_depth_mm=1000*env.validity.max_part_depth_m))
+            if env.validity.breakdown and args.stop_on_breakdown:
+                stop="absorbing_grader_breakdown";break
+        end=env.status()
+        if physically_completed==rows:
+            last=actions[-1]
+            for k in range(1,settle+1):
+                env.step(last);record(physically_completed+k)
+                if physically_completed+k in sampled:observe_frame()
+            settled=env.status()
+            # The official recorder always emits a separate final image.
+            if (rows+settle) % max(1, int(np.ceil((rows+settle)/750)))==0:
+                observe_frame()
+        elif stop=="action_horizon":
+            stop="requested_prefix"
+        if physically_completed<rows and physically_completed not in sampled:
+            observe_frame()
+    for arr in trace.values():arr.flush()
+    verdict=None if settled is None else bool(end["success"] and settled["success"])
+    if env.validity.breakdown:verdict=False
+    report=dict(complete_action_horizon=physically_completed==rows,action_rows_executed=physically_completed,
+                expected_action_rows=rows,trace_rows_valid=1+physically_completed+(settle if settled else 0),
+                stop=stop,grade=verdict,sim_time_s=float(env.data.time),end=end,settled=settled,
+                weld_events=env.weld_events,wall_s=time.monotonic()-begin,
+                slew_clamped_control_ticks=env.referenced_grader.slewed_ticks)
+    report.update(source="official_reference" if args.trajectory is None else "specified_trajectory",
+                  success=verdict, steps=physically_completed, sim_time=report["sim_time_s"])
+    dump(out/"result.json",report)
+    return report
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--task",required=True);p.add_argument("--roboarc",type=Path,required=True)
+    p.add_argument("--instances",type=Path,default=Path("roboarc-lite-experiment/instances"))
+    p.add_argument("--scenes",type=Path);p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--trajectory",type=Path);p.add_argument("--max-rows",type=int)
+    p.add_argument("--record",action=argparse.BooleanOptionalAction,default=True)
+    p.add_argument("--ikea-sampled-usd", action="store_true",
+                   help="Publish physical transforms to USD only on camera samples. Default publishes on each physics step.")
+    p.add_argument("--stop-on-breakdown",action=argparse.BooleanOptionalAction,default=False)
+    p.add_argument("--progress-interval",type=int,default=250)
+    a=p.parse_args()
+    if a.max_rows is not None and a.max_rows<1:p.error("--max-rows must be positive")
+    if a.progress_interval<1:p.error("--progress-interval must be positive")
+    source_python=(a.scenes or (a.instances.parent/"ikea/scenes")).resolve().parent/"source-python"
+    if source_python.is_dir():sys.path.insert(0,str(source_python))
+    from isaacsim import SimulationApp
+    config=dict(headless=True,width=512,height=288,multi_gpu=False,create_new_stage=False,
+                disable_viewport_updates=True,limit_cpu_threads=3,
+                extra_args=["--/physics/numThreads=1","--/renderer/multiGpu/enabled=false"])
+    if directory := os.environ.get("ROBOARC_SHADER_CACHE"):
+        shader_cache = Path(directory).resolve()
+        shader_cache.mkdir(parents=True, exist_ok=True)
+        config["extra_args"].append(f"--/rtx/shaderDb/driverShaderCachePath={shader_cache}")
+    gpu=os.environ.get("ROBOARC_ISAAC_GPU")
+    if gpu is not None:
+        try:
+            device=int(gpu)
+        except ValueError:
+            p.error("ROBOARC_ISAAC_GPU must be a nonnegative integer")
+        if device<0:p.error("ROBOARC_ISAAC_GPU must be a nonnegative integer")
+        config.update(active_gpu=device,physics_gpu=device)
+        config["extra_args"].append(f"--/renderer/activeGpu={device}")
+    app=SimulationApp(config)
+    failed=True
+    try:
+        run(a,app);failed=False
+    except Exception:
+        import traceback
+        details=traceback.format_exc()
+        print(details,file=sys.stderr,flush=True)
+        if a.out.is_dir():
+            (a.out/"error.txt").write_text(details)
+        raise
+    finally:
+        app.close(exit_code=int(failed))
+
+if __name__=="__main__":
+    main()

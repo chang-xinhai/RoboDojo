@@ -75,6 +75,27 @@ To independently exercise stationary and first-tick metal-contact controls on a 
 
 The fetcher also accepts base IDs `02`, `04`, `07` and `10`. Add `--seeds 0 1 2` after the base IDs to fetch all three published appearances. For appearance 1 or 2, point `--instance` at `<base>/seeds/1` or `<base>/seeds/2`. The release stores a dynamics seed and a separate appearance seed. The loader verifies the frozen instance and scene asset digests against the release. The recording client binds GLB and URDF files from `<instance>/source_visuals` after verifying their published byte hashes. You can supply a separate per-instance directory with `--visual-assets`. When the default cache is absent, the client records `generated_from_source` in `scene.json` and uses locally generated mesh tessellation. `--camera-stride` counts control steps between synchronized captures (10 is 4 Hz). `trajectory.jsonl` records commands, robot and wand state, task metrics and contacts. `frames.jsonl` indexes images and calibration by simulation step. `sensors.h5` contains the three camera streams and both tactile pads. The termination reason in `result.json` distinguishes success, task failure and an experiment step limit.
 
+## RoboARC-Lite official reference replays
+
+The published Lite suite contains 30 seed-zero reference sequences across six constraint categories. The registry, instance file hashes and reference action hashes live under `scripts/roboarc_lite`. Follow the task list in [the benchmark appendix](https://arxiv.org/html/2611.33390v1#A6.T23).
+
+Use the RoboDojo Isaac Sim 6.2 environment and a checkout of RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. Preparation isolates the geometry dependencies used by each task. These include `python-fcl==0.7.0.11` for narrow passages, `tetgen==0.8.2` for the four capsule-rope tasks, and the published image’s Trimesh 5.1.0 for Orbits. The prepare command uses Docker to extract the published puzzle or IKEA image and verify its files. It also installs the puzzle presentation assets in the experiment directory. Omitting `--task` prepares the entire suite.
+
+```bash
+export ROBOARC_ROOT=/path/to/RoboARC
+export ISAAC_PYTHON=/path/to/RoboDojo/bin/python
+export RUNS=/path/to/roboarc-lite-experiment
+bash scripts/robodojo.sh roboarc-lite list --roboarc "$ROBOARC_ROOT"
+bash scripts/robodojo.sh roboarc-lite prepare --task cast-coil-05 \
+  --roboarc "$ROBOARC_ROOT" --out "$RUNS/instances"
+bash scripts/robodojo.sh roboarc-lite native --task cast-coil-05 --roboarc "$ROBOARC_ROOT" \
+  --instances "$RUNS/instances" --out "$RUNS/native/roboarc-cast-coil-05-i01"
+bash scripts/robodojo.sh roboarc-lite replay --task cast-coil-05 \
+  --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances" --out "$RUNS/isaac/cast-coil-05"
+```
+
+The target launcher checks the reference hash, freezes the Python implementation, and starts Isaac from that private snapshot. The run includes the archived source bytes. Puzzle runs also check imported modules against the archive at completion. It records RGB streams, frame calibration, measured robot and task states, and the terminal predicate in the output directory. `--max-steps` and `--no-video` support diagnostic runs. The three blanket tasks couple the source Newton VBD cloth to Isaac's rigid bodies. Reference exhaustion, a strict success, a contact review, and a task failure are distinct results. Early termination can produce a shorter trajectory on either engine. The [media instructions](roboarc_lite/media/README.md) describe synchronization and playback. The [reference validation table](roboarc_lite/VALIDATION.md) lists the two engine scores and the immutable recording ID for every task.
+
 ## Typical eval flow
 
 ```text

@@ -1,0 +1,320 @@
+{
+  "publication": "https://arxiv.org/html/2611.33390v1#A6.T23",
+  "source_commit": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "groups": {
+    "interlocking": [
+      "cast-coil-05",
+      "cast-coil-06",
+      "cast-keyhole-03",
+      "cast-keyhole-05",
+      "horseshoe-ring-01",
+      "interlocked-claws-08",
+      "interlocked-claws-10",
+      "interlocked-claws-12"
+    ],
+    "narrow-passage": [
+      "buzz-wire-3d-02",
+      "hedgehog-in-cage-06",
+      "hedgehog-in-cage-07",
+      "lock-picking-04"
+    ],
+    "assembly": [
+      "bed-bolt-03",
+      "bed-bolt-05",
+      "clock-assembling-01",
+      "ikea-ikea365",
+      "ikea-kyrre",
+      "ikea-stegesund",
+      "ikea-svallet"
+    ],
+    "untangling": [
+      "knot-untying-05",
+      "knot-untying-07",
+      "orbits-01",
+      "slotted-post-ring-02"
+    ],
+    "threading": [
+      "fiber-bundling-09",
+      "rope-threading-06",
+      "rope-threading-07",
+      "wire-splicing-01"
+    ],
+    "shape-control": [
+      "blanket-flatten-04",
+      "blanket-fold-01",
+      "blanket-fold-04"
+    ]
+  },
+  "reference": {
+    "cast-coil-05": {
+      "path": "scripts/roboarc/oracles/cast-coil-05-i01/privileged.npz",
+      "sha256": "fcd916a5a083fd3818f6b759421a3dcb2487f0be5e6611fc6047ffcea598b909",
+      "shape": [
+        8832,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "cast-coil-06": {
+      "path": "scripts/roboarc/oracles/cast-coil-06-i01/privileged.npz",
+      "sha256": "124f8aa7612977210298d20fc5a2aa017acca0650a38f454eadbc9e030587105",
+      "shape": [
+        8688,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "cast-keyhole-03": {
+      "path": "scripts/roboarc/oracles/cast-keyhole-03-i01/privileged.npz",
+      "sha256": "d60c06e8a6956e07995285dba3196a315d99f95bc8960bbed3d6138372b627cc",
+      "shape": [
+        12202,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "cast-keyhole-05": {
+      "path": "scripts/roboarc/oracles/cast-keyhole-05-i01/privileged.npz",
+      "sha256": "b704b570625ef6a7eeff0dc8669a2b752031c0887b013e71f0633b368279e69b",
+      "shape": [
+        14587,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "horseshoe-ring-01": {
+      "path": "scripts/roboarc/oracles/horseshoe-ring-01-i01/privileged.npz",
+      "sha256": "665961f263543849411a17a144dedc86c57c6c118c32779558454fa6559f52df",
+      "shape": [
+        11519,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "interlocked-claws-08": {
+      "path": "scripts/roboarc/oracles/interlocked-claws-08-i01/privileged.npz",
+      "sha256": "44b93540c6469b833485bcb8e00bd3b2bfce35690c7a2709fce0151a8899e0a2",
+      "shape": [
+        4277,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "interlocked-claws-10": {
+      "path": "scripts/roboarc/oracles/interlocked-claws-10-i01/privileged.npz",
+      "sha256": "ca93a3425e3db2460c9c4122ee6e9b3e395ff1a24545c027591f317ca63b9f02",
+      "shape": [
+        6221,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "interlocked-claws-12": {
+      "path": "scripts/roboarc/oracles/interlocked-claws-12-i01/privileged.npz",
+      "sha256": "f040127465646290a920e959be941f44fb860727d2b6d630a10cce42e3324371",
+      "shape": [
+        21116,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "buzz-wire-3d-02": {
+      "path": "scripts/roboarc/oracles/buzz-wire-3d-02-i01/privileged.npz",
+      "sha256": "909bf1b888634757c708ee3196379a57fcba4f41d7c3b4a77aaa4ae4309e8e6d",
+      "shape": [
+        13094,
+        8
+      ],
+      "robot": "franka-robotiq-2f85"
+    },
+    "hedgehog-in-cage-06": {
+      "path": "scripts/roboarc/oracles/hedgehog-in-cage-06-i01/privileged.npz",
+      "sha256": "523c1406649f6d0fd4e49ee84e9fc26f311ac8cd1b0602f8e934a1ea97627362",
+      "shape": [
+        2864,
+        8
+      ],
+      "robot": "franka-robotiq-2f85"
+    },
+    "hedgehog-in-cage-07": {
+      "path": "scripts/roboarc/oracles/hedgehog-in-cage-07-i01/privileged.npz",
+      "sha256": "23c2871db1b55c6b140e64d5d5bcbd4a8fb3509c9799474dcbda19d63e00ec2e",
+      "shape": [
+        7224,
+        8
+      ],
+      "robot": "franka-robotiq-2f85"
+    },
+    "lock-picking-04": {
+      "path": "scripts/roboarc/oracles/lock-picking-04-i01/privileged.npz",
+      "sha256": "1a123aabc69151d4a87f2a1e99a027f8c13ac477c9ddca9e9360a153c191aba3",
+      "shape": [
+        19185,
+        8
+      ],
+      "robot": "franka-robotiq-2f85"
+    },
+    "bed-bolt-03": {
+      "path": "scripts/roboarc/oracles/bed-bolt-03-i01/privileged.npz",
+      "sha256": "2f4d66f1b1aa9bc36c5b013a530d3e235cc78deb8addcdc8631b8e61aca4225a",
+      "shape": [
+        15540,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "bed-bolt-05": {
+      "path": "scripts/roboarc/oracles/bed-bolt-05-i01/privileged.npz",
+      "sha256": "e51f985a3d0f38710139fe4c976644140418fdf8fa7b77fa3abc11f86881d9a3",
+      "shape": [
+        15310,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "clock-assembling-01": {
+      "path": "scripts/roboarc/oracles/clock-assembling-01-i01/privileged.npz",
+      "sha256": "3f5b8292181f2ecfa7f828265428c25e76c42951adb35fa455df38bee1a17924",
+      "shape": [
+        8047,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "ikea-ikea365": {
+      "path": "tasks/roboarc-ikea-ikea365-i00-privileged/solution/trajectory.npz",
+      "sha256": "81781f77b2deb2a93bc726dfd45a0b342e0c3374ba885716fe898d2e6ddf1281",
+      "shape": [
+        96747,
+        16
+      ],
+      "robot": "franka-panda-bimanual"
+    },
+    "ikea-kyrre": {
+      "path": "tasks/roboarc-ikea-kyrre-i00-privileged/solution/trajectory.npz",
+      "sha256": "0808ce7829703cda7ae2077f7fd160d0b2334e7d53fdaa8857a40eb60ebf5ec7",
+      "shape": [
+        733558,
+        16
+      ],
+      "robot": "franka-panda-bimanual"
+    },
+    "ikea-stegesund": {
+      "path": "tasks/roboarc-ikea-stegesund-i00-privileged/solution/trajectory.npz",
+      "sha256": "0bfcaf1ce04871feff7577ac6db8207b0887f235f49eb351131f5f12fb334cf1",
+      "shape": [
+        379529,
+        16
+      ],
+      "robot": "franka-panda-bimanual"
+    },
+    "ikea-svallet": {
+      "path": "tasks/roboarc-ikea-svallet-i00-privileged/solution/trajectory.npz",
+      "sha256": "699f86e5075b74eb7fac4fb855cd181a87f23a5c42b797ab64924096b0387fcd",
+      "shape": [
+        69414,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "knot-untying-05": {
+      "path": "scripts/roboarc/oracles/knot-untying-05-i01/privileged.npz",
+      "sha256": "8bf03b10223e6d0e46edb16911b9bc1abf7eddf40c1b46395bbec0cc42fbe20f",
+      "shape": [
+        2391,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "knot-untying-07": {
+      "path": "scripts/roboarc/oracles/knot-untying-07-i01/privileged.npz",
+      "sha256": "82c65a96cbaca655473d10a00be618a5c30871277db1574175fc63c1cf8041ac",
+      "shape": [
+        7419,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "orbits-01": {
+      "path": "scripts/roboarc/oracles/orbits-01-i01/privileged.npz",
+      "sha256": "6465b8c802d197a9052515380dc1a91a21eaac0e9dab5da7db6ac80f6f697663",
+      "shape": [
+        3330,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "slotted-post-ring-02": {
+      "path": "scripts/roboarc/oracles/slotted-post-ring-02-i01/privileged.npz",
+      "sha256": "baa27403da739f56bc102619c5d5a2312a720cf6ebf36d240d5d402834674794",
+      "shape": [
+        969,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "fiber-bundling-09": {
+      "path": "scripts/roboarc/oracles/fiber-bundling-09-i01/privileged.npz",
+      "sha256": "1cb13efa19711a18beb589fab6fb8f9008110bf76a20ea0eb7ed6a9def0cb75a",
+      "shape": [
+        14514,
+        8
+      ],
+      "robot": "franka-robotiq-2f85"
+    },
+    "rope-threading-06": {
+      "path": "scripts/roboarc/oracles/rope-threading-06-i01/privileged.npz",
+      "sha256": "217896a927affcf743e0bfc52fc21809c5c2229b313c50abaccd905b6d8cc3c6",
+      "shape": [
+        5543,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "rope-threading-07": {
+      "path": "scripts/roboarc/oracles/rope-threading-07-i01/privileged.npz",
+      "sha256": "c739135bdaf1020e601919c40fabb5e931273f4be3e6ecbd543e94b969c68786",
+      "shape": [
+        4685,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "wire-splicing-01": {
+      "path": "scripts/roboarc/oracles/wire-splicing-01-i01/privileged.npz",
+      "sha256": "3a547a8849503c21fdf12e6af8986342bf71410de149ab16c422daf5425dc197",
+      "shape": [
+        14882,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "blanket-flatten-04": {
+      "path": "scripts/roboarc/oracles/blanket-flatten-04-i01/privileged.npz",
+      "sha256": "67f6f63fef4bd14358f2338bfe503439e0c5fc5b5614580468601c38ea446a26",
+      "shape": [
+        3447,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "blanket-fold-01": {
+      "path": "scripts/roboarc/oracles/blanket-fold-01-i01/privileged.npz",
+      "sha256": "f800c53e641eec044c1094a8cef61fba48aed9ad46fcacb591ccbd3daa7201c8",
+      "shape": [
+        884,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "blanket-fold-04": {
+      "path": "scripts/roboarc/oracles/blanket-fold-04-i01/privileged.npz",
+      "sha256": "7a4f4bfb6d9203373c33ef920f8cff5cea379cd57894ffbb61dfb25fd39ac977",
+      "shape": [
+        7654,
+        14
+      ],
+      "robot": "aloha-2"
+    }
+  }
+}

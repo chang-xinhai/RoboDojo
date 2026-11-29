@@ -1,0 +1,44 @@
+# RoboARC-Lite reference validation
+
+This run uses the 30 published seed-zero privileged action archives in RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. The native verifier passed both replays for all 30 tasks. Isaac Sim passed 3 of 30 using the same commands and the original terminal rules. The table counts one reference per task. Both engines replayed the published references without model inference.
+
+The native and target simulators each start from their own reset. The target integrates its own robot and task state. The three blanket tasks couple the Newton VBD material solver to PhysX. The target grade uses the observed result at the native stopping rule or action horizon. IKEA includes its specified one-second settling interval. Additional holds used for diagnostics are excluded from the table.
+
+Locate the raw traces and archived source in `isaac/<task>/` within the experiment directory. Each paired recording is under `media/pair-runs/<task>/<recording>/`. The recording ID identifies the exact source and target media selected for this validation. The full source-tree digest can be read from the recorded code identity or the source zip.
+
+| Task | Official actions | Executed in Isaac | Native | Isaac | Common frames | Paired recording |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `cast-coil-05` | 8,832 | 8,832 | 1 | 0 | 681 | `b07d1fe7684041a33e04` |
+| `cast-coil-06` | 8,688 | 8,688 | 1 | 0 | 669 | `593509884506343420d3` |
+| `cast-keyhole-03` | 12,202 | 12,202 | 1 | 0 | 719 | `2e8af032df69650c9021` |
+| `cast-keyhole-05` | 14,587 | 14,587 | 1 | 0 | 695 | `0c7a617593e6ba1f5ac1` |
+| `horseshoe-ring-01` | 11,519 | 11,519 | 1 | 0 | 721 | `a61ddead1cb63f825cc4` |
+| `interlocked-claws-08` | 4,277 | 4,277 | 1 | 0 | 535 | `8aa8e74dcce1a654e7b1` |
+| `interlocked-claws-10` | 6,221 | 6,221 | 1 | 0 | 691 | `117ad5152431952e7b6b` |
+| `interlocked-claws-12` | 21,116 | 21,116 | 1 | 0 | 704 | `6563e6bb59181c34ac4a` |
+| `buzz-wire-3d-02` | 13,094 | 13,094 | 1 | 0 | 690 | `c2bb0fd93d5428a769f4` |
+| `hedgehog-in-cage-06` | 2,864 | 2,864 | 1 | 0 | 358 | `6f125a0ec8c633561dc5` |
+| `hedgehog-in-cage-07` | 7,224 | 7,224 | 1 | 0 | 657 | `f5f5b58a7ee84d617c3b` |
+| `lock-picking-04` | 19,185 | 19,157 | 1 | 1 | 711 | `91dc67fe4f441f7252d1` |
+| `bed-bolt-03` | 15,540 | 15,540 | 1 | 0 | 707 | `b24f026ba314db756080` |
+| `bed-bolt-05` | 15,310 | 15,310 | 1 | 0 | 696 | `d5f8319acf5362a4f06c` |
+| `clock-assembling-01` | 8,047 | 8,047 | 1 | 0 | 671 | `f83b8f801a836c72d724` |
+| `ikea-ikea365` | 96,747 | 96,747 | 1 | 0 | 749 | `e7cc02462ce9d8997a75` |
+| `ikea-kyrre` | 733,558 | 733,558 | 1 | 0 | 751 | `5dee953ad3e49da9069d` |
+| `ikea-stegesund` | 379,529 | 379,529 | 1 | 0 | 751 | `d22098b1ab3033fb00ee` |
+| `ikea-svallet` | 69,414 | 69,414 | 1 | 0 | 744 | `bea8e52f33ae1be79835` |
+| `knot-untying-05` | 2,391 | 2,391 | 1 | 0 | 299 | `d384cb286c452632ca06` |
+| `knot-untying-07` | 7,419 | 7,419 | 1 | 0 | 675 | `dc6319a8eec4f10869ee` |
+| `orbits-01` | 3,330 | 3,330 | 1 | 0 | 417 | `53076b2b3d1267457111` |
+| `slotted-post-ring-02` | 969 | 969 | 1 | 1 | 122 | `192f436dad2d6e64406a` |
+| `fiber-bundling-09` | 14,514 | 7,860 | 1 | 0 | 375 | `47c57bdc9cbe035c633f` |
+| `rope-threading-06` | 5,543 | 5,543 | 1 | 0 | 694 | `c7912022043d23c3b46b` |
+| `rope-threading-07` | 4,685 | 4,685 | 1 | 0 | 671 | `c8955bb5ae549f35c447` |
+| `wire-splicing-01` | 14,882 | 14,882 | 1 | 0 | 709 | `e37349327f126804680f` |
+| `blanket-flatten-04` | 3,447 | 3,447 | 1 | 0 | 431 | `3bb105a168986f3e88eb` |
+| `blanket-fold-01` | 884 | 861 | 1 | 1 | 108 | `28c9b8e6ab72315c487f` |
+| `blanket-fold-04` | 7,654 | 7,654 | 1 | 0 | 697 | `b73a3c2dc911c1892c74` |
+
+Each image in the paired recording comes from the matching physical clock. The full timeline also includes unmatched observations and labels the absent side. Some contact histories vary across hardware. Per-run source snapshots and separate historical recordings identify the physical conditions actually tested.
+
+See [the replay commands](../README.md#roboarc-lite-official-reference-replays) and [the recording layout](media/README.md).

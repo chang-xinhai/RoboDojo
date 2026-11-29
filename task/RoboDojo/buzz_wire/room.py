@@ -28,20 +28,24 @@ def frame_boxes(table):
             yield f"table_frame_side_y_{side}", (x, y + sign * (sy + thick) / 2, z), (sx, thick, sz)
 
 
-def add_lab(stage, task):
+def add_lab(stage, task, *, presentation=None, table_prims=None):
     from omegaconf import OmegaConf
     import topogym
     from topogym.world.lab import compact_lab_layout
     from topogym.world.look import apply_scene_look
 
-    profiles = Path(topogym.__file__).parent / "config/profiles"
-    world = yaml.safe_load((profiles / "env_configs/world_tabletop_v1.yaml").read_text())
-    config = yaml.safe_load((profiles / "presentation_configs/compact_lab.yaml").read_text())
-    # Compose the presentation section and the task's optional seeded finish.
-    env = OmegaConf.create({"env": {**config, "world": world["world"]}})
-    if task.config.get("scene_look"):
-        apply_scene_look(env, task.config["scene_look"])
-    cfg = OmegaConf.to_container(env.env, resolve=True)
+    if presentation is None:
+        profiles = Path(topogym.__file__).parent / "config/profiles"
+        world = yaml.safe_load((profiles / "env_configs/world_tabletop_v1.yaml").read_text())
+        config = yaml.safe_load((profiles / "presentation_configs/compact_lab.yaml").read_text())
+        # Compose the presentation section and the task's optional seeded finish.
+        env = OmegaConf.create({"env": {**config, "world": world["world"]}})
+        if task.config.get("scene_look"):
+            apply_scene_look(env, task.config["scene_look"])
+        cfg = OmegaConf.to_container(env.env, resolve=True)
+    else:
+        cfg = presentation
+        world = cfg
     cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "topogym/visuals/nyx"
     visuals = Path(os.environ.get("TOPOGYM_VISUAL_ASSET_ROOT", cache))
     rules = cfg["presentation"]["appearance"] + cfg.get("appearance", [])
@@ -116,7 +120,9 @@ def add_lab(stage, task):
     for name, pos, size in frame_boxes(table):
         visual_box(name, pos, size, (0.4, 0.26, 0.14), 0.45)
     table_mat = material("table", table["color"], 0.9)
-    for geom in stage.GetPrimAtPath("/World/Table").GetChildren():
+    if table_prims is None:
+        table_prims = stage.GetPrimAtPath("/World/Table").GetChildren()
+    for geom in table_prims:
         if geom.IsA(UsdGeom.Gprim):
             UsdShade.MaterialBindingAPI.Apply(geom).Bind(table_mat)
 
