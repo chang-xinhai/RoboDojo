@@ -48,7 +48,11 @@ def withdraw(link):
         link.unlink(missing_ok=True)
 
 
-def target_media(root, alias, task_id):
+def target_media(root, alias, task_id, selected_requirement=None):
+    from scripts.roboarc_lite.media.selection import current_error, requirements
+
+    if selected_requirement is None:
+        selected_requirement = requirements(root).get(alias)
     canonical = (root / "isaac" / alias, root / "isaac" / task_id)
     # A selected but unfinished public run supersedes previously archived standalone captures.
     selected = next((path for path in canonical if path.exists() or path.is_symlink()), None)
@@ -68,7 +72,12 @@ def target_media(root, alias, task_id):
                 metadata = read(terminal)
             except (FileNotFoundError, json.JSONDecodeError):
                 continue
-            if metadata.get("complete_reference_or_terminal") is False or metadata.get("termination") == "prefix_limit":
+            completed = (
+                metadata.get("complete_reference_or_terminal") is True or metadata.get("complete_action_horizon") is True
+            )
+            if not completed or metadata.get("termination") == "prefix_limit":
+                continue
+            if current_error(root, alias, base, selected_requirement):
                 continue
             return p
     return None
@@ -103,6 +112,9 @@ def signature(source, target):
 
 
 def inspect(root, scope, media, no_render):
+    from scripts.roboarc_lite.media.selection import requirements
+
+    selection = requirements(root)
     rows = []
     for task in scope:
         alias = task["paper_name"]
@@ -124,7 +136,9 @@ def inspect(root, scope, media, no_render):
             )
             if not source and nd.get("state"):
                 row["native_status"] = nd["state"]
-        target = target_media(root, alias, task_id)
+        target = target_media(root, alias, task_id, selection.get(alias, {}))
+        if alias in selection:
+            row['required_physics_sha256'] = selection[alias]['required_physics_sha256']
         row.update(native_ready=source, isaac_ready=bool(target))
         if source:
             row["native_dir"] = str(src.relative_to(root))
@@ -169,7 +183,7 @@ def inspect(root, scope, media, no_render):
                 row["status"] = "ready_for_pairing"
             else:
                 result = read(version / "audit.json")
-                if target_media(root, alias, task_id) != target or signature(src, target) != key:
+                if target_media(root, alias, task_id, selection.get(alias, {})) != target or signature(src, target) != key:
                     raise RuntimeError("Active source or target was replaced during composition")
                 link.parent.mkdir(parents=True, exist_ok=True)
                 if not link.is_symlink() or link.resolve() != version.resolve():

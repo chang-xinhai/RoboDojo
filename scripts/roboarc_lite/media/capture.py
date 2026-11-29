@@ -22,9 +22,17 @@ class PhysXRecorder:
         self.fps = fps
         self.scale = scale
         self.stack = ExitStack()
-        self.spec = task.describe()["cameras"]
+        description = task.describe()
+        self.spec = description["cameras"]
         self.closed = False
         try:
+            if "rtx_tone_mapping" in description:
+                import carb.settings
+
+                settings = carb.settings.get_settings()
+                path = "/rtx/post/tonemap/op"
+                self.stack.callback(settings.set_int, path, settings.get_as_int(path))
+                settings.set_int(path, int(description["rtx_tone_mapping"]))
             self.rgb = RTXRecorder(task.stage, self.spec, self.output, fps, self.stack, scale)
         except BaseException:
             self.stack.close()
@@ -70,6 +78,9 @@ class PhysXRecorder:
         manifest = dict(
             schema=1,
             backend="Isaac Sim RTX",
+            recorded_camera_modalities=["rgb"],
+            recorded_tactile_channels=[],
+            frame_clock="target simulation time supplied at the observation boundary",
             camera_names=list(self.spec),
             rgb_streams={name: name + ".mp4" for name in self.spec},
             camera_specs=self.spec,

@@ -191,6 +191,7 @@ class Film:
         self.directory = directory
         manifest_name = "media.json" if target and (directory / "media.json").exists() else "manifest.json"
         self.manifest = read_json(directory / manifest_name)
+        self.capture_kind = self.manifest.get("capture_kind", "recorded_live")
         self.names = self.manifest["camera_names"]
         self.tiled = self.manifest.get("video")
         self.tiles = self.manifest.get("tiles_xywh")
@@ -242,6 +243,8 @@ class Film:
     def metrics(self):
         return {
             "input_dir": str(self.directory),
+            "capture_kind": self.capture_kind,
+            "physical_trace_qpos_sha256": self.manifest.get("physical_trace_qpos_sha256"),
             "input_frames": len(self.frames),
             "last_s": self.frames[-1]["sec"],
             "last_raw_sim_time_s": self.frames[-1].get("raw_sec", self.frames[-1]["sec"]),
@@ -389,6 +392,9 @@ def compose(native_dir, target_dir, out, tolerance=1e-5, fps=None):
         full_record.writerow([*columns, "native_cell", "isaac_cell"])
         common_index = 0
         cell_counts = [{}, {}]
+        target_label = (
+            "Isaac Sim (target state re-render)" if right.capture_kind == "target_state_rerender" else "Isaac Sim"
+        )
         for index, (a, b) in enumerate(timeline):
             joint = a is not None and b is not None
             sec = (a if a is not None else b)["sec"]
@@ -397,7 +403,7 @@ def compose(native_dir, target_dir, out, tolerance=1e-5, fps=None):
             draw.text((10, 7), f"{ips['task_id']}   |   simulation time {sec:.4f} s", font=font, fill="#f4f6f7")
             cells = []
             for panel, (label, sample, film, metadata) in enumerate(
-                (("RoboARC", a, left, ips), ("Isaac Sim", b, right, tps))
+                (("RoboARC", a, left, ips), (target_label, b, right, tps))
             ):
                 if sample is not None:
                     images = film.at(sample["frame"], measure=joint)

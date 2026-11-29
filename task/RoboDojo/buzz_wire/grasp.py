@@ -117,7 +117,7 @@ class GraspBackend:
         self.slipped = False
         self.mean_force_n = 0.0
         self.balance_force_n = 0.0
-        self.prev_v = self.env.wand_state()[2].copy()
+        self.prev_v = self.env.wand_com_velocity().copy()
         return dict(target=list(key), relative_pose=rel, finger_fractions=self.finger_fractions().tolist())
 
     def release(self, binding):
@@ -133,7 +133,7 @@ class GraspBackend:
         dt = self.env.sub_dt
         # Newton's law at the wand COM gives the translational joint reaction from
         # measured velocity, gravity and the other impulses acting on this rigid body.
-        v = self.env.wand_state()[2]
+        v = self.env.wand_com_velocity()
         impulse = np.zeros(3)
         touched = False
         for row in rows:
@@ -146,8 +146,10 @@ class GraspBackend:
             impulse += sign * np.array(row["impulse_ns"])
             for anchor in row.get("patch_friction_anchors", ()):
                 impulse += sign * np.array(anchor["impulse_ns"])
-            if any(other.startswith(p + "/") for p in self.env.jaw_paths.values()):
-                touched = True
+            # The released Buzz finger and wand have zero detection margin. A
+            # separated, unloaded prediction cannot restart the lost-grasp timer.
+            if row["touching"] or any(row["force_n"]):
+                touched |= any(other.startswith(p + "/") for p in self.env.jaw_paths.values())
         self.untouched = 0.0 if touched else self.untouched + dt
         force = self.env.mass * ((v - self.prev_v) / dt - np.array([0.0, 0.0, -9.81])) - impulse / dt
         self.prev_v = v.copy()

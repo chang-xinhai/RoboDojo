@@ -14,9 +14,10 @@ import time
 import traceback
 import zipfile
 
-from scripts.roboarc_lite.catalog import file_sha256, load_catalog, reference_for
-from scripts.roboarc_lite.dependencies import dependency_for
+from scripts.roboarc_lite.catalog import file_sha256, load_catalog, puzzle_files, reference_for, verify_puzzle
+from scripts.roboarc_lite.dependencies import dependencies_for
 from scripts.roboarc_lite.media.capture import reference_stride
+from scripts.roboarc_lite.source_identity import source_identity
 
 
 def options():
@@ -66,6 +67,9 @@ def code_identity(root, out):
             root / name
             for name in (
                 "scripts/roboarc_lite/lite.json",
+                "task/RoboDojo/roboarc_lite/core/convex_envelope_index.json",
+                "task/RoboDojo/roboarc_lite/core/mesh_frame_aliases.json",
+                "task/RoboDojo/roboarc_lite/core/convex_envelope_cells.json",
                 "src/__init__.py",
                 "task/RoboDojo/task_registry.py",
                 "task/RoboDojo/tasks/roboarc_lite.py",
@@ -87,6 +91,8 @@ def loaded_files(root, identity):
     """Check that each imported RoboExact runtime module came from the archived bytes."""
     checked = []
     for module, obj in tuple(sys.modules.items()):
+        if module == "__main__" and getattr(obj, "__spec__", None):
+            module = obj.__spec__.name
         name = module.replace(".", "/")
         relative = next((p for p in (name + ".py", name + "/__init__.py") if p in identity["files"]), None)
         if relative is None:
@@ -96,6 +102,18 @@ def loaded_files(root, identity):
             raise RuntimeError(f"Loaded {module} outside the recorded runtime snapshot")
         checked.append(relative)
     return sorted(checked)
+
+
+def model_compiler_identity():
+    """Identify the MJCF compiler actually used to import geometry into PhysX."""
+    import mujoco
+
+    version = mujoco.mj_versionString()
+    result = {"runtime_version": version, "python_version": mujoco.__version__}
+    library = Path(mujoco.__file__).parent / f"libmujoco.so.{version}"
+    if library.is_file():
+        result["packaged_library_sha256"] = file_sha256(library)
+    return result
 
 
 def soft_reset_geometry(task):
@@ -126,8 +144,7 @@ def execute(args, checkout=None):
 
     root = Path(__file__).resolve().parents[2]
     source = args.roboarc.resolve()
-    dependency = dependency_for(args.task)
-    if dependency:
+    for dependency in dependencies_for(args.task):
         extra = args.instances.resolve().parent / "source-geometry" / dependency
         if extra.is_dir():
             sys.path.insert(0, str(extra))
@@ -146,7 +163,7 @@ def execute(args, checkout=None):
             "--roboarc",
             str(source),
             "--scenes",
-            str(scene_root),
+            str(scene_root.resolve()),
             "--instances",
             str(args.instances.resolve()),
             "--out",
@@ -158,19 +175,19 @@ def execute(args, checkout=None):
             cmd += ["--no-record"]
         if args.ikea_sampled_usd:
             cmd += ["--ikea-sampled-usd"]
-        rc = subprocess.run(cmd, check=False).returncode
-        if rc == 0 and checkout is not None:
-            # Preserve the complete frozen runtime, including the shared rigid solver and recorder.
-            out = args.out.resolve()
-            dump(out / "code_identity.json", code_identity(root, out))
-        return rc
+        # The child archives its complete runtime and validates the bytes it
+        # actually imported. Preserve that process's source and module receipt.
+        return subprocess.run(cmd, cwd=root, check=False).returncode
 
-    from isaacsim import SimulationApp
-
-    instance = (args.instances / (args.task + "-i01")).resolve()
-    data = json.loads((instance / "instance.json").read_text())
+    instance = args.instances.resolve() / (args.task + "-i01")
+    pins = json.loads((source / "scripts/roboarc/assets.json").read_text())
+    expected_files = puzzle_files(pins, instance.name)
+    bound_digest = pins["instances"][instance.name]["instance_sha256"]
+    data = verify_puzzle(instance, instance.name, expected_files, bound_digest)
     with np.load(archive, allow_pickle=False) as saved:
         actions = saved["actions"]
+        if saved["action_layout"].tolist() != data["action_layout"]:
+            raise ValueError(f"Official action layout differs from the frozen scene: {args.task}")
     if (
         list(actions.shape) != reference["shape"]
         or actions.shape[1] != data["action_dim"]
@@ -192,6 +209,8 @@ def execute(args, checkout=None):
         "control_hz": control_hz,
         "capture_stride": stride,
         "instance_file_sha256": file_sha256(instance / "instance.json"),
+        "release_instance_sha256": bound_digest,
+        "verified_scene_files": len(expected_files),
         "isaacsim": importlib.metadata.version("isaacsim"),
         "roboarc_commit": subprocess.check_output(["git", "-C", source, "rev-parse", "HEAD"], text=True).strip(),
         "roboexact_commit": subprocess.check_output(
@@ -215,6 +234,8 @@ def execute(args, checkout=None):
         shader_cache = Path(directory).resolve()
         shader_cache.mkdir(parents=True, exist_ok=True)
         extra_args.append(f"--/rtx/shaderDb/driverShaderCachePath={shader_cache}")
+    from isaacsim import SimulationApp
+
     app = SimulationApp(
         {
             "active_gpu": device,
@@ -235,6 +256,8 @@ def execute(args, checkout=None):
 
         task = load_task_class("roboarc_lite")[1](instance, source, app)
         task.reset()
+        identity["model_compiler"] = model_compiler_identity()
+        dump(out / "code_identity.json", identity)
         description = dict(task.describe())
         if args.task == "buzz-wire-3d-02" and (not args.no_video or (instance / "source_visuals").is_dir()):
             from src.buzz_wire_capture.visual_assets import bind_visual_assets
@@ -268,6 +291,9 @@ def execute(args, checkout=None):
                         "failure",
                         "joint_positions",
                         "joint_velocities",
+                        "joint_efforts",
+                        "projected_joint_reactions",
+                        "finger_motor_efforts",
                         "tcp_pose_wxyz",
                         "narrow_mechanism",
                         "cloth_coupling",
@@ -277,14 +303,20 @@ def execute(args, checkout=None):
                         "body_twists_world",
                         "body_poses_wxyz",
                         "wand_pose_wxyz",
+                        "wand_velocity",
+                        "wand_com_velocity_world_m_s",
                     )
                     if k in obs
                 }
+                if "projected_joint_reactions" in row:
+                    row["joint_effort_kind"] = obs["joint_effort_kind"]
                 if i:
                     row["requested_controls"] = actions[i - 1].tolist()
                     operator = getattr(task, "operator", None)
                     if operator is not None:
                         row["applied_controls"] = np.asarray(operator._targets).tolist()
+                    elif args.task == "buzz-wire-3d-02":
+                        row["applied_controls"] = np.asarray(task.action).tolist()
                 terminal = obs["status"] != "running"
                 if terminal or i == cap or i % stride == 0:
                     row["metrics"] = obs["metrics"]
@@ -297,9 +329,10 @@ def execute(args, checkout=None):
         if recorder:
             recorder.close()
             recorder = None
+        identity["upstream_source"] = source_identity(source, args.task)
         if checkout is not None:
             identity["loaded_files"] = loaded_files(root, identity)
-            dump(out / "code_identity.json", identity)
+        dump(out / "code_identity.json", identity)
         result = dict(
             task=args.task,
             backend=launch["backend"],
@@ -311,6 +344,7 @@ def execute(args, checkout=None):
             status=obs["status"],
             grade=obs["grade"],
             failure=obs["failure"],
+            infra_error=obs["status"] == "simulator_instability",
             termination=end,
             sim_time_s=obs["sim_time"],
             metrics=obs["metrics"],
@@ -356,6 +390,8 @@ def main():
             params += ["--max-steps", str(args.max_steps)]
         if args.no_video:
             params += ["--no-video"]
+        if args.ikea_sampled_usd:
+            params += ["--ikea-sampled-usd"]
         env = os.environ.copy()
         for variable in ("ROBOARC_SHADER_CACHE", "TOPOGYM_VISUAL_ASSET_ROOT", "TOPOGYM_ASSET_ROOT"):
             if env.get(variable):

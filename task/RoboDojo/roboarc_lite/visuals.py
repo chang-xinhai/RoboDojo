@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import struct
 import xml.etree.ElementTree as ET
 
 import numpy as np
@@ -19,8 +20,40 @@ def _verified(path, digest):
     return path
 
 
+def _gltf_wrap_modes(filename, scene):
+    """Match glTF primitive order to trimesh's unmerged geometry and retain both sampler axes."""
+    if filename.suffix.lower() == ".glb":
+        with filename.open("rb") as stream:
+            header = stream.read(20)
+            length, chunk = struct.unpack_from("<I4s", header, 12)
+            if chunk != b"JSON":
+                raise ValueError(f"Missing glTF JSON header in {filename}")
+            gltf = json.loads(stream.read(length))
+    else:
+        gltf = json.loads(filename.read_text())
+    primitives = [p for mesh in gltf.get("meshes", []) for p in mesh["primitives"]]
+    # The trimesh loader keeps points, lines, triangles and triangle strips in file order.
+    primitives = [p for p in primitives if p.get("mode", 4) in (0, 1, 4, 5)]
+    modes = {10497: "repeat", 33071: "clamp", 33648: "mirror"}
+    for geom, primitive in zip(scene.geometry.values(), primitives, strict=True):
+        if "material" not in primitive:
+            continue
+        material = gltf["materials"][primitive["material"]]
+        base = material.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+        if base is None:
+            continue
+        texture = gltf["textures"][base["index"]]
+        sampler = gltf["samplers"][texture["sampler"]] if "sampler" in texture else {}
+        geom.metadata["base_color_wrap"] = tuple(modes[sampler.get(axis, 10497)] for axis in ("wrapS", "wrapT"))
+
+
 def _mesh_parts(filename, transform, scale):
     scene = trimesh.load(filename, force="scene", process=False)
+    if filename.suffix.lower() in (".glb", ".gltf") and any(
+        getattr(getattr(geom.visual, "material", None), "baseColorTexture", None) is not None
+        for geom in scene.geometry.values()
+    ):
+        _gltf_wrap_modes(filename, scene)
     parts = []
     for node in sorted(scene.graph.nodes_geometry):
         local, geometry = scene.graph[node]
@@ -52,20 +85,10 @@ def _render_mesh(stage, path, mesh, surface, texture_dir):
         color = surface["color"]
         rgba[: len(color)] = color
     rgba[3] = surface.get("opacity", rgba[3])
-    geo.CreateDisplayColorAttr([Gf.Vec3f(*map(float, rgba[:3]))])
-    mat = UsdShade.Material.Define(stage, path + "/Material")
-    shader = UsdShade.Shader.Define(stage, path + "/Material/Surface")
-    shader.CreateIdAttr("UsdPreviewSurface")
-    shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*map(float, rgba[:3])))
-    shader.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(float(rgba[3]))
-    for name, source, default in (("roughness", "roughnessFactor", 0.5), ("metallic", "metallicFactor", 0.0)):
-        val = surface.get(name, getattr(material, source, None))
-        shader.CreateInput(name, Sdf.ValueTypeNames.Float).Set(float(default if val is None else val))
-    if surface.get("emissive") is not None:
-        shader.CreateInput("emissiveColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*surface["emissive"][:3]))
+    shader = _surface_shader(stage, path, geo, rgba, surface, material)
     image = getattr(material, "baseColorTexture", None)
     uv = getattr(mesh.visual, "uv", None)
-    if image is not None and uv is not None:
+    if image is not None and uv is not None and surface.get("emissive") is None:
         texture_dir.mkdir(exist_ok=True, parents=True)
         image = image.convert("RGBA")
         digest = hashlib.sha256(str(image.size).encode() + image.tobytes()).hexdigest()
@@ -80,12 +103,35 @@ def _render_mesh(stage, path, mesh, surface, texture_dir):
         tex = UsdShade.Shader.Define(stage, path + "/Material/Texture")
         tex.CreateIdAttr("UsdUVTexture")
         tex.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(Sdf.AssetPath(str(filename.resolve())))
+        if "base_color_wrap" in mesh.metadata:
+            for axis, mode in zip(("wrapS", "wrapT"), mesh.metadata["base_color_wrap"], strict=True):
+                tex.CreateInput(axis, Sdf.ValueTypeNames.Token).Set(mode)
         tex.CreateInput("sourceColorSpace", Sdf.ValueTypeNames.Token).Set("sRGB")
         tex.CreateInput("scale", Sdf.ValueTypeNames.Float4).Set(Gf.Vec4f(*map(float, rgba)))
         tex.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(reader.ConnectableAPI(), "result")
         shader.GetInput("diffuseColor").ConnectToSource(tex.ConnectableAPI(), "rgb")
+
+
+def _surface_shader(stage, path, geo, rgba, surface, material=None):
+    geo.CreateDisplayColorAttr([Gf.Vec3f(*map(float, rgba[:3]))])
+    mat = UsdShade.Material.Define(stage, path + "/Material")
+    shader = UsdShade.Shader.Define(stage, path + "/Material/Surface")
+    shader.CreateIdAttr("UsdPreviewSurface")
+    shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*map(float, rgba[:3])))
+    shader.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(float(rgba[3]))
+    for name, source, default in (("roughness", "roughnessFactor", 0.5), ("metallic", "metallicFactor", 0.0)):
+        val = surface.get(name, getattr(material, source, None))
+        shader.CreateInput(name, Sdf.ValueTypeNames.Float).Set(float(default if val is None else val))
+    if surface.get("emissive") is not None:
+        # Nyx's marker material uses black albedo and full metalness.
+        # At the release camera exposure, 0.35 converts its emitted radiance to the RTX preview scale.
+        shader.GetInput("diffuseColor").Set(Gf.Vec3f(0.0))
+        shader.GetInput("metallic").Set(1.0)
+        emission = 0.35 * np.asarray(surface["emissive"][:3])
+        shader.CreateInput("emissiveColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*map(float, emission)))
     mat.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
     UsdShade.MaterialBindingAPI.Apply(geo.GetPrim()).Bind(mat)
+    return shader
 
 
 def bind(task, instance_folder, texture_dir):
@@ -96,7 +142,7 @@ def bind(task, instance_folder, texture_dir):
     meta = json.loads((instance_folder / "instance_assets/mujoco/scene.json").read_text())["entities"]
     author, stage, model = task.author, task.stage, task.model
     before = {str(p.GetPath()) for p in stage.Traverse() if p.HasAPI(UsdPhysics.CollisionAPI)}
-    counts, skipped = {}, {}
+    counts, skipped, primitives = {}, {}, {}
 
     def body_id(entity, link):
         mapping = {v["name"]: v["body"] for v in meta.get(entity, {}).get("links", [])}
@@ -124,6 +170,43 @@ def bind(task, instance_folder, texture_dir):
             prim = stage.GetPrimAtPath(f"{owner}/g{gid}")
             if prim:
                 UsdGeom.Imageable(prim).GetVisibilityAttr().Set("invisible")
+
+    # The source MJCF collision exporter omits appearance for declared primitives.
+    # Their original EntitySpecs carry the rendered shape, dimensions and coating.
+    for spec in task.source_world._specs:
+        kind = spec.morph_type
+        if spec.physics_model != "rigid" or kind not in ("box", "sphere", "cylinder"):
+            continue
+        entity = spec.name
+        bid = body_id(entity, entity)
+        if bid is None:
+            raise ValueError(f"Missing body for released {kind} visual {entity}")
+        path = author.paths[bid] + "/released_primitive"
+        options = spec.morph_options
+        if kind == "box":
+            geo = UsdGeom.Cube.Define(stage, path)
+            geo.CreateSizeAttr(1.0)
+            geo.AddScaleOp().Set(Gf.Vec3f(*map(float, options["size"])))
+        elif kind == "sphere":
+            geo = UsdGeom.Sphere.Define(stage, path)
+            geo.CreateRadiusAttr(float(options["radius"]))
+        else:
+            geo = UsdGeom.Cylinder.Define(stage, path)
+            geo.CreateAxisAttr("Z")
+            geo.CreateRadiusAttr(float(options["radius"]))
+            geo.CreateHeightAttr(float(options["height"]))
+        surface = dict(spec.surface)
+        rgba = list(surface.get("color", (1., 1., 1.)))
+        if len(rgba) == 3:
+            rgba.append(1.)
+        rgba[3] = surface.get("opacity", rgba[3])
+        _surface_shader(stage, path, geo, rgba, surface)
+        owner = author.paths[author.owner[bid]]
+        for gid in np.flatnonzero(model.geom_bodyid == bid):
+            collider = stage.GetPrimAtPath(f"{owner}/g{gid}")
+            if collider:
+                UsdGeom.Imageable(collider).MakeInvisible()
+        primitives[entity] = {"kind": kind, "rgba": rgba, "path": path}
 
     for entity, spec in data["compiled_mjcf"].items():
         file = _verified(folder / spec["file"], spec["sha256"])
@@ -184,6 +267,7 @@ def bind(task, instance_folder, texture_dir):
         raise RuntimeError("Visual overlay altered the scene collision shapes")
     return {
         "released_visual_meshes": counts,
+        "declared_primitives": primitives,
         "unbound_source_links": skipped,
         "colliders_before_and_after": len(after),
         "visual_bindings_sha256": hashlib.sha256((folder / "visual_bindings.json").read_bytes()).hexdigest(),

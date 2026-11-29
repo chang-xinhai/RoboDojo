@@ -8,6 +8,7 @@ import sys
 import mujoco
 import numpy as np
 
+from .contact_window import SourceContactWindow
 from .physics import MJCFPhysX
 
 
@@ -29,6 +30,7 @@ class FrozenPhysXTask(MJCFPhysX):
             if cfg.get("task_parameters", {}).get(key):
                 cfg["task_parameters"][key] = str(self.instance_dir / cfg["task_parameters"][key])
         cfg["asset_root"] = str(self.roboarc_root / "source/assets")
+        self.register_compiler_mesh_frames = mujoco.mj_versionString() == "3.14.0"
         self.condition_task_hulls = cfg["task_id"] in {
             "cast_keyhole",
             "interlocked_claws",
@@ -36,9 +38,8 @@ class FrozenPhysXTask(MJCFPhysX):
             "bed_bolt",
             "clock_assembling",
         }
-        self.aloha_pad_response = cfg["robot_id"] == "aloha" and (
-            self.condition_task_hulls or cfg["task_id"] == "cast_coil"
-        )
+        self.aloha_robot = cfg["robot_id"] == "aloha"
+        self.aloha_pad_response = self.aloha_robot and (self.condition_task_hulls or cfg["task_id"] == "cast_coil")
         self._camera_spec = OmegaConf.to_container(load_scene_config(SimulatorConfig(**cfg)).env.cameras, resolve=True)
         self._settle = int(cfg.get("reset_physics_steps", 0))
         cfg.update(enable_rgb=False, enable_depth=False, reset_physics_steps=0)
@@ -58,6 +59,7 @@ class FrozenPhysXTask(MJCFPhysX):
 
             adapter = make_adapter(self.instance_dir)
         w = self.source_world
+        self.contact_window = SourceContactWindow(w.model)
         self.operator = protocol.Session.__new__(protocol.Session)
         op = self.operator
         op.env = self.source
@@ -69,10 +71,6 @@ class FrozenPhysXTask(MJCFPhysX):
         op.robot = protocol._Robot(
             self.robot, self.source.timing_spec, gripper_space=self.instance.get("gripper_space", "native")
         )
-        # PhysX exposes the projected *total* joint reaction, which includes
-        # dry friction. Let the published session use its actuator-only PD
-        # fallback with measured positions, velocities and applied targets.
-        self.robot.entity.get_dofs_control_force = self._drive_sensor_unavailable
         op.knot_predicate_vectorized = protocol._speed_up_knot_predicate(cfg["task_id"])
         op.settle_only_when_reached = protocol._settle_only_when_reached(self.grader)
         op.particle_speed_guard = protocol._guard_particle_speeds(self.grader, op._on_instability)
@@ -84,8 +82,8 @@ class FrozenPhysXTask(MJCFPhysX):
 
             self.mechanism = Mechanism(self, w._mechanism)
         self._home_targets = self.robot.capture_state()
-        self._initial_grasp = w._grasp_manager.capture() if w._grasp_manager else None
-        self._initial_mech = w._mechanism.capture() if w._mechanism else None
+        self._world_birth = None
+        self._last_substep_effort = None
         self.control_step = 0
         self._ready = False
         self._deferred_usd_settings = None
@@ -95,12 +93,8 @@ class FrozenPhysXTask(MJCFPhysX):
             self._deferred_usd_settings = carb.settings.get_settings()
         w._read_contacts = self._measured_contacts
 
-    @staticmethod
-    def _drive_sensor_unavailable():
-        raise NotImplementedError("PhysX reports net joint reactions, including passive loads")
-
     def _measured_contacts(self):
-        c = self.contacts
+        c = [event for event, excluded in self.contact_window.rows(self.contacts) if not excluded]
 
         def values(key, dtype, cols=0):
             arr = np.array([r[key] for r in c], dtype=dtype)
@@ -112,20 +106,36 @@ class FrozenPhysXTask(MJCFPhysX):
             position=values("position_m", float, 3),
             penetration=-values("separation_m", float),
         )
-        return dict(contacts=contacts, qfrc_actuator=self.data.qfrc_actuator.copy())
+        effort = self.data.qfrc_actuator if self._last_substep_effort is None else self._last_substep_effort
+        return dict(contacts=contacts, qfrc_actuator=effort.copy())
 
     def reset(self):
+        self._last_substep_effort = None
         w = self.source_world
+        if self._world_birth is not None:
+            # Grasp anchors, slip/work windows, plastic rest shapes and mechanism
+            # switches are episode state, even when qpos and qvel already match.
+            w.restore_state(self._world_birth)
+            self._base_reset(*self._initial[:3])
+            if self.mechanism:
+                self.mechanism.reset()
+                self.mechanism.force_views.clear()
+            self._hook("before_solver_restart")
+            # PhysX creates contacts from the stage transforms when it restarts.
+            # Publish the birth poses before recreating the scene, then initialize
+            # the fresh tensors with the source velocities and control targets.
+            self._publish_rigid_transforms()
+            self._restart_solver(self.angular_friction is not None)
         self._base_reset(*self._initial[:3])
         self.robot.apply_action(self._home_targets.targets)
-        if w._grasp_manager:
-            w._grasp_manager.restore(self._initial_grasp)
         if w._mechanism:
-            w._mechanism.restore(self._initial_mech)
             self.mechanism.reset()
         w.physics_step = 0
         self.control_step = 0
         self._hook("initialize")
+        if self._world_birth is None:
+            # Some adapters create the source grasp manager during initialization.
+            self._world_birth = w.capture_state()
         for _ in range(self._settle * self.substeps):
             self._advance()
         self.data.time = 0.0
@@ -134,13 +144,22 @@ class FrozenPhysXTask(MJCFPhysX):
         self.public_action = np.array(self.instance["reset_joint_targets"])
         self.operator._targets = self.public_action.copy()
         self.operator.n_steps = 0
+        self.operator.instability = None
+        self.operator.last_forcing = None
+        self.operator.last_guard = None
+        self.operator.last_static_guard = None
         self.operator.monitor.reset()
         self._live_state()
         if w._contact_collector:
-            w._contact_collector.birth()
+            from .contacts import sample_birth
+
+            sample_birth(self, w._contact_collector)
         self._current_state = self._state()
         self.grader.initialize(self._current_state)
         self._ready = True
+        # The returned stage and the first observation describe the same instant,
+        # including cloth and rope geometry left over from an earlier episode.
+        self.sync_render()
         return self.observe()
 
     def _live_state(self):
@@ -157,7 +176,7 @@ class FrozenPhysXTask(MJCFPhysX):
     def _equalities(self):
         for eid in np.flatnonzero(self._previous_eq != self.data.eq_active):
             if eid in self.author.constraints:
-                self.set_weld(int(eid), bool(self.data.eq_active[eid]))
+                self.set_weld(int(eid), bool(self.data.eq_active[eid]), preserve_pose=eid in self.author.sensors)
         self._previous_eq[:] = self.data.eq_active
 
     def _copy_contacts(self):
@@ -165,13 +184,13 @@ class FrozenPhysXTask(MJCFPhysX):
 
         d, m = self.data, self.model
         d.ncon = 0
-        for event in self.contacts:
+        for event, excluded in self.contact_window.rows(self.contacts):
             c = mujoco.MjContact()
             c.geom[:] = [event["geom_a"], event["geom_b"]]
             c.geom1, c.geom2 = c.geom
             c.pos[:] = event["position_m"]
             c.dist = event["separation_m"]
-            c.exclude = 0
+            c.exclude = excluded
             n = -np.asarray(event["normal"])
             tangent = np.cross(n, [1.0, 0.0, 0.0] if abs(n[0]) < 0.85 else [0.0, 1.0, 0.0])
             tangent /= max(norm(tangent), 1e-20)
@@ -181,11 +200,13 @@ class FrozenPhysXTask(MJCFPhysX):
 
     def _sample_collector(self, collector, k):
         parts = (None, "gripper", "arm")
-        for e in self.contacts:
+        sensor = getattr(self.adapter, "role_contact_sensor", None)
+        events = self.contacts if sensor is None else sensor.contacts(self.contacts)
+        for e in events:
             a, b = e["geom_a"], e["geom_b"]
             ra, rb = collector.role[[a, b]]
             ta, tb = collector.declared[[ra, rb]]
-            if e["separation_m"] <= 0 and (
+            if e["separation_m"] <= 0 and self.contact_window.exclude(e) == 0 and (
                 (ra == collector.robot_code and tb) or (rb == collector.robot_code and ta) or (ta and tb and ra != rb)
             ):
                 collector.summary["events"].append(
@@ -199,7 +220,7 @@ class FrozenPhysXTask(MJCFPhysX):
                         touching=True,
                         substep=k,
                         penetration_m=-e["separation_m"],
-                        force_n=float(np.linalg.norm(e["force_n"])),
+                        force_n=None if e["force_n"] is None else float(np.linalg.norm(e["force_n"])),
                     )
                 )
         collector.summary["sampled_substeps"] += 1
@@ -222,7 +243,8 @@ class FrozenPhysXTask(MJCFPhysX):
                     a, z = ev["link_a"], ev["link_b"]
                     if a == b or z == b:
                         external += (1 if a == b else -1) * np.asarray(ev["force_n"])
-                        touch |= (z if a == b else a) in fingers
+                        if (z if a == b else a) in fingers and self.contact_window.exclude(ev) is not None:
+                            touch = True
                 force = (
                     self.model.body_mass[b] * ((com_v - prev.get(b, com_v)) / self.sub_dt - self.model.opt.gravity)
                     - external
@@ -268,6 +290,8 @@ class FrozenPhysXTask(MJCFPhysX):
         collector = w._contact_collector
         if collector:
             collector.begin(self.tick + 1)
+            sensor = getattr(self.adapter, "role_contact_sensor", None)
+            collector.summary["source"] = "physx_substep_contacts" if sensor is None else sensor.substep_source
         for k in range(self.substeps):
             prev = {}
             if rigid and getattr(rigid.backend, "_window", None):
@@ -280,7 +304,8 @@ class FrozenPhysXTask(MJCFPhysX):
             if self.mechanism:
                 self.mechanism.before_substep()
             self._advance(
-                read=k == self.substeps - 1 or bool(prev) or self.adapter is not None or self.mechanism is not None
+                read=k == self.substeps - 1 or bool(prev) or self.adapter is not None or self.mechanism is not None,
+                sample_drive_effort=k == self.substeps - 1,
             )
             if collector:
                 self._sample_collector(collector, k)
@@ -325,22 +350,24 @@ class FrozenPhysXTask(MJCFPhysX):
                 self.sync_render()
 
     def _step_controls(self, action):
+        q = np.asarray(action, np.float32).reshape(-1)
+        if q.size != self.operator.robot.action_dim or not np.isfinite(q).all():
+            raise ValueError(f"Expected {self.operator.robot.action_dim} finite action entries")
         if not self._ready:
             self.reset()
         if self.grader.result.terminated:
-            raise RuntimeError("Episode has terminated")
-        q = np.asarray(action, float)
+            return self.observe()
         self.public_action = q.copy()
         op = self.operator
-        q = op.robot.clip(np.asarray(q, np.float32).astype(float))
+        q = op.robot.clip(q.astype(float))
         q, _ = op._slew(q)
         q = op.table_guard.apply(q, op._targets)
         if any(e["separation_m"] < -0.005 for e in self.contacts):
             self._copy_contacts()
             q = op.static_guard.apply(q)
+        else:
+            op.last_static_guard = None
         self.robot.apply_action(op.robot.command(q))
-        op._targets = q.copy()
-        op.n_steps += 1
         self.set_action(self.data.ctrl.copy())
         self.control_step += 1
         for i in range(self._dec):
@@ -352,6 +379,9 @@ class FrozenPhysXTask(MJCFPhysX):
                 self.grader.complete_metrics = True
             if r.terminated:
                 break
+        # The released monitor labels events with n_steps + 1 during the tick.
+        op._targets = q.copy()
+        op.n_steps += 1
         return self.observe()
 
     def observe(self):
@@ -366,6 +396,8 @@ class FrozenPhysXTask(MJCFPhysX):
             if pending
             else ("success" if r.task_success else ("failure" if r.terminated else "running"))
         )
+        if r.terminated and r.reason == "simulator_instability":
+            status = "simulator_instability"
         out = dict(
             step=self.control_step,
             physics_step=self.tick,
@@ -376,6 +408,7 @@ class FrozenPhysXTask(MJCFPhysX):
             action=self.public_action.copy(),
             joint_positions=position,
             joint_velocities=velocity,
+            joint_efforts=self.operator.robot.efforts(),
             grasp_active=bool(state.get("assist_active")),
             active_grasp_welds=[
                 self.model.eq(int(eid)).name
@@ -397,6 +430,8 @@ class FrozenPhysXTask(MJCFPhysX):
         out["metrics"]["physical_goal_met"] = bool(r.task_success)
         out["metrics"]["contact_review"] = review
         out["metrics"]["forcing"] = self.operator.monitor.forcing()
+        if self.operator.instability:
+            out["metrics"]["instability"] = dict(self.operator.instability)
         self._hook("observe", out)
         return out
 
@@ -435,6 +470,10 @@ class FrozenPhysXTask(MJCFPhysX):
         )
         from pxr import PhysxSchema, UsdPhysics
 
+        out["enabled_physx_colliders_at_reset"] = sum(
+            bool(UsdPhysics.CollisionAPI(self.stage.GetPrimAtPath(path)).GetCollisionEnabledAttr().Get())
+            for path in self.author.shape_ids
+        )
         scene = next(prim for prim in self.stage.Traverse() if prim.IsA(UsdPhysics.Scene))
         physics = PhysxSchema.PhysxSceneAPI(scene)
         out["solver"] = {
@@ -442,7 +481,8 @@ class FrozenPhysXTask(MJCFPhysX):
             "external_forces_every_iteration": bool(physics.GetEnableExternalForcesEveryIterationAttr().Get()),
             "conditioned_task_hulls": len(self.author.conditioned_hulls),
             "source_sleep_enabled": self.author.source_sleep_enabled,
-            "forcing_effort_source": "released PD estimate on measured q, qvel and control target",
+            "forcing_effort_source": "released actuator force law and limits at measured PhysX q, qvel and applied ctrl",
+            "forcing_effort_phase": "start of the last solved substep; current state on reset",
             "usd_updates_per_control": 1 if self._deferred_usd_settings is not None else self.substeps * self._dec,
         }
         if self.aloha_pad_response:
@@ -453,6 +493,14 @@ class FrozenPhysXTask(MJCFPhysX):
                 "acceleration_spring": True,
                 "stiffness_per_s2": PAD_STIFFNESS_S2,
                 "damping_per_s": PAD_DAMPING_S,
+            }
+        if getattr(self, "opposed_pad_pairs", ()):
+            from ..deformable.opposed_pads import DAMPING_NS_M, STIFFNESS_N_M
+
+            out["solver"]["opposed_fingertip_spheres"] = {
+                "geom_pairs": self.opposed_pad_pairs,
+                "stiffness_n_per_m": STIFFNESS_N_M,
+                "damping_ns_per_m": DAMPING_NS_M,
             }
         self._hook("describe", out)
         return out

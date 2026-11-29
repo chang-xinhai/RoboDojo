@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import sys
 import time
-from zipfile import ZipFile, ZIP_DEFLATED
 
 
 def dump(path, obj):
@@ -17,24 +16,23 @@ def dump(path, obj):
 
 
 def run(args, app):
+    import carb
     import numpy as np
-    from .task import IkeaTask
+
+    from scripts.roboarc_lite.media.capture import PhysXRecorder
+    from scripts.roboarc_lite.replay import code_identity, loaded_files, model_compiler_identity
+    from scripts.roboarc_lite.source_identity import source_identity
+
     from .camera import frame_grid
     from .source import file_sha
-    from scripts.roboarc_lite.media.capture import PhysXRecorder
+    from .task import IkeaTask
     out = args.out.resolve()
     out.mkdir(exist_ok=False,parents=True)
-    package = Path(__file__).resolve().parent
-    repo = package.parents[3]
-    modules = (*package.glob("*.py"), *(package.parent / "core").glob("*.py"),
-               *(repo / "scripts/roboarc_lite/media").glob("*.py"),
-               repo / "src/__init__.py", repo / "src/buzz_wire_capture/__init__.py",
-               repo / "src/buzz_wire_capture/sensors.py")
-    with ZipFile(out / "source_snapshot.zip", "x", ZIP_DEFLATED) as archive:
-        for path in sorted(modules):
-            archive.write(path, path.relative_to(repo))
+    repo = Path(__file__).resolve().parents[4]
+    identity = code_identity(repo, out)
     scene_root = args.scenes or (args.instances.parent / "ikea/scenes")
     env = IkeaTask(args.task, scene_root, args.roboarc, app, textured_floor=args.record)
+    identity["model_compiler"] = model_compiler_identity()
     source = env.release
     trajectory = args.trajectory or source.reference
     actions = source.read_actions(trajectory)
@@ -52,6 +50,10 @@ def run(args, app):
                    camera_time_grid="release render_video.py: reset, ceil((rows+400)/750), end of final 1s hold",
                    cameras=env.cameras, selected_condition="official source action replay", capture=bool(args.record),
                    usd_publication="camera_samples" if args.ikea_sampled_usd else "every_physics_step")
+    kit = carb.settings.get_settings()
+    details["kit_settings"] = {name: kit.get(name) for name in (
+        "/renderer/activeGpu", "/physics/cudaDevice", "/physics/numThreads", "/plugins/carb.tasking.plugin/threadCount",
+    )}
     dump(out/"launch.json",details)
     trace = {}
     for name,width in (("qpos",env.model.nq),("qvel",env.model.nv),("applied",env.model.nu)):
@@ -89,7 +91,7 @@ def run(args, app):
         if physically_completed==rows:
             last=actions[-1]
             for k in range(1,settle+1):
-                env.step(last);record(physically_completed+k)
+                env.step(last, settle_hold=True);record(physically_completed+k)
                 if physically_completed+k in sampled:observe_frame()
             settled=env.status()
             # The official recorder always emits a separate final image.
@@ -109,6 +111,13 @@ def run(args, app):
                 slew_clamped_control_ticks=env.referenced_grader.slewed_ticks)
     report.update(source="official_reference" if args.trajectory is None else "specified_trajectory",
                   success=verdict, steps=physically_completed, sim_time=report["sim_time_s"])
+    identity["upstream_source"] = source_identity(args.roboarc, f"ikea-{source.name}", source)
+    identity["loaded_runtime_files"] = loaded_files(repo, identity)
+    if env.support_runs:
+        if any(probe["sha256"] != identity["sha256"] for probe in env.support_runs):
+            raise RuntimeError("The IKEA support check used a different runtime from the recorded episode")
+        identity["support_probes"] = env.support_runs
+    dump(out/"code_identity.json", identity)
     dump(out/"result.json",report)
     return report
 
@@ -127,24 +136,36 @@ def main():
     a=p.parse_args()
     if a.max_rows is not None and a.max_rows<1:p.error("--max-rows must be positive")
     if a.progress_interval<1:p.error("--progress-interval must be positive")
+    def environment_integer(name, default, minimum):
+        value = os.environ.get(name)
+        if value is None:
+            return default
+        try:
+            value = int(value)
+        except ValueError:
+            p.error(f"{name} must be an integer >= {minimum}")
+        if value < minimum:
+            p.error(f"{name} must be an integer >= {minimum}")
+        return value
+
+    # Kit stage loading and contact callbacks share this pool. Physics still uses one solver thread.
+    workers = environment_integer("ROBOARC_KIT_THREADS", 16, 1)
+    device = environment_integer("ROBOARC_ISAAC_GPU", None, 0)
+    physics_device = environment_integer("ROBOARC_PHYSICS_GPU", device, 0)
     source_python=(a.scenes or (a.instances.parent/"ikea/scenes")).resolve().parent/"source-python"
     if source_python.is_dir():sys.path.insert(0,str(source_python))
     from isaacsim import SimulationApp
     config=dict(headless=True,width=512,height=288,multi_gpu=False,create_new_stage=False,
-                disable_viewport_updates=True,limit_cpu_threads=3,
+                disable_viewport_updates=True,limit_cpu_threads=workers,
                 extra_args=["--/physics/numThreads=1","--/renderer/multiGpu/enabled=false"])
     if directory := os.environ.get("ROBOARC_SHADER_CACHE"):
         shader_cache = Path(directory).resolve()
         shader_cache.mkdir(parents=True, exist_ok=True)
         config["extra_args"].append(f"--/rtx/shaderDb/driverShaderCachePath={shader_cache}")
-    gpu=os.environ.get("ROBOARC_ISAAC_GPU")
-    if gpu is not None:
-        try:
-            device=int(gpu)
-        except ValueError:
-            p.error("ROBOARC_ISAAC_GPU must be a nonnegative integer")
-        if device<0:p.error("ROBOARC_ISAAC_GPU must be a nonnegative integer")
-        config.update(active_gpu=device,physics_gpu=device)
+    if physics_device is not None:
+        config["physics_gpu"] = physics_device
+    if device is not None:
+        config["active_gpu"] = device
         config["extra_args"].append(f"--/renderer/activeGpu={device}")
     app=SimulationApp(config)
     failed=True

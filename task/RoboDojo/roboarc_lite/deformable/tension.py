@@ -25,12 +25,20 @@ class TensionGuard:
         self.constraint_links = np.where(self.constraint_links >= 0, self.idx[self.constraint_links], -1)
         self.cuts = np.arange(len(self.ids) - 1)
         self.previous_anchor_range = self.last_support_range = None
+        self.active_constraints = np.empty(0, dtype=int)
+        self.support_forces = None
+        if getattr(env, "_sensor_indices", None):
+            from .support_forces import SupportForces
+            self.support_forces = SupportForces(env, self.ids)
+        self.sensor_cut_samples = self.sensor_rejected_steps = 0
+        self.max_sensor_closure = None
         self.free_steps = self.partial_steps = self.measured_cuts = self.unmeasured_cuts = 0
         self.last_measured_cuts = 0
         self.accepted = self.welded = self.inconsistent = self.activations = 0
         self.peak_n = self.max_closure = 0.
         self.max_scale = 1.
         self.native = env._free_view
+        self.angular_friction = getattr(env, "angular_friction", None)
         lookup = {b:i for i,b in enumerate(env._free_bodies)}
         self.slots = np.array([lookup[i] for i in self.ids], dtype=np.int32)
         self.initial_inertias = self.native.get_inertias()[self.slots].copy()
@@ -40,6 +48,40 @@ class TensionGuard:
             current = self.native.get_inertias().copy()
             current[self.slots] = self.initial_inertias
             self.native.set_inertias(current, self.slots)
+            if self.angular_friction is not None:
+                self.angular_friction.refresh_inertias()
+
+    def _resolve_supported_cuts(self, env, balance, measured, loads):
+        readings = self.support_forces.sample(env)
+        if not readings:
+            return
+        corrected = balance.copy()
+        resolved = set()
+        for node, force, welds in readings:
+            corrected[node] -= force
+            resolved.update(welds)
+        unknown = self.constraint_links[self.active_constraints & ~np.isin(self.other_constraints, list(resolved))]
+        unknown = unknown[unknown >= 0]
+        left = np.cumsum(corrected, axis=0)[:-1]
+        right = -np.cumsum(corrected[::-1], axis=0)[::-1][1:]
+        if unknown.size:
+            # A measured hand lets the outward sum extend past its grasp. A
+            # pair of unmeasured supports still leaves its inner cuts unresolved.
+            from_left = self.cuts < unknown.min()
+            from_right = self.cuts >= unknown.max()
+            new = (from_left | from_right) & ~measured
+            values = np.where(from_left, np.linalg.norm(left, axis=1), np.linalg.norm(right, axis=1))
+        else:
+            closure = float(np.linalg.norm(left[0] - right[0]))
+            self.max_sensor_closure = max(self.max_sensor_closure or 0., closure)
+            if closure > min(.05, .002 * float(self.on_n.min())):
+                self.sensor_rejected_steps += 1
+                return
+            new = ~measured
+            values = np.linalg.norm(.5 * (left + right), axis=1)
+        loads[new] = values[new]
+        measured[new] = True
+        self.sensor_cut_samples += int(new.sum())
 
     def measure(self, env, com_velocity):
         if self.previous_vel is None:
@@ -79,6 +121,8 @@ class TensionGuard:
             loads[from_left] = np.linalg.norm(left[from_left], axis=1)
             loads[from_right] = np.linalg.norm(right[from_right], axis=1)
             self.partial_steps += 1
+            if self.support_forces is not None and self.support_forces.active:
+                self._resolve_supported_cuts(env, balance, measured, loads)
         self.last_measured_cuts = int(measured.sum())
         self.measured_cuts += self.last_measured_cuts
         self.unmeasured_cuts += len(measured) - self.last_measured_cuts
@@ -102,6 +146,8 @@ class TensionGuard:
         inertia = self.native.get_inertias().copy()
         inertia[self.slots[updated_mask]] = self.initial_inertias[updated_mask]*updated[updated_mask,None]
         self.native.set_inertias(inertia, self.slots[updated_mask])
+        if self.angular_friction is not None:
+            self.angular_friction.refresh_inertias()
         if up.any():
             vel = self.native.get_velocities().copy()
             # Native tensor velocities are at the body COM. Isotropic scaling of
@@ -114,14 +160,21 @@ class TensionGuard:
         env.sync_shadow()
 
     def start(self, env, velocity, force):
-        active = self.constraint_links[env.data.eq_active[self.other_constraints].astype(bool)]
+        self.active_constraints = env.data.eq_active[self.other_constraints].astype(bool)
+        active = self.constraint_links[self.active_constraints]
         anchors = active[active >= 0]
         self.previous_anchor_range = (int(anchors.min()), int(anchors.max())) if anchors.size else None
+        if self.support_forces is not None:
+            needs_measurement = anchors.size > 1 and anchors.min() != anchors.max()
+            self.support_forces.start(env, needs_measurement)
         self.previous_vel = velocity.copy()
         self.external = force + self.mass * env.model.opt.gravity
 
     def report(self):
         return dict(accepted_steps=self.accepted, external_weld_steps=self.welded,
+                    grasp_load_cell_cut_samples=self.sensor_cut_samples,
+                    grasp_load_cell_closure_rejections=self.sensor_rejected_steps,
+                    peak_grasp_load_cell_closure_n=self.max_sensor_closure,
                     inconsistent_balance_steps=self.inconsistent, inertia_increases=int(self.activations),
                     peak_measured_node_load_n=self.peak_n if self.accepted else None,
                     supported_steps=self.partial_steps, measured_cut_samples=self.measured_cuts,

@@ -1,0 +1,120 @@
+"""Regression checks for pinned inputs and the actuator laws shared by the RoboARC-Lite ports."""
+
+from hashlib import sha256
+import json
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+
+import mujoco
+import numpy as np
+
+from scripts.roboarc_lite.catalog import file_sha256, puzzle_files, verify_puzzle
+from task.RoboDojo.roboarc_lite.core.motors import ScalarMotors
+
+
+class SceneBindingTest(unittest.TestCase):
+    def test_manifest_and_collision_bytes_are_independently_bound(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            mesh = root / "part.stl"
+            mesh.write_bytes(b"collision geometry")
+            data = {"seed": 0, "simulator": {"mesh": mesh.name}}
+            manifest = root / "instance.json"
+            manifest.write_text(json.dumps(data, indent=2))
+            prefix = "instances/example/"
+            release = {
+                "files": {
+                    prefix + mesh.name: file_sha256(mesh),
+                    prefix + "seeds/extra.json": "unused",
+                    "instances/example-other/part.stl": "unrelated",
+                }
+            }
+            files = puzzle_files(release, "example")
+            self.assertEqual(files, {"part.stl": file_sha256(mesh)})
+            instance_sha = sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            self.assertEqual(verify_puzzle(root, "example", files, instance_sha), data)
+            manifest.write_text(json.dumps({**data, "seed": 1}))
+            with self.assertRaisesRegex(ValueError, "canonical instance"):
+                verify_puzzle(root, "example", files, instance_sha)
+            manifest.write_text(json.dumps(data))
+            mesh.write_bytes(b"changed geometry")
+            with self.assertRaisesRegex(ValueError, "part.stl"):
+                verify_puzzle(root, "example", files, instance_sha)
+
+
+class MeasuredView:
+    """One scalar PhysX tensor slot at the same measured pose and speed as MjData."""
+
+    def __init__(self, position, velocity):
+        self.position = np.array([[position]])
+        self.velocity = np.array([[velocity]])
+        self.effort = np.zeros((1, 1))
+
+    def get_dof_positions(self):
+        return self.position
+
+    def get_dof_velocities(self):
+        return self.velocity
+
+    def get_dof_actuation_forces(self):
+        return self.effort
+
+    def set_dof_actuation_forces(self, effort, indices):
+        self.effort[:] = effort
+
+
+class MotorContractTest(unittest.TestCase):
+    def evaluate(self, actuators, joint_options, action, position, speed):
+        xml = f"""<mujoco><compiler angle="radian"/>
+          <worldbody><body><joint name="hinge" ref=".13" damping=".4" {joint_options}/>
+          <geom type="sphere" size=".1" mass="1"/></body></worldbody>
+          <actuator>{actuators}</actuator></mujoco>"""
+        model = mujoco.MjModel.from_xml_string(xml)
+        data = mujoco.MjData(model)
+        data.qpos[0], data.qvel[0] = position, speed
+        data.ctrl[:] = action
+        mujoco.mj_forward(model, data)
+        motors = ScalarMotors(model)
+        ctrl = motors.controls(np.asarray(action, dtype=float))
+        if motors.servos[0] >= 0:
+            target = motors.targets(ctrl, motors.servos)[0]
+            effort = np.clip(
+                motors.stiffness[0] * (target - position) - motors.damping[0] * speed,
+                -motors.max_force[0],
+                motors.max_force[0],
+            )
+        else:
+            view = MeasuredView(position - model.qpos0[0], speed)
+            env = SimpleNamespace(_joint_view={0: (view, 0)}, _motor_controls=ctrl, _idx=np.array([0]))
+            motors.apply_explicit(env)
+            effort = view.effort.item()
+        self.assertAlmostEqual(effort, data.qfrc_actuator[0], places=10)
+        return motors, float(data.qfrc_passive[0])
+
+    def test_passive_damping_survives_drive_saturation(self):
+        servo = '<position joint="hinge" kp="30" kv="2" forcerange="-2 2" gear="-2" ctrlrange="-1 1"/>'
+        motors, passive = self.evaluate(servo, 'actuatorfrcrange="-3 3"', [4], 0.05, 0.7)
+        self.assertEqual(motors.max_force[0], 3)
+        self.assertAlmostEqual(passive, -0.28)
+
+    def test_parallel_spring_and_asymmetric_transmissions(self):
+        group = (
+            '<motor joint="hinge" gear="-2" ctrlrange="-.3 .7" forcerange="-.1 .4"/>'
+            '<general joint="hinge" gainprm="2" biastype="affine" biasprm="1 -2 -3" forcerange="-1 .8"/>'
+        )
+        for action in ([0.2, -0.3], [-2, 5], [8, -4]):
+            with self.subTest(action=action):
+                motors, passive = self.evaluate(group, 'stiffness="3" actuatorfrcrange="-.4 .6"', action, 0.2, -0.15)
+                self.assertIn(0, motors.explicit)
+                self.assertNotEqual(passive, 0)
+
+    def test_unused_bias_parameters_do_not_create_a_servo(self):
+        actuator = '<general joint="hinge" biastype="none" gainprm="3" biasprm="0 -20 -3"/>'
+        motors, _ = self.evaluate(actuator, "", [0.25], 0.7, -0.8)
+        self.assertIn(0, motors.explicit)
+
+
+if __name__ == "__main__":
+    unittest.main()

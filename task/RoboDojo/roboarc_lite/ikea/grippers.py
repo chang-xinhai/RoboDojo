@@ -1,9 +1,11 @@
-"""Apply the released fixed-tendon affine force law to both physical Panda finger rails."""
-import numpy as np
+"""Bind the published bimanual drives, finger couplings and furniture contact shapes."""
 import mujoco
+import numpy as np
 
 
 class IkeaAdapter:
+    angular_contact_friction = True
+
     def __init__(self, name, camera=None):
         self.name = name
         self.drives=[]
@@ -18,7 +20,33 @@ class IkeaAdapter:
         return self.sampled(env.substep+1)
 
     def needs_full_shadow(self, env):
-        return self.sampled(env.substep+1)
+        # Rules consume pre-integration body kinematics and post-integration
+        # joint coordinates. Read both sides of every rule sample.
+        return self.sampled(env.substep + 1) or self.sampled(env.substep + 2)
+
+    def author_colliders(self, author):
+        # Retain the complete visible release surface. The collision pieces
+        # make PhysX cook the source polyhedra without rounding off their rims.
+        from pxr import UsdGeom
+
+        from ..rigid.finger_hulls import _bisect, install_cells, preserve_finger_hulls
+        if self.name == "svallet":
+            preserve_finger_hulls(author, preserve_visual=True)
+        elif self.name == "ikea365":
+            geom = int(author.m.geom("same_screw_thr_core").id)
+            mesh = UsdGeom.Mesh.Get(author.stage, author.shapes[geom])
+            points = np.asarray(mesh.GetPointsAttr().Get(), dtype=np.float64)
+            axis = int(np.argmin(np.ptp(points, axis=0)))
+            install_cells(author, geom, _bisect(points, axis=axis),
+                          suffix="threadCore", preserve_visual=True)
+        elif self.name == "stegesund":
+            for name in ("half_A/g062", "half_B/g062", "rod/g000"):
+                geom = int(author.m.geom(name).id)
+                mesh = UsdGeom.Mesh.Get(author.stage, author.shapes[geom])
+                points = np.asarray(mesh.GetPointsAttr().Get(), dtype=np.float64)
+                radial_axis = int(np.argmin(np.ptp(points, axis=0)))
+                install_cells(author, geom, _bisect(points, axis=radial_axis),
+                              suffix="radial", preserve_visual=True)
 
     def author(self, env):
         # The PhysX convex cooker uses a length-dependent vertex tolerance.
@@ -57,15 +85,6 @@ class IkeaAdapter:
             self.texture_assets = source_floor(env)
             source_lights(env, self.camera)
         for geom_id, path in env.author.shapes.items():
-            if model.geom_condim[geom_id] >= 4:
-                sliding, torsion, _ = model.geom_friction[geom_id]
-                if sliding > 0 and torsion > 0:
-                    # The source normal-axis torque limit is mu_torsion * N.
-                    # PhysX expresses that resistance as mu_sliding * r * N.
-                    radius = float(torsion / sliding)
-                    collision = PhysxSchema.PhysxCollisionAPI(env.stage.GetPrimAtPath(path))
-                    collision.CreateTorsionalPatchRadiusAttr(radius)
-                    collision.CreateMinTorsionalPatchRadiusAttr(radius)
             geom_name = model.geom(geom_id).name
             tray_floor = self.name == "kyrre" and geom_name == "partsbox_floor"
             if model.geom_bodyid[geom_id] == 0 and (geom_name.startswith("shade_post_") or tray_floor):
@@ -91,6 +110,21 @@ class IkeaAdapter:
                 factor=2. ** int(np.ceil(np.log2(.5/size)))
                 shape.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(points*factor))
                 shape.AddScaleOp().Set(Gf.Vec3f(*[1./factor]*3))
+
+        if self.name == "stegesund":
+            from .rod_support import bind_rod_support
+            bind_rod_support(env.author)
+        elif self.name == "svallet":
+            from .shade_contact import bind_shade_pads
+            bind_shade_pads(env)
+
+    def finalize_contact_shapes(self, env):
+        if self.name == "svallet":
+            from .shade_contact import finalize_shade_pads
+            finalize_shade_pads(env)
+        elif self.name == "ikea365":
+            from .driver_crosshead import bind_driver_crosshead
+            bind_driver_crosshead(env)
 
     def initialize(self, env):
         m=env.model

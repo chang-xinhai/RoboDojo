@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 
 import dependencies
+from catalog import puzzle_files, verify_puzzle
 
 CATALOG = Path(__file__).with_name("lite.json")
 IMAGE = "ghcr.io/mll-lab-nu/roboarc@sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057"
@@ -149,14 +150,7 @@ def prepare(tasks, args):
                     staged.rename(studio)
         for task in tasks:
             base = task + "-i01"
-            prefix = f"instances/{base}/"
-            expected = {
-                k[len(prefix) :]: v
-                for k, v in pins["files"].items()
-                if k.startswith(prefix) and not k[len(prefix) :].startswith("seeds/")
-            }
-            if not expected:
-                raise ValueError(f"No pinned files for {base}")
+            expected = puzzle_files(pins, base)
             dest = args.out / base
             with tempfile.TemporaryDirectory(dir=args.out) as staging:
                 stage = Path(staging)
@@ -167,18 +161,7 @@ def prepare(tasks, args):
                     source = stage
                 else:
                     source = dest
-                for name, checksum in expected.items():
-                    if digest(source / name) != checksum:
-                        raise ValueError(f"Frozen asset failed verification: {base}/{name}")
-                canonical = json.dumps(
-                    json.loads((source / "instance.json").read_text()),
-                    sort_keys=True,
-                    separators=(",", ":"),
-                    allow_nan=False,
-                ).encode()
-                # Match the release helper's canonical serialization, including Unicode settings.
-                if hashlib.sha256(canonical).hexdigest() != pins["instances"][base]["instance_sha256"]:
-                    raise ValueError(f"Incorrect canonical instance: {base}")
+                verify_puzzle(source, base, expected, pins["instances"][base]["instance_sha256"])
                 if not dest.exists():
                     source.rename(dest)
             print(f"{base}: {len(expected)} files verified", flush=True)

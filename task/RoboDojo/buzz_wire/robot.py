@@ -61,6 +61,7 @@ class FrozenRobot:
         self.hand = model.body("hand").id
         self.jaw_paths = {s: f"{ROOT}/{s}_finger" for s in ("left", "right")}
         self.roles = {}
+        self.static_shape_sources = {}
         self._coll = []
         self._guard_points = []
         self.safety_events = {}
@@ -235,6 +236,7 @@ class FrozenRobot:
             base = self.paths[b]
             path = f"{base}/geom_{g}"
             collision = bool(m.geom_contype[g] or m.geom_conaffinity[g])
+            shape_rotation = _rot(m.geom_quat[g])
             if m.geom_type[g] == mujoco.mjtGeom.mjGEOM_MESH:
                 mesh = int(m.geom_dataid[g])
                 verts = m.mesh_vert[m.mesh_vertadr[mesh] :][: m.mesh_vertnum[mesh]]
@@ -247,6 +249,12 @@ class FrozenRobot:
                     offset = 2 + 3 * nv + 3 * nf
                     unique, index = np.unique(graph[offset : offset + 3 * nf], return_inverse=True)
                     verts, faces = verts[unique], index.reshape(-1, 3)
+                if collision and mujoco.mj_versionString() == "3.14.0":
+                    from ..roboarc_lite.core.mesh_frames import collision_frame
+
+                    verts, mesh_frame = collision_frame(verts, m.mesh_quat[mesh])
+                    if mesh_frame is not None:
+                        shape_rotation = shape_rotation * mesh_frame
                 geom = UsdGeom.Mesh.Define(stage, path)
                 geom.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(np.asarray(verts, dtype=np.float32)))
                 geom.CreateFaceVertexCountsAttr(Vt.IntArray.FromNumpy(np.full(len(faces), 3, dtype=np.int32)))
@@ -258,7 +266,7 @@ class FrozenRobot:
                 verts = np.array(np.meshgrid(*[[-v, v] for v in m.geom_size[g]])).reshape(3, -1).T
             else:
                 raise ValueError(f"unhandled robot geom {m.geom_type[g]}")
-            xform(geom, m.geom_pos[g], _rot(m.geom_quat[g]))
+            xform(geom, m.geom_pos[g], shape_rotation)
             if m.geom_type[g] == mujoco.mjtGeom.mjGEOM_BOX:
                 geom.AddScaleOp().Set(vec(m.geom_size[g]))
             mid = m.geom_matid[g]
@@ -281,6 +289,21 @@ class FrozenRobot:
             if collision:
                 geom.CreateVisibilityAttr("invisible")
                 prim = geom.GetPrim()
+                if m.body_weldid[b] == 0:
+                    # World-welded Panda shapes must collide with the first
+                    # moving link and avoid contacts with other static shapes.
+                    parent_path = f"/World/StaticRobot/{m.body(b).name}"
+                    if not stage.GetPrimAtPath(parent_path):
+                        parent = UsdGeom.Xform.Define(stage, parent_path)
+                        xform(parent, d.xpos[b], _rot(d.xquat[b]))
+                    physical = f"{parent_path}/geom_{g}"
+                    layer = stage.GetEditTarget().GetLayer()
+                    if not Sdf.CopySpec(layer, Sdf.Path(path), layer, Sdf.Path(physical)):
+                        raise RuntimeError(f"Could not preserve fixed Panda collider {path}")
+                    self.static_shape_sources[physical] = path
+                    self.roles[path] = "robot"
+                    path = physical
+                    prim = stage.GetPrimAtPath(path)
                 UsdPhysics.CollisionAPI.Apply(prim)
                 c = PhysxSchema.PhysxCollisionAPI.Apply(prim)
                 c.CreateContactOffsetAttr(0.00005)
@@ -341,6 +364,9 @@ class FrozenRobot:
                 friction[0, j, 2] = self.model.dof_damping[self.model.jnt_dofadr[joint]]
         self.view.set_dof_friction_properties(friction, self.batch)
         self.dofs = [meta.dof_names.index(n) for n in ARM + FINGERS]
+        self.motor_kp = self.view.get_dof_stiffnesses()[0, self.dofs].astype(float)
+        self.motor_kd = self.view.get_dof_dampings()[0, self.dofs].astype(float)
+        self.motor_caps = self.view.get_dof_max_forces()[0, self.dofs].astype(float)
         self.link_idx = {i: meta.link_names.index(self.model.body(i).name) for i in self.owner if self.owner[i] == i}
         self._aabb_link_indices = [self.link_idx[v[0]] for v in self._coll]
         self._aabb_centers = np.stack([v[1] for v in self._coll])
@@ -355,6 +381,7 @@ class FrozenRobot:
             self._targets[0, meta.dof_names.index(name)] = 2.62
         self.view.set_dof_position_targets(self._targets, self.batch)
         self._last_action = self.home.copy()
+        self.sample_motor_efforts()
 
     def _lowest_gripper(self, q, grip):
         d, m = self.data, self.model
@@ -383,8 +410,10 @@ class FrozenRobot:
                 self.safety_events[name] = float(fraction)
             return fraction
 
-        amp = np.maximum(np.abs(step), 1e-12)
-        step *= record("joint_speed", min(1.0, (self.speeds * self.control_dt / amp).min()))
+        cap = self.speeds * self.control_dt
+        if np.any(np.abs(step) > cap + 1e-6):
+            amp = np.maximum(np.abs(step), 1e-12)
+            step *= record("joint_speed", (cap / amp).min())
         old_pose = self.fk(prev)
         limits = np.array([1.7, 2.5])
         for _ in range(4):
@@ -449,8 +478,23 @@ class FrozenRobot:
     def velocities(self):
         return self._compact(self.view.get_dof_velocities())
 
-    def efforts(self):
-        """Joint-axis reaction forces read from the PhysX articulation (N m)."""
+    def sample_motor_efforts(self):
+        """Reconstruct the source law at the start of the next PhysX integration substep."""
+        q = self.view.get_dof_positions()[0, self.dofs].astype(float)
+        v = self.view.get_dof_velocities()[0, self.dofs].astype(float)
+        target = self.view.get_dof_position_targets()[0, self.dofs].astype(float)
+        speed = self.view.get_dof_velocity_targets()[0, self.dofs].astype(float)
+        self._sampled_motor = np.clip(
+            self.motor_kp * (target - q) + self.motor_kd * (speed - v), -self.motor_caps, self.motor_caps
+        )
+
+    def efforts(self, individual=False):
+        """Return the preceding benchmark tick's final loaded substep, or the initialized birth sample."""
+        motor = self._sampled_motor
+        return motor.copy() if individual else np.r_[motor[:7], motor[7:].sum()]
+
+    def projected_reactions(self):
+        """PhysX projected joint reactions, including constrained and passive loads."""
         raw = np.asarray(self.view.get_dof_projected_joint_forces())[0, self.dofs]
         return np.r_[raw[:7], raw[7:].sum()].astype(float)
 
@@ -517,4 +561,12 @@ def build_robot(stage, instance_dir, roboarc_root):
 
     robot = FrozenRobot(stage, instance_dir, roboarc_root)
     robot.pad_pair_aliases = apply_pad_material_pairs(robot)
+    robot.pad_pair_aliases.update(robot.static_shape_sources)
+    from ..roboarc_lite.core.convex_envelopes import install_shapes
+
+    partitions = install_shapes(stage, tuple(robot.roles))
+    for original, cells in partitions.items():
+        for cell in cells:
+            robot.roles[cell] = robot.roles[original]
+            robot.pad_pair_aliases[cell] = robot.pad_pair_aliases.get(original, original)
     return robot

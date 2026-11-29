@@ -111,7 +111,9 @@ def write_axis_audit(native, target, version, audit):
                 post_guard_command=summarize(applied, names, units),
                 post_guard_fields={
                     "native": "applied_action (Session.hold_action/_targets)",
-                    "isaac": "applied_controls (operator._targets)",
+                    "isaac": "applied_controls (task.action)"
+                    if audit["task_id"] == "buzz-wire-3d-02"
+                    else "applied_controls (operator._targets)",
                 },
                 units_provenance="RoboARC topogym/robot/{aloha,panda_robotiq}/description.py and frozen gripper_space",
                 state_trace_sha256={},

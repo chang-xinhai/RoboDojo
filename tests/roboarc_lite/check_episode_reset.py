@@ -1,0 +1,174 @@
+"""Compare two episodes, including a natural grasp, on a single Isaac Sim stage."""
+
+import argparse
+import hashlib
+import os
+from pathlib import Path
+
+import numpy as np
+from stage_pose import check_stage_pose
+
+from scripts.roboarc_lite.catalog import reference_for
+
+PREFIXES = {
+    "blanket-fold-01": 220,
+    "bed-bolt-05": 540,
+    "cast-coil-05": 410,
+    "rope-threading-06": 200,
+    "slotted-post-ring-02": 255,
+    "wire-splicing-01": 205,
+}
+
+
+def check_rope_surfaces(task, loaded):
+    from pxr import PhysxSchema, UsdShade
+
+    m = task.model
+    by_body = {}
+    for g in np.flatnonzero(m.geom_margin > 0):
+        path = task.author.shapes[g]
+        surface = PhysxSchema.PhysxCollisionAPI(task.stage.GetPrimAtPath(path))
+        np.testing.assert_allclose(surface.GetRestOffsetAttr().Get(), m.geom_margin[g], rtol=1e-6)
+        by_body[task.author.paths[int(m.geom_bodyid[g])]] = g
+
+    assert len(by_body) == len(task.adapter.rope_records["rope"]["links"])
+    view = task.simview.create_rigid_body_view(list(by_body))
+    assert set(view.prim_paths) == set(by_body)
+    rest = view.get_rest_offsets()
+    contact = view.get_contact_offsets()
+    # The stop spheres have zero margin, so the positive column identifies the original capsule.
+    np.testing.assert_array_equal((rest > 0).sum(axis=1), np.ones(view.count))
+    gids = [by_body[path] for path in view.prim_paths]
+    np.testing.assert_allclose(rest.max(axis=1), m.geom_margin[gids], rtol=1e-6)
+    assert np.all(contact[rest > 0] > rest[rest > 0])
+    sdk = view.get_compliant_material_properties()[0][rest > 0]
+    authored = []
+    for g in gids:
+        prim = task.stage.GetPrimAtPath(task.author.shapes[g])
+        material = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial("physics")[0].GetPrim()
+        authored.append([material.GetAttribute("physxMaterial:" + key).Get()
+                         for key in ("compliantContactStiffness", "compliantContactDamping")])
+    np.testing.assert_allclose(sdk, authored, rtol=1e-6)
+    low, high = m.geom_solimp[gids, :2].T
+    time_constant, damping_ratio = m.geom_solref[gids].T
+    # The published threading scene uses MuJoCo's reference-safety clamp.
+    time_constant = np.maximum(2 * m.opt.timestep, time_constant)
+    resistance = (1 - low) / low
+    nominal = np.column_stack((low / (resistance * (high * time_constant * damping_ratio) ** 2),
+                               2 / (resistance * high * time_constant)))
+    if loaded:
+        assert np.max(sdk[:, 0] / nominal[:, 0]) > 1.01, "No capsule stiffened under the registered load"
+    else:
+        np.testing.assert_allclose(sdk, nominal, rtol=1e-6)
+
+
+def fingerprints(task, cloth):
+    """Hash actual fields separately to identify the first divergent control and quantity."""
+    d = task.data
+    fields = dict(
+        qpos=d.qpos, qvel=d.qvel, control=d.ctrl, position=d.xpos, orientation=d.xquat, time=d.time, welds=d.eq_active
+    )
+    if cloth is not None:
+        fields.update(task._current_state["particles"][cloth.name])
+        for hand, pin in cloth.cloth.pins.items():
+            fields[f"{hand}_vertices"] = pin["idx"]
+            fields[f"{hand}_offsets"] = pin["offsets"]
+        for hand, force in cloth.cloth.pin_force.items():
+            fields[f"{hand}_force"] = force
+    result = {}
+    for name, value in fields.items():
+        array = np.ascontiguousarray(value)
+        result[name] = (array.shape, array.dtype.str, hashlib.sha256(array.view(np.uint8)).digest())
+    return result
+
+
+def episode(task, actions):
+    obs = task.reset()
+    check_stage_pose(task)
+    if task.instance["simulator"]["task_id"] == "bed_bolt":
+        from cooked_mesh import check_cooked_mesh
+
+        check_cooked_mesh(task, "bolt::bolt_shank", task.data.qpos)
+    rope = task.instance["simulator"]["task_id"] == "rope_threading"
+    if rope:
+        check_rope_surfaces(task, loaded=False)
+    cloth = next(iter(getattr(task.adapter, "cloths", ())), None)
+
+    def sample(row, observation):
+        active = set(cloth.cloth.pins) if cloth else set(observation["active_grasp_welds"])
+        return row, fingerprints(task, cloth), active, observation["status"]
+
+    yield sample(0, obs)
+    for row, command in enumerate(actions, 1):
+        observation = task.step(command)
+        if rope and row == len(actions):
+            check_rope_surfaces(task, loaded=True)
+        yield sample(row, observation)
+
+
+def check(app, source, instances, name):
+    from task.RoboDojo.tasks.roboarc_lite import roboarc_lite
+
+    studio = instances.parent / "studio"
+    if studio.is_dir():
+        os.environ.setdefault("TOPOGYM_VISUAL_ASSET_ROOT", str(studio))
+    with np.load(reference_for(name, source)[0]) as reference:
+        actions = reference["actions"][: PREFIXES[name]]
+    task = roboarc_lite(instances / (name + "-i01"), source, app)
+    try:
+        first = list(episode(task, actions))
+        grasp = next(
+            (i for i, _, active, _ in first if active and (name != "blanket-fold-01" or active == {"left", "right"})),
+            None,
+        )
+        if grasp is None:
+            raise AssertionError("The released prefix did not exercise the expected physical grasp")
+        for (i, before, held, status), (j, after, held_again, status_again) in zip(
+            first, episode(task, actions), strict=True
+        ):
+            differences = [k for k in before.keys() | after.keys() if before.get(k) != after.get(k)]
+            if i != j or held != held_again or status != status_again or differences:
+                raise AssertionError(f"Repeat reset diverged at control {j}, fields {sorted(differences)}")
+        if name == "cast-coil-05":
+            q, v, u = (field.copy() for field in (task.data.qpos, task.data.qvel, task.data.ctrl))
+            time = task.data.time
+            task.reset()
+            task.cold_reset(q, v, u, time)
+            np.testing.assert_allclose(task.data.qpos, q, atol=2e-6, rtol=0)
+            np.testing.assert_allclose(task.data.qvel, v, atol=2e-6, rtol=0)
+            np.testing.assert_array_equal(task.data.ctrl, u)
+            assert task.data.time == time
+            check_stage_pose(task)
+        print(f"{name} matched {len(first)} states across both episodes. First expected grasp on row {grasp}.")
+    finally:
+        task.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--roboarc", type=Path, required=True)
+    parser.add_argument("--instances", type=Path, required=True)
+    parser.add_argument("--task", choices=PREFIXES, default="blanket-fold-01")
+    args = parser.parse_args()
+
+    from isaacsim import SimulationApp
+
+    app = SimulationApp(
+        dict(
+            headless=True,
+            create_new_stage=False,
+            disable_viewport_updates=True,
+            multi_gpu=False,
+            limit_cpu_threads=6,
+            extra_args=["--/physics/numThreads=1"],
+        )
+    )
+    try:
+        check(app, args.roboarc.resolve(), args.instances.resolve(), args.task)
+    except BaseException:
+        import traceback
+
+        traceback.print_exc()
+        app.close(exit_code=1)
+        raise
+    app.close()

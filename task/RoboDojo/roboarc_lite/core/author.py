@@ -4,7 +4,7 @@ from collections import defaultdict
 
 import mujoco
 import numpy as np
-from pxr import Gf, PhysxSchema, UsdGeom, UsdPhysics, UsdShade, Vt
+from pxr import Gf, PhysxSchema, Sdf, UsdGeom, UsdPhysics, UsdShade, Vt
 from scipy.spatial.transform import Rotation
 
 
@@ -50,13 +50,12 @@ class Author:
         self.joints, self.drives, self.shapes, self.shape_ids, self.constraints = {}, {}, {}, {}, {}
         self.mimics = set()
         self.materials = {}
+        self.shape_parts = {}
+        self.static_shape_parents = {}
         self.conditioned_hulls = {}
-        robotiq_drivers = {("finger_joint1", "r85_right_driver"), ("finger_joint2", "r85_left_driver")}
-        self.robotiq_finger_drives = {
-            joint
-            for joint in range(m.njnt)
-            if (m.joint(joint).name, m.body(m.jnt_bodyid[joint]).name) in robotiq_drivers
-        }
+        from .motors import ScalarMotors
+
+        self.motors = ScalarMotors(m)
         self.source_sleep_enabled = bool(m.opt.enableflags & int(mujoco.mjtEnableBit.mjENBL_SLEEP))
         self.owners_of_root = defaultdict(list)
         self.anchored_bases = {}
@@ -73,13 +72,34 @@ class Author:
             else:
                 self.owner[b] = self.owner[parent]
         self._bodies()
+        self.explicit_owner_pairs = {
+            tuple(sorted(self.owner[m.geom_bodyid[[g, h]]])) for g, h in zip(m.pair_geom1, m.pair_geom2)
+        }
+        self.filter_parent = not bool(m.opt.disableflags & int(mujoco.mjtDisableBit.mjDSBL_FILTERPARENT))
         for g in range(m.ngeom):
             if int(m.geom_bodyid[g]) not in self.skipped:
                 self._shape(g)
         if getattr(env, "aloha_pad_response", False):
+            from ..rigid.materials import apply_priority_friction
             from ..rigid.pads import apply_pad_response
 
             apply_pad_response(self)
+            apply_priority_friction(self)
+        if getattr(env, "aloha_pad_response", False) or getattr(env.adapter, "preserve_finger_hulls", False):
+            from ..rigid.finger_hulls import preserve_finger_hulls
+
+            preserve_finger_hulls(self)
+        if getattr(env, "instance", {}).get("simulator", {}).get("task_id") == "bed_bolt":
+            from ..rigid.finger_hulls import _bisect, install_cells
+
+            geom = int(m.geom("bolt::bolt_shank").id)
+            mesh = UsdGeom.Mesh.Get(self.stage, self.shapes[geom])
+            points = np.asarray(mesh.GetPointsAttr().Get(), dtype=float)
+            radial_axis = int(np.argmin(np.ptp(points, axis=0)))
+            install_cells(self, geom, _bisect(points, axis=radial_axis), suffix="boltShank", preserve_visual=True)
+        author_colliders = getattr(env.adapter, "author_colliders", None)
+        if author_colliders:
+            author_colliders(self)
         self._joints()
         self._equalities()
         from .filters import LiveMaskFilters
@@ -170,6 +190,17 @@ class Author:
         inv = rotation(self.neutral.xquat[b]).inv()
         return inv.apply(p - self.neutral.xpos[b]), inv * r
 
+    def body_weld_frames(self, eid, a, b, owner_a, owner_b):
+        """Map the compiled MuJoCo weld anchors and relative rotation into PhysX link frames."""
+        row = self.m.eq_data[eid]
+        d = self.neutral
+        ra, rb = rotation(d.xquat[a]), rotation(d.xquat[b])
+        # mjEQ_WELD stores body2's local anchor before body1's. Their
+        # orientations coincide when R_body1 * R_relative == R_body2.
+        frame_a = self.rel(owner_a, d.xpos[a] + ra.apply(row[3:6]), ra * rotation(row[6:10]))
+        frame_b = self.rel(owner_b, d.xpos[b] + rb.apply(row[:3]), rb)
+        return frame_a, frame_b
+
     def _shape(self, g):
         m, d, st = self.m, self.neutral, self.stage
         b = int(m.geom_bodyid[g])
@@ -177,6 +208,7 @@ class Author:
         path = f"{self.paths[o]}/g{g}"
         kind = int(m.geom_type[g])
         mesh_scale = 1.0
+        mesh_frame = None
         size = m.geom_size[g]
         if kind == 0:
             obj = UsdGeom.Plane.Define(st, path)
@@ -209,6 +241,10 @@ class Author:
                 face_offset = 2 + 3 * nv + 3 * nf
                 remap, index = np.unique(hull[face_offset : face_offset + 3 * nf], return_inverse=True)
                 verts, faces = verts[remap], index.reshape(-1, 3)
+            if collision and getattr(self.env, "register_compiler_mesh_frames", False):
+                from .mesh_frames import collision_frame
+
+                verts, mesh_frame = collision_frame(verts, m.mesh_quat[i])
             # PhysX cooks meshes in local units. Its absolute tolerances can erase
             # millimetre-scale holes and teeth. An inverse USD scale preserves
             # every world vertex while giving the cooker a well-scaled hull.
@@ -225,7 +261,7 @@ class Author:
         else:
             raise ValueError(f"Unsupported MJCF geom type {kind} at geom {g}")
         p, r = self.rel(o, d.geom_xpos[g], Rotation.from_matrix(d.geom_xmat[g].reshape(3, 3)))
-        pose(obj, p, r)
+        pose(obj, p, r if mesh_frame is None else r * mesh_frame)
         if kind == 4 or kind == 6:
             obj.AddScaleOp().Set(vec(size))
         elif mesh_scale != 1.0:
@@ -243,6 +279,22 @@ class Author:
             and not (m.geom_group[g] == 3 and (m.geom(g).name or "").startswith(("clock::", "bolt::")))
         ):
             return
+        if m.body_weldid[b] == 0 and o in self.rigid:
+            # A fixed articulation root and all static scene geometry share
+            # MuJoCo's world weld. PhysX unconditionally ignores an articulation
+            # link's own parent, including pairs which MJCF allows for world
+            # roots. Use a matching static collider, preserving the visual prim.
+            if o not in self.static_shape_parents:
+                parent = UsdGeom.Xform.Define(st, f"/World/MJCF/static_colliders/b{o}")
+                pose(parent, d.xpos[o], rotation(d.xquat[o]))
+                self.static_shape_parents[o] = str(parent.GetPath())
+            physical = f"{self.static_shape_parents[o]}/g{g}"
+            layer = st.GetEditTarget().GetLayer()
+            if not Sdf.CopySpec(layer, Sdf.Path(path), layer, Sdf.Path(physical)):
+                raise RuntimeError(f"Could not preserve static collider {path}")
+            path = physical
+            obj = UsdGeom.Gprim(st.GetPrimAtPath(path))
+            obj.MakeInvisible()
         prim = obj.GetPrim()
         UsdPhysics.CollisionAPI.Apply(prim)
         if kind == 7:
@@ -280,6 +332,26 @@ class Author:
                 frame_joint(j, parent_path, *self.rel(parent if parent_path else 0, p, r), 0)
                 frame_joint(j, self.paths[b], *self.rel(b, p, r), 1)
                 continue
+            if (
+                count == 1
+                and parent in self.rigid
+                and m.body_weldid[parent]
+                and (not self.filter_parent or tuple(sorted((parent, b))) in self.explicit_owner_pairs)
+            ):
+                # PhysX ignores collisionEnabled on directly connected articulation
+                # links. A shape-free fixed intermediate link separates this source
+                # pair, allowing the selected individual shapes to make contact.
+                joint_parent = f"{base}/contact_parent_{b}"
+                ghost = UsdGeom.Xform.Define(st, joint_parent)
+                pose(ghost, d.xpos[parent], rotation(d.xquat[parent]))
+                UsdPhysics.RigidBodyAPI.Apply(ghost.GetPrim())
+                mass = UsdPhysics.MassAPI.Apply(ghost.GetPrim())
+                mass.CreateMassAttr(1e-8)
+                mass.CreateDiagonalInertiaAttr(Gf.Vec3f(1e-12))
+                fixed = UsdPhysics.FixedJoint.Define(st, f"{base}/contact_fixed_{b}")
+                fixed.CreateBody0Rel().SetTargets([parent_path])
+                fixed.CreateBody1Rel().SetTargets([joint_parent])
+                parent_path = joint_parent
             for k in range(count):
                 i = int(m.body_jntadr[b]) + k
                 kind = int(m.jnt_type[i])
@@ -325,19 +397,8 @@ class Author:
                         # in each direction and keep multi-turn screws observable.
                         j.CreateLowerLimitAttr(-1e6)
                         j.CreateUpperLimitAttr(1e6)
-                    kp, kv = float(m.jnt_stiffness[i]), float(m.dof_damping[m.jnt_dofadr[i]])
-                    act = np.flatnonzero((m.actuator_trntype == 0) & (m.actuator_trnid[:, 0] == i))
                     drive = UsdPhysics.DriveAPI.Apply(j.GetPrim(), "angular" if kind == 3 else "linear")
-                    force = np.inf
-                    if len(act):
-                        a = int(act[0])
-                        if i in self.robotiq_finger_drives:
-                            # The 2F-85 motor's force limit excludes passive joint damping.
-                            kv = 0.0
-                        kp += -float(m.actuator_biasprm[a, 1])
-                        kv += max(-float(m.actuator_biasprm[a, 2]), 0.0)
-                        if m.actuator_forcelimited[a]:
-                            force = float(max(abs(m.actuator_forcerange[a])))
+                    kp, kv, force = self.motors.stiffness[i], self.motors.damping[i], self.motors.max_force[i]
                     drive.CreateTypeAttr("force")
                     drive.CreateStiffnessAttr(kp / conv)
                     drive.CreateDampingAttr(kv / conv)
@@ -403,20 +464,27 @@ class Author:
                 continue
             path = "/World/MJCF/E/e" + str(i)
             j = (UsdPhysics.FixedJoint if typ == 1 else UsdPhysics.SphericalJoint).Define(st, path)
-            if site_pair:
+            if typ == 1 and not site_pair:
+                frames = self.body_weld_frames(i, a, b, ao if ap else 0, bo if bp else 0)
+            elif site_pair:
                 p, pb = d.site_xpos[sa], d.site_xpos[sb]
                 r = Rotation.from_matrix(d.site_xmat[sa].reshape(3, 3))
                 rb = Rotation.from_matrix(d.site_xmat[sb].reshape(3, 3))
+                frames = self.rel(ao if ap else 0, p, r), self.rel(bo if bp else 0, pb, rb)
             else:
-                r = rb = rotation(d.xquat[a])
+                r = rotation(d.xquat[a])
                 p = d.xpos[a] + r.apply(m.eq_data[i, :3])
-                pb = d.xpos[b] + rotation(d.xquat[b]).apply(m.eq_data[i, 3:6]) if typ == 0 else p
-            frame_joint(j, ap, *self.rel(ao if ap else 0, p, r), 0)
-            frame_joint(j, bp, *self.rel(bo if bp else 0, pb, rb), 1)
+                pb = d.xpos[b] + rotation(d.xquat[b]).apply(m.eq_data[i, 3:6])
+                frames = self.rel(ao if ap else 0, p, r), self.rel(bo if bp else 0, pb, r)
+            frame_joint(j, ap, *frames[0], 0)
+            frame_joint(j, bp, *frames[1], 1)
             j.CreateExcludeFromArticulationAttr(True)
             j.CreateCollisionEnabledAttr(True)
             j.CreateJointEnabledAttr(bool(m.eq_active0[i]))
             self.constraints[i] = (j, ao if ap else 0, bo if bp else 0, a, b)
+
+    def collider_paths(self, geometry_id):
+        return self.shape_parts.get(geometry_id, (self.shapes[geometry_id],))
 
     def filters(self):
         m, st = self.m, self.stage
@@ -424,7 +492,7 @@ class Author:
         unique = set(m.pair_geom1.tolist() + m.pair_geom2.tolist())
         for g, path in self.shapes.items():
             ct, ca = self.live_masks.ceiling[g]
-            masks[(int(ct), int(ca), g if g in unique else -1)].append(path)
+            masks[(int(ct), int(ca), g if g in unique else -1)].extend(self.collider_paths(g))
         root = "/World/MJCF/groups"
         pairs = {tuple(sorted(x)) for x in zip(m.pair_geom1, m.pair_geom2)}
         groups = {}
@@ -448,11 +516,15 @@ class Author:
         for g in self.shapes:
             by_body[int(m.geom_bodyid[g])].append(g)
         blocked = defaultdict(set)
+        from .filters import filter_welded_neighbors
+
+        filter_welded_neighbors(self, pairs, blocked)
         for a, b in excluded:
             for g in by_body[a]:
-                blocked[g].update(self.shapes[h] for h in by_body[b] if tuple(sorted((g, h))) not in pairs)
+                for h in by_body[b]:
+                    if tuple(sorted((g, h))) not in pairs:
+                        blocked[g].update(self.collider_paths(h))
         for g, others in blocked.items():
-            if others:
-                UsdPhysics.FilteredPairsAPI.Apply(
-                    self.stage.GetPrimAtPath(self.shapes[g])
-                ).CreateFilteredPairsRel().SetTargets(sorted(others))
+            for path in self.collider_paths(g):
+                api = UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(path))
+                api.CreateFilteredPairsRel().SetTargets(sorted(others))

@@ -1,5 +1,6 @@
 """Native PhysX integration with live MJCF-indexed kinematic readback."""
 
+from operator import index
 from pathlib import Path
 
 import mujoco
@@ -13,17 +14,23 @@ def _f32(x):
     return np.ascontiguousarray(x, dtype=np.float32)
 
 
+def _positive_steps(value):
+    if isinstance(value, (bool, np.bool_)) or index(value) < 1:
+        raise ValueError("Physics substeps must be a positive integer")
+    return index(value)
+
+
 class MJCFPhysX:
     def __init__(
         self, xml_path, app, assets_root=None, physics_dt=None, substeps=1, model=None, adapter=None, data=None
     ):
         from isaacsim.core.api import World
         from isaacsim.core.experimental.utils.stage import create_new_stage
-        import omni.physics.tensors as tensors
         from omni.physx import get_physx_simulation_interface
-        from pxr import UsdLux, UsdUtils
+        from pxr import UsdLux, UsdPhysics
 
         self.app, self.adapter = app, adapter
+        self.angular_friction = None
         if model is None:
             if Path(xml_path).is_dir():
                 from topogym.world.mujoco.scene import load_scene
@@ -33,15 +40,21 @@ class MJCFPhysX:
                 model = mujoco.MjModel.from_xml_path(str(xml_path))
         self.model = model
         self.data = data if data is not None else mujoco.MjData(model)
-        self.sub_dt = float(physics_dt or model.opt.timestep)
+        self.sub_dt = float(model.opt.timestep if physics_dt is None else physics_dt)
+        if not np.isfinite(self.sub_dt) or self.sub_dt <= 0:
+            raise ValueError("Physics timestep must be finite and positive")
         self.dt = self.sub_dt
-        self.substeps = int(substeps)
+        self.substeps = _positive_steps(substeps)
         self.stage = create_new_stage()
         self.sim = World(
             stage_units_in_meters=1, physics_dt=self.sub_dt, rendering_dt=self.sub_dt * self.substeps, device="cpu"
         )
         self.stage = self.sim.stage
-        self.sim.get_physics_context().set_gravity(float(model.opt.gravity[2]))
+        scene = UsdPhysics.Scene(self.sim.get_physics_context().get_current_physics_scene_prim())
+        gravity = model.opt.gravity
+        magnitude = float(np.linalg.norm(gravity))
+        scene.CreateGravityMagnitudeAttr(magnitude)
+        scene.CreateGravityDirectionAttr(vec(gravity / magnitude if magnitude else (0, 0, -1)))
         self.sim.get_physics_context().set_friction_correlation_distance(0.001)
         self.sim.get_physics_context().set_friction_offset_threshold(0.0001)
         self.author = Author(self)
@@ -57,18 +70,68 @@ class MJCFPhysX:
         )
         UsdLux.DomeLight.Define(self.stage, "/World/Environment").CreateIntensityAttr(500)
         self._hook("author")
+        if getattr(self, "aloha_robot", False):
+            from ..deformable.opposed_pads import apply_opposed_pad_response
+
+            self.opposed_pad_pairs = apply_opposed_pad_response(self)
+        from .convex_envelopes import install
+
+        install(self.author)
+        self.native_spin_colliders = frozenset()
+        self.native_spin_pairs = frozenset()
+        self._hook("finalize_contact_shapes")
+        if self.native_spin_colliders or self.native_spin_pairs:
+            registered = self.author.shape_ids.keys()
+            if not self.native_spin_colliders <= registered:
+                raise ValueError("Native torsional patches require registered physical collider paths")
+            covered = set()
+            for first, second in self.native_spin_pairs:
+                if first >= second or first not in registered or second not in registered:
+                    raise ValueError("Native spin pairs must contain two sorted, distinct physical collider paths")
+                anchors = self.native_spin_colliders.intersection((first, second))
+                if not anchors:
+                    raise ValueError("Each native spin pair requires a collider with a torsional patch")
+                covered.update(anchors)
+            if covered != self.native_spin_colliders:
+                raise ValueError("Every enabled torsional patch must have a registered counterpart")
+        angular_enabled = getattr(self, "aloha_pad_response", False) or getattr(
+            adapter, "angular_contact_friction", False
+        )
+        if angular_enabled:
+            # Native torsional patches and the source angular law both act about the contact normal.
+            for path in self.author.shape_ids:
+                if path in self.native_spin_colliders:
+                    continue
+                shape = self.stage.GetPrimAtPath(path)
+                for key in ("physxCollision:torsionalPatchRadius", "physxCollision:minTorsionalPatchRadius"):
+                    attribute = shape.GetAttribute(key)
+                    if attribute and attribute.HasAuthoredValue() and attribute.Get():
+                        attribute.Set(0.0)
         self._subscription = get_physx_simulation_interface().subscribe_full_contact_report_events(self._contact_report)
+        self._idx = np.array([0], np.int32)
+        self._restart_solver(angular_enabled)
+        self._previous_eq = model.eq_active0.copy()
+        self._original_joint_frames = {}
+        self._collision_hash = None
+        self._base_reset(*self._initial[:3])
+
+    def _restart_solver(self, angular_enabled):
+        """Discard PhysX contact caches and bind tensors to the same USD stage."""
+        import omni.physics.tensors as tensors
+        from pxr import UsdUtils
+
         self.sim.reset()
         self.simview = tensors.create_simulation_view(
             "numpy", stage_id=UsdUtils.StageCache.Get().GetId(self.stage).ToLongInt()
         )
         self.simview.set_subspace_roots("/")
         self.arts, self.free = [], []
-        self._idx = np.array([0], np.int32)
+        self._force_views, self._shape_handles, self._joint_view = {}, {}, {}
         self._bind()
-        self._previous_eq = model.eq_active0.copy()
-        self._collision_hash = None
-        self._base_reset(*self._initial[:3])
+        if angular_enabled:
+            from .angular_friction import AngularFriction
+
+            self.angular_friction = AngularFriction(self)
 
     def _hook(self, name, *args):
         callback = getattr(self.adapter, name, None)
@@ -94,7 +157,6 @@ class MJCFPhysX:
                         self._sensor_indices[eid] = (view, meta.link_names.index(path.rsplit("/", 1)[-1]))
                 indices, joint_ids = [], []
                 armature = view.get_dof_armatures().copy()
-                self._joint_view = getattr(self, "_joint_view", {})
                 ball = {}
                 ball_dofs = {}
                 friction = view.get_dof_friction_properties().copy()
@@ -105,7 +167,7 @@ class MJCFPhysX:
                     j = a.joints_by_name[stem]
                     b = int(m.jnt_bodyid[j])
                     friction[0, k, :2] = m.dof_frictionloss[m.jnt_dofadr[j]]
-                    if j in a.robotiq_finger_drives:
+                    if j in a.motors.joints:
                         friction[0, k, 2] = m.dof_damping[m.jnt_dofadr[j]]
                     armature[0, k] = m.dof_armature[m.jnt_dofadr[j]]
                     self._joint_view[j] = (view, k)
@@ -148,10 +210,6 @@ class MJCFPhysX:
                 raise RuntimeError("Incomplete PhysX free body view")
             returned = self._free_view.prim_paths
             self._free_bodies = np.array([int(p.rsplit("/b", 1)[1]) for p in returned], dtype=int)
-        self._act_j = np.full(m.njnt, -1, dtype=int)
-        for i, (typ, ids) in enumerate(zip(m.actuator_trntype, m.actuator_trnid)):
-            if int(typ) == 0:
-                self._act_j[ids[0]] = i
 
     def _body_id(self, body):
         return int(self.model.body(body).id) if isinstance(body, str) else int(body)
@@ -172,10 +230,12 @@ class MJCFPhysX:
                 continue
             raw_a, raw_b = hdr.collider0, hdr.collider1
             if raw_a not in cache:
-                cache[raw_a] = ids.get(str(PhysicsSchemaTools.intToSdfPath(raw_a)))
+                path = str(PhysicsSchemaTools.intToSdfPath(raw_a))
+                cache[raw_a] = (ids.get(path), path)
             if raw_b not in cache:
-                cache[raw_b] = ids.get(str(PhysicsSchemaTools.intToSdfPath(raw_b)))
-            a, b = cache[raw_a], cache[raw_b]
+                path = str(PhysicsSchemaTools.intToSdfPath(raw_b))
+                cache[raw_b] = (ids.get(path), path)
+            (a, path_a), (b, path_b) = cache[raw_a], cache[raw_b]
             if a is None or b is None:
                 continue
             ba, bb = int(bid[a]), int(bid[b])
@@ -195,6 +255,8 @@ class MJCFPhysX:
                     dict(
                         geom_a=a,
                         geom_b=b,
+                        collider_a=path_a,
+                        collider_b=path_b,
                         link_a=ba,
                         link_b=bb,
                         position_m=pos,
@@ -224,13 +286,23 @@ class MJCFPhysX:
 
     def _base_reset(self, qpos=None, qvel=None, ctrl=None, time=0.0):
         m, d = self.model, self.data
-        q = np.asarray(self._initial[0] if qpos is None else qpos).copy()
-        v = np.asarray(self._initial[1] if qvel is None else qvel).copy()
-        u = np.asarray(self._initial[2] if ctrl is None else ctrl).copy()
+        q = np.asarray(self._initial[0] if qpos is None else qpos, dtype=float).copy()
+        v = np.asarray(self._initial[1] if qvel is None else qvel, dtype=float).copy()
+        u = np.asarray(self._initial[2] if ctrl is None else ctrl, dtype=float).copy()
+        time = float(time)
+        for name, array, n in (("qpos", q, m.nq), ("qvel", v, m.nv), ("ctrl", u, m.nu)):
+            if array.shape != (n,) or not np.isfinite(array).all():
+                raise ValueError(f"Expected {n} finite values for reset {name}")
+        if not np.isfinite(time):
+            raise ValueError("Reset time must be finite")
+        spherical = m.jnt_type <= int(mujoco.mjtJoint.mjJNT_BALL)
+        offsets = m.jnt_qposadr[spherical] + 3 * (m.jnt_type[spherical] == int(mujoco.mjtJoint.mjJNT_FREE))
+        if np.any(~np.any(q[offsets[:, None] + np.arange(4)], axis=1)):
+            raise ValueError("Reset joint quaternions must be nonzero")
         d.qpos[:] = q
         d.qvel[:] = v
         d.ctrl[:] = u
-        d.time = float(time)
+        d.time = time
         d.eq_active[:] = self._initial[3]
         mujoco.mj_kinematics(m, d)
         mujoco.mj_comPos(m, d)
@@ -276,6 +348,12 @@ class MJCFPhysX:
         self.set_action(u)
         self.simview.update_articulations_kinematic()
         self.sync_shadow()
+        for eid, frames in self._original_joint_frames.items():
+            joint = self.author.constraints[eid][0]
+            for i, (position, rotation) in enumerate(frames):
+                getattr(joint, f"GetLocalPos{i}Attr")().Set(position)
+                getattr(joint, f"GetLocalRot{i}Attr")().Set(rotation)
+        self._original_joint_frames.clear()
         for i, (joint, *_) in self.author.constraints.items():
             joint.GetJointEnabledAttr().Set(bool(d.eq_active[i]))
         self._previous_eq = d.eq_active.copy()
@@ -284,6 +362,16 @@ class MJCFPhysX:
         self._base_reset(qpos, qvel, ctrl, time)
         self._hook("initialize")
 
+    def cold_reset(self, qpos=None, qvel=None, ctrl=None, time=0.0):
+        """Restore the physical coordinates and rebuild the solver on the same stage."""
+        self._base_reset(qpos, qvel, ctrl, time)
+        self._hook("before_solver_restart")
+        self._publish_rigid_transforms()
+        self._restart_solver(self.angular_friction is not None)
+        # Task subclasses expose their own episode-level reset() signatures.
+        MJCFPhysX.reset(self, qpos, qvel, ctrl, time)
+        self._publish_rigid_transforms()
+
     def set_action(self, action):
         m, d = self.model, self.data
         u = np.asarray(action, dtype=float)
@@ -291,21 +379,17 @@ class MJCFPhysX:
             raise ValueError(f"Expected {m.nu} finite MJCF controls")
         d.ctrl[:] = u
         self.action = u.copy()
+        motors = self.author.motors
+        self._motor_controls = motors.controls(u)
         for _, view, k, ji, _ in self.arts:
             target = np.zeros((1, view.max_dofs), np.float32)
             qa = m.jnt_qposadr[ji]
             target[0, k] = m.qpos_spring[qa] - m.qpos0[qa]
-            act = self._act_j[ji]
+            act = motors.servos[ji]
             enable = act >= 0
             if enable.any():
                 ai = act[enable]
-                eff_gear = m.actuator_gear[ai, 0]
-                # Affine position servos have F=g*u+b1*q+b2*qd.
-                gain = m.actuator_gainprm[ai, 0]
-                bias = m.actuator_biasprm[ai, 1]
-                desired = np.divide(gain * u[ai], -bias, out=np.zeros_like(gain), where=bias != 0) / np.where(
-                    eff_gear == 0, 1, eff_gear
-                )
+                desired = motors.targets(self._motor_controls, ai)
                 target[0, k[enable]] = desired - m.qpos0[qa[enable]]
             view.set_dof_position_targets(target, self._idx)
 
@@ -417,6 +501,10 @@ class MJCFPhysX:
         if eid not in self.author.constraints:
             raise KeyError(f"Cannot bind equality {eq}")
         j, a, b, ma, mb = self.author.constraints[eid]
+        if enabled and eid not in self._original_joint_frames:
+            self._original_joint_frames[eid] = tuple(
+                (getattr(j, f"GetLocalPos{i}Attr")().Get(), getattr(j, f"GetLocalRot{i}Attr")().Get()) for i in range(2)
+            )
         if enabled and eid in self.author.sensors and j.GetPrim().GetTypeName() != "PhysicsJoint":
             from .grasp import weld
 
@@ -430,21 +518,41 @@ class MJCFPhysX:
                 rot = Rotation.from_quat(np.roll(self.data.xquat[body], -1)) if body else Rotation.identity()
                 getattr(j, f"GetLocalPos{i}Attr")().Set(vec(rot.inv().apply(origin - pos)))
                 getattr(j, f"GetLocalRot{i}Attr")().Set(quat(rot.inv() * basis))
+        elif (
+            enabled
+            and self.model.eq_type[eid] == mujoco.mjtEq.mjEQ_WELD
+            and (self.model.eq_objtype[eid] == mujoco.mjtObj.mjOBJ_BODY)
+        ):
+            for i, (position, orientation) in enumerate(self.author.body_weld_frames(eid, ma, mb, a, b)):
+                getattr(j, f"GetLocalPos{i}Attr")().Set(vec(position))
+                getattr(j, f"GetLocalRot{i}Attr")().Set(quat(orientation))
         j.GetJointEnabledAttr().Set(bool(enabled))
         self.data.eq_active[eid] = int(enabled)
         self._previous_eq[eid] = int(enabled)
 
     def refresh_collision_filters(self):
         self.author.live_masks.update()
+        if self.angular_friction is not None:
+            self.angular_friction.filters_changed = True
 
-    def _advance(self, read=True):
+    def _advance(self, read=True, sample_drive_effort=False):
         self._hook("before_substep")
+        if self.author.motors.explicit:
+            self.author.motors.apply_explicit(self)
+        if self.angular_friction is not None:
+            self.angular_friction.apply(self.contacts)
         self.contacts = []
         needs_contacts = getattr(self.adapter, "needs_contacts", None)
-        self._collect_contacts = bool(needs_contacts(self)) if needs_contacts else True
+        self._collect_contacts = (
+            self.angular_friction is not None or needs_contacts is None or bool(needs_contacts(self))
+        )
         needs_shadow = getattr(self.adapter, "needs_full_shadow", None)
         if needs_shadow:
             read = read and bool(needs_shadow(self))
+        if sample_drive_effort:
+            # The published puzzle tick pairs the final substep's drive load
+            # with its contacts, then publishes the integrated positions.
+            self._last_substep_effort = self.sync_shadow().qfrc_actuator.copy()
         self.sim.step(render=False)
         self.data.time += self.sub_dt
         self.substep += 1
@@ -453,18 +561,22 @@ class MJCFPhysX:
         self._hook("after_substep")
 
     def step(self, action, substeps=None):
+        count = self.substeps if substeps is None else _positive_steps(substeps)
         self.set_action(action)
-        for _ in range(self.substeps if substeps is None else substeps):
+        for _ in range(count):
             self._advance()
         self.tick += 1
         return self.data
 
-    def sync_render(self):
+    def _publish_rigid_transforms(self):
         import omni.physx
 
-        self._hook("sync_render")
         self.simview.update_articulations_kinematic()
         omni.physx.get_physx_interface().update_transformations(False, True, True, False)
+
+    def sync_render(self):
+        self._hook("sync_render")
+        self._publish_rigid_transforms()
 
     def close(self):
         self._subscription = None

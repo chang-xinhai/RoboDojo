@@ -129,6 +129,8 @@ def index(name, task, out, binding):
         visual_renderer="MuJoCo OSMesa", task_scene_digest=binding["scene_digest"], trajectory_sha256=source_sha,
         source_image=launch["source_image"], source_initial_state_sha256=binding["initial_state_sha256"],
         video="reference.mp4", video_sha256=digest, frames=frames, frame_count=frames, fps=movie["fps"],
+        recorded_camera_modalities=["rgb"], recorded_tactile_channels=[],
+        frame_clock="elapsed time computed from the release renderer's control indices and fixed physics step",
         camera_names=["assembly"], tiles_xywh={"assembly":[0,0,width,height]}, frame_map="frames.csv",
         official_camera=read(task / "tests/video_view.json"), control_frequency_hz=1 / (substeps * dt),
         action_rows=rows, physics_substeps_per_control=substeps, settle_rows=hold,

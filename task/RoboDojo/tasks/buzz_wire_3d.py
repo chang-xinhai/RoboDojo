@@ -4,6 +4,7 @@ The class loads through RoboDojo's normal task registry. It owns its source
 Franka-Robotiq articulation and explicit 40 Hz joint-step protocol.
 """
 
+import os
 import tempfile
 
 import numpy as np
@@ -23,6 +24,7 @@ class buzz_wire_3d:
         from task.RoboDojo.buzz_wire.scene import author_scene
 
         self.spec, self.grader, self.instance, xml, scene_dir = load_spec(instance_dir, roboarc_root)
+        self.max_steps = int(os.environ.get("RCB_MAX_STEPS", "200000"))
         self.app = app
         create_new_stage()
         self.sub_dt = self.spec["physics_dt"] / self.spec["solver_substeps"]
@@ -151,7 +153,14 @@ class buzz_wire_3d:
 
     def wand_state(self):
         pose, vel = self.wand.get_transforms()[0].astype(float), self.wand.get_velocities()[0].astype(float)
-        return pose[:3], np.roll(pose[3:], 1), vel[:3], vel[3:]
+        # PhysX provides velocity at the mass center; RoboARC grades velocity
+        # at the named body's origin in the world frame.
+        offset_world = Rotation.from_quat(pose[3:]).apply(self.wand_com_local)
+        velocity_at_origin = vel[:3] - np.cross(vel[3:], offset_world)
+        return pose[:3], np.roll(pose[3:], 1), velocity_at_origin, vel[3:]
+
+    def wand_com_velocity(self):
+        return self.wand.get_velocities()[0, :3].astype(float)
 
     def weld_wrench(self):
         return self.robot.view.get_link_incoming_joint_force()[0, self.load_cell_index].astype(float)
@@ -184,22 +193,39 @@ class buzz_wire_3d:
         )
         return state
 
-    def reset(self):
-        from task.RoboDojo.buzz_wire.grasp import GraspBackend
-        from task.RoboDojo.buzz_wire.safety import Safety
-
-        weld = getattr(self, "grasp", None)
-        if weld and self.stage.GetPrimAtPath(weld.weld_path).IsValid():
-            weld.release(None)
+    def _initialize_actors(self):
         self.robot.initialize()
         self.wand = self.robot.simview.create_rigid_body_view("/World/Wand")
         self.hand_view = self.robot.simview.create_rigid_body_view(self.load_cell_path)
         self.load_cell_index = self.robot.view.shared_metatype.link_names.index(self.load_cell_path.split("/")[-1])
         if self.wand.count != 1 or self.hand_view.count != 1:
             raise RuntimeError("Incomplete frozen scene binding")
+        self.wand_com_local = self.wand.get_coms()[0, :3].astype(float)
         p = np.asarray(self.spec["start_pose_wxyz"])
         self.wand.set_transforms(np.r_[p[:3], np.roll(p[3:], -1)][None, :].astype("f"), self.indices)
         self.wand.set_velocities(np.zeros((1, 6), "f"), self.indices)
+
+    def reset(self):
+        from omni.physx import get_physx_interface
+        from task.RoboDojo.buzz_wire.grasp import GraspBackend
+        from task.RoboDojo.buzz_wire.safety import Safety
+
+        weld = getattr(self, "grasp", None)
+        if weld and self.stage.GetPrimAtPath(weld.weld_path).IsValid():
+            weld.release(None)
+        if getattr(self, "control_step", 0):
+            # Publish the birth configuration before rebuilding the solver so the old
+            # contact manifold and grasp constraint cannot seed the next episode.
+            self._initialize_actors()
+            self.robot.simview.update_articulations_kinematic()
+            get_physx_interface().update_transformations(False, True, True, False)
+            self.sim.reset()
+        self.robot.safety_events.clear()
+        self._initialize_actors()
+        # Stage readers, including wrist-mounted cameras, must see the same
+        # birth pose as the physics tensors when reset returns.
+        self.robot.simview.update_articulations_kinematic()
+        get_physx_interface().update_transformations(True, True)
         self.action = np.array(self.spec["home_action"])
         self.tick = self.control_step = self.sub_count = 0
         self.events = []
@@ -215,10 +241,17 @@ class buzz_wire_3d:
         return self.grasp.manager.hands["arm"]["binding"] is not None
 
     def step(self, action):
+        a = np.asarray(action, dtype=np.float32).reshape(-1)
+        if len(a) != self.instance["action_dim"]:
+            raise ValueError(f"action must have {self.instance['action_dim']} entries, got {len(a)}")
+        if not np.isfinite(a).all():
+            raise ValueError("action contains nan/inf")
+        if self.control_step >= self.max_steps:
+            raise RuntimeError(f"{self.max_steps} control steps reached (runaway guard); call reset()")
         if self.grader.result.terminated:
-            raise RuntimeError("Episode has terminated; reset before stepping again")
+            return self.observe()
         static_stop = self.safety.static_stop(self.grasp.last_rows, self.control_step + 1)
-        self.robot.set_action(action, static_stop=static_stop)
+        self.robot.set_action(a, static_stop=static_stop)
         self.action = self.robot._last_action.copy()
         self.last_contacts = []
         self.control_step += 1
@@ -227,9 +260,13 @@ class buzz_wire_3d:
             self.grasp.manager.before_tick(self.tick)
             observed_before = self._observed_substeps
             contacts = []
-            for _ in range(self.spec["solver_substeps"]):
+            for substep in range(self.spec["solver_substeps"]):
                 self.sub_count += 1
                 self.events = []
+                if substep + 1 == self.spec["solver_substeps"]:
+                    # The release retains the torque entering the last solved substep.
+                    # A touch can end the episode after any benchmark tick.
+                    self.robot.sample_motor_efforts()
                 self.sim.step(render=False)
                 self.grasp.sample(self.events)
                 if self.contact_observer is not None:
@@ -256,6 +293,7 @@ class buzz_wire_3d:
         p, q, v, w = self.wand_state()
         tcp, rot = self.robot.tcp_pose()
         res = self.grader.result
+        motor = self.robot.efforts(individual=True)
         return dict(
             step=self.control_step,
             sim_time=self.tick * self.phys_dt,
@@ -267,13 +305,16 @@ class buzz_wire_3d:
             metrics=res.metrics,
             joint_positions=self.robot.positions().tolist(),
             joint_velocities=self.robot.velocities().tolist(),
-            joint_efforts=self.robot.efforts().tolist(),
+            joint_efforts=np.r_[motor[:7], motor[7:].sum()].tolist(),
+            finger_motor_efforts=motor[7:].tolist(),
+            projected_joint_reactions=self.robot.projected_reactions().tolist(),
             tcp_pose_wxyz=np.r_[tcp, rot].tolist(),
             wand_pose_wxyz=np.r_[p, q].tolist(),
             wand_velocity=np.r_[v, w].tolist(),
+            wand_com_velocity_world_m_s=self.wand_com_velocity().tolist(),
             grasp_active=self.grasp_active,
             safety=self.safety.describe(),
-            joint_effort_kind="physx_projected_joint_reaction",
+            joint_effort_kind="source_motor_law_reconstructed_before_last_physx_substep_or_at_reset",
             contact_force_kind="PhysX_normal_plus_friction_at_nearest_contact_point",
             grasp_rejection=self.grasp.manager.hands["arm"]["rejection"],
             applied_target_guards=getattr(self.robot, "safety_events", {}),

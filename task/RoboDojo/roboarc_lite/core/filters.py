@@ -6,6 +6,37 @@ import numpy as np
 from pxr import UsdPhysics
 
 
+def filter_welded_neighbors(author, explicit, blocked):
+    """Preserve source weld/parent relations when the SDK has different rigid ownership."""
+    m = author.m
+    rigid = set(author.rigid)
+    by_owner = defaultdict(list)
+    for g in author.shapes:
+        b = m.geom_bodyid[g]
+        owner = int(author.owner[b])
+        by_owner[owner].append(g)
+
+    def exclude_between(left, right):
+        masks = author.live_masks.ceiling
+        for g in left:
+            for h in right:
+                permitted = masks[g, 0] & masks[h, 1] or masks[h, 0] & masks[g, 1]
+                if permitted and tuple(sorted((g, h))) not in explicit:
+                    blocked[g].update(author.collider_paths(h))
+
+    if not author.filter_parent:
+        return
+    for b in rigid:
+        parent = int(author.owner[m.body_parentid[b]])
+        if not m.body_weldid[b] or not m.body_weldid[parent]:
+            continue
+        # A single directly connected pair already has SDK parent filtering,
+        # except when it was enabled to admit particular explicit contacts.
+        if m.body_jntnum[b] == 1 and tuple(sorted((b, parent))) not in author.explicit_owner_pairs:
+            continue
+        exclude_between(by_owner[b], by_owner[parent])
+
+
 class LiveMaskFilters:
     def __init__(self, author):
         self.author = author
@@ -32,7 +63,7 @@ class LiveMaskFilters:
         self.owners = author.owner[m.geom_bodyid]
         self.body_geoms = {b: self.ids[self.owners[self.ids] == b] for b in np.unique(self.owners[self.ids])}
         self.ceiling_signatures = {b: np.unique(self.ceiling[g], axis=0) for b, g in self.body_geoms.items()}
-        self.dynamic_owners = set(author.rigid)
+        self.dynamic_owners = {b for b in author.rigid if m.body_weldid[b] != 0}
         self.body_vetoes = {}
 
     def _body_filters(self, masks, present):
@@ -78,8 +109,6 @@ class LiveMaskFilters:
         allowed = self._allowed(g, masks)
         m = self.author.m
         different_body = m.body_weldid[m.geom_bodyid[self.ids]] != m.body_weldid[m.geom_bodyid[g]]
-        if np.any(allowed & ~ceiling & different_body):
-            raise ValueError(f"Live geometry mask {g} added a pair outside the released collision envelope")
         vetoes = different_body & present[self.ids] & ceiling & ~allowed
         if unavailable := body_vetoes.get(self.owners[g]):
             vetoes &= ~np.isin(self.owners[self.ids], tuple(unavailable))
@@ -99,6 +128,14 @@ class LiveMaskFilters:
         changed = self.ids[np.any(masks[self.ids] != self.previous[self.ids], axis=1)]
         if not changed.size:
             return
+        # Reject additions before editing any body, collider or cached pair.
+        # A mask made solely of released bits can only remove interactions.
+        expanded = self.ids[np.any(masks[self.ids] & ~self.ceiling[self.ids], axis=1)]
+        weld = m.body_weldid[m.geom_bodyid]
+        for g in expanded:
+            outside = self._allowed(g, masks) & ~self._allowed(g, self.ceiling)
+            if np.any(outside & (weld[self.ids] != weld[g])):
+                raise ValueError(f"Live geometry mask {g} added a pair outside the released collision envelope")
         was_present = np.any(self.previous != 0, axis=1) | self.always_present
         present = np.any(masks != 0, axis=1) | self.always_present
         body_vetoes = self._body_filters(masks, present)
@@ -114,8 +151,9 @@ class LiveMaskFilters:
         relations = set()
         for g in affected_geoms:
             if present[g] != was_present[g]:
-                collider = UsdPhysics.CollisionAPI(a.stage.GetPrimAtPath(a.shapes[g]))
-                collider.CreateCollisionEnabledAttr(bool(present[g]))
+                for path in a.collider_paths(g):
+                    collider = UsdPhysics.CollisionAPI(a.stage.GetPrimAtPath(path))
+                    collider.CreateCollisionEnabledAttr(bool(present[g]))
             old = self._vetoes(g, self.previous, was_present, self.body_vetoes)
             new = self._vetoes(g, masks, present, body_vetoes)
             for j in np.flatnonzero(old != new):
@@ -126,6 +164,8 @@ class LiveMaskFilters:
                     self.additional_vetoes[first].discard(second)
                 relations.add(first)
         for g in relations:
-            self._pair_targets(a.shapes[g], {a.shapes[h] for h in self.additional_vetoes[g]})
+            targets = {p for h in self.additional_vetoes[g] for p in a.collider_paths(h)}
+            for path in a.collider_paths(g):
+                self._pair_targets(path, targets)
         self.body_vetoes = body_vetoes
         self.previous = masks

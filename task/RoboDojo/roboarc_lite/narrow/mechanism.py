@@ -55,6 +55,12 @@ class NarrowPassageAdapter:
         if len(self.pad_geom_names) != 4:
             raise ValueError(f"Expected four Robotiq finger-pad boxes, found {self.pad_geom_names}")
 
+        from .materials import apply_robotiq_priority
+        from .hulls import preserve_task_hulls
+
+        self.priority_materials = apply_robotiq_priority(env)
+        self.collision_hulls = preserve_task_hulls(env)
+
     def augment_state(self, env, state):
         # This is the same PhysX-derived state the engine will give to TaskDefinition.update.
         self.state = state
@@ -63,6 +69,8 @@ class NarrowPassageAdapter:
     def describe(self, env, description):
         description["narrow_mechanism"] = {
             "body_names": self.bodies,
+            "conditioned_collision_meshes": self.collision_hulls,
+            "priority_materials": self.priority_materials,
             "frozen_link_names": self.body_names,
             "finger_pad_normal_contact": {
                 "geometry": sorted(self.pad_geom_names),

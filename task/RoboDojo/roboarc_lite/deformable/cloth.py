@@ -1,5 +1,38 @@
 """A frozen Newton VBD blanket, exchanging measured motion and wrenches with PhysX."""
+import json
+
 import numpy as np
+
+
+class FrozenClothVisual:
+    """The published PBD visual embedding on the material particles of the VBD grid."""
+
+    def __init__(self, initial_state, grid):
+        from topogym.world.initial_state import load_numeric_archive
+
+        payload, _ = load_numeric_archive(initial_state)
+        buffers = payload["buffers"]
+
+        def value(name):
+            entry = buffers["PBDSolver/" + name]
+            return entry["value"] if isinstance(entry, dict) and "value" in entry else entry
+
+        supports = value("vverts_info")
+        self.indices = np.asarray(supports["support_idxs"], dtype=np.intp)
+        self.weights = np.asarray(supports["support_weights"], dtype=np.float64)
+        self.uv = np.asarray(value("vverts_uvs"), dtype=np.float32)
+        self.faces = np.asarray(value("vfaces_indices"), dtype=np.int32)
+        self.grid_corners = np.asarray(grid["corners"], dtype=np.intp)
+        self.grid_weights = np.asarray(grid["weights"], dtype=np.float64)
+
+    def points(self, grid_vertices):
+        particles = np.einsum("nk,nki->ni", self.grid_weights, np.asarray(grid_vertices)[self.grid_corners])
+        # Nyx sums the twelve supports in their published order in float64.
+        points = np.zeros((len(self.indices), 3), dtype=np.float64)
+        for column in range(self.indices.shape[1]):
+            points += particles[self.indices[:, column]] * self.weights[:, column, None]
+        return points
+
 
 
 class CoupledCloth:
@@ -18,17 +51,17 @@ class CoupledCloth:
     def author(self, env):
         from pxr import Sdf, UsdGeom, UsdShade, Vt
         with np.load(self.scene_dir / self.record["cloth"]["file"]) as z:
-            birth, triangles, rest = z["birth"], z["faces"], z["rest"]
+            instance_dir = self.scene_dir.parent.parent
+            params = json.loads((instance_dir / "instance.json").read_text())["simulator"]["task_parameters"]
+            self.visual = FrozenClothVisual(instance_dir / params["initial_state_path"], z)
+            birth, triangles = z["birth"], self.visual.faces
             layer = UsdGeom.Mesh.Define(env.stage, "/World/Deformables/" + self.name)
             layer.CreateSubdivisionSchemeAttr("none")
             layer.CreateDoubleSidedAttr(True)
             layer.CreateFaceVertexCountsAttr(Vt.IntArray.FromNumpy(np.full(len(triangles), 3, np.int32)))
             layer.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(triangles.astype(np.int32).ravel()))
-            bounds = np.ptp(rest[:, :2], axis=0)
-            uv = (rest[:, :2] - rest[:, :2].min(0)) / np.maximum(bounds, 1.e-12)
             st = UsdGeom.PrimvarsAPI(layer).CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray, "vertex")
-            st.Set(Vt.Vec2fArray.FromNumpy(uv.astype(np.float32)))
-            import json
+            st.Set(Vt.Vec2fArray.FromNumpy(self.visual.uv))
             source = self.scene_dir.parent.parent / "source_visuals/visual_bindings.json"
             kwargs = json.loads(source.read_text())["entities"][self.name]["surface"] if source.is_file() else {}
             color = kwargs.get("color", [.28, .46, .61])
@@ -45,6 +78,7 @@ class CoupledCloth:
                 sampler = UsdShade.Shader.Define(env.stage, mat.GetPath().AppendChild("Fabric"))
                 sampler.CreateIdAttr("UsdUVTexture")
                 sampler.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(Sdf.AssetPath(str(texture.resolve())))
+                sampler.CreateInput("sourceColorSpace", Sdf.ValueTypeNames.Token).Set("sRGB")
                 sampler.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(reader.ConnectableAPI(), "result")
                 surface.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).ConnectToSource(sampler.ConnectableAPI(), "rgb")
                 mat.CreateSurfaceOutput().ConnectToSource(surface.ConnectableAPI(), "surface")
@@ -54,7 +88,7 @@ class CoupledCloth:
 
     def _publish(self, vertices):
         from pxr import Vt
-        pts = np.asarray(vertices, dtype=np.float32)
+        pts = np.asarray(self.visual.points(vertices), dtype=np.float32)
         self.mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(pts))
         self.mesh.GetExtentAttr().Set(Vt.Vec3fArray.FromNumpy(np.stack((pts.min(0), pts.max(0)))))
 
@@ -67,6 +101,9 @@ class CoupledCloth:
 
         w = env.source_world
         w._cloths = getattr(w, "_cloths", {})
+        from .cloth_acceleration import ClothRobotAcceleration
+
+        self.robot_acceleration = ClothRobotAcceleration(env.model)
         self.cloth = w._cloths.get(self.name)
         if self.cloth is None:
             self.cloth = ClothVBD(w, self.name, self.record, self.scene_dir)
@@ -131,6 +168,8 @@ class CoupledCloth:
             c.tick_start = c.vertices()
             c.tick_begin()
             self.manager.before_tick(self.completed_ticks + 1)
+        if (self.counter + 1) % self.stride == 0:
+            self.robot_acceleration.begin(env.data)
         if self.counter % self.stride == 0:
             c.before_step(env.model, env.data)
         if c._xfrc:
@@ -144,6 +183,7 @@ class CoupledCloth:
     def after(self, env):
         self.counter += 1
         if self.counter % self.stride == 0:
+            self.robot_acceleration.finish(env.data, env.sub_dt)
             self.cloth.after_step(env.model, env.data, env.sub_dt * self.stride)
             self.cloth_steps += 1
         self.manager.backend.sample()

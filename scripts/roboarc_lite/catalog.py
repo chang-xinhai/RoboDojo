@@ -1,6 +1,6 @@
 """Frozen Table 23 membership and identities of the seed-zero official action archives."""
 
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 
@@ -24,3 +24,23 @@ def reference_for(task, roboarc):
     if actual != entry["sha256"]:
         raise ValueError(f"Official reference hash differs for {task}: {actual}")
     return path, entry
+
+
+def puzzle_files(pins, name):
+    prefix = f"instances/{name}/"
+    paths = {path[len(prefix):]: digest for path, digest in pins["files"].items()
+             if path.startswith(prefix) and not path.startswith(prefix + "seeds/")}
+    if not paths:
+        raise ValueError(f"No published scene binding for {name}")
+    return paths
+
+
+def verify_puzzle(folder, name, expected_files, instance_sha):
+    for name_in_scene, expected in expected_files.items():
+        if file_sha256(folder / name_in_scene) != expected:
+            raise ValueError(f"Frozen asset failed verification: {name}/{name_in_scene}")
+    data = json.loads((folder / "instance.json").read_text())
+    canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    if sha256(canonical).hexdigest() != instance_sha:
+        raise ValueError(f"Incorrect canonical instance: {name}")
+    return data

@@ -116,8 +116,24 @@ class BallSprings:
         self.joints = np.flatnonzero(m.jnt_type == mujoco.mjtJoint.mjJNT_BALL)
         self.children = np.asarray(m.jnt_bodyid)[self.joints]
         self.parents = np.asarray(m.body_parentid)[self.children]
-        self.ids, indices = np.unique(np.r_[self.children, self.parents], return_inverse=True)
-        self.cidx, self.pidx = np.split(indices, 2)
+        clamp = profile.get("speed_clamp")
+        self.clamp = None
+        clamp_bodies = []
+        if clamp:
+            clamp_bodies = [b for b in range(m.nbody) if m.body_weldid[b] and m.body_mass[b] > 0
+                            and fnmatchcase(m.body(b).name, clamp["links"])]
+            self.clamp = Clamp(env, clamp_bodies, clamp)
+        self.drag = None
+        drag_bodies = []
+        if profile.get("drag"):
+            # Retain the source body's selection, including fixed children of moving links.
+            self.drag = env.source_world._drag_links(profile["drag"])
+            drag_bodies = self.drag[0]
+        self.ids = np.unique(np.concatenate((self.children, self.parents, clamp_bodies, drag_bodies)).astype(int))
+        self.cidx = np.searchsorted(self.ids, self.children)
+        self.pidx = np.searchsorted(self.ids, self.parents)
+        self.clamp_indices = np.searchsorted(self.ids, clamp_bodies)
+        self.drag_indices = np.searchsorted(self.ids, drag_bodies)
         self.dofs = m.jnt_dofadr[self.joints, None] + np.arange(3)
         self.qidx = m.jnt_qposadr[self.joints, None] + np.arange(4)
         plastic = profile.get("plastic")
@@ -138,13 +154,6 @@ class BallSprings:
             from topogym.world.mujoco.world import MujocoWorld
             self.plastic = MujocoWorld._plastic_joints(env.source_world, plastic)
             env.source_world._plastic = self.plastic
-        clamp = profile.get("speed_clamp")
-        self.clamp = None
-        if clamp:
-            bodies = [i for i in self.ids if m.body_mass[i] > 0 and m.body_weldid[i] and fnmatchcase(m.body(int(i)).name, clamp["links"])]
-            if bodies:
-                self.clamp = Clamp(env, bodies, clamp)
-
     def step(self, env):
         import mujoco
         from topogym.world.mujoco.world import MujocoWorld
@@ -168,8 +177,16 @@ class BallSprings:
             ids = self.clamp.ids
             _, quat = env.body_poses(ids)
             f, t = self.clamp.wrench(matrices(quat), env.body_velocities(ids), env.sub_dt)
-            indices = np.searchsorted(self.ids, ids)
-            force[indices] += f
-            torque[indices] += t
+            force[self.clamp_indices] += f
+            torque[self.clamp_indices] += t
+        if self.drag is not None:
+            bodies, roots, coefficient = self.drag
+            if env.substep % env.substeps == 0:
+                # Sample COM velocities once at the released physics-tick boundary.
+                # Every rigid substep of that tick receives the same world force.
+                motion = d.cvel[bodies]
+                com_velocity = motion[:, 3:] + np.cross(motion[:, :3], d.xipos[bodies] - d.subtree_com[roots])
+                self.drag_force = -coefficient * np.linalg.norm(com_velocity, axis=1)[:, None] * com_velocity
+            force[self.drag_indices] += self.drag_force
         dynamic = np.asarray(m.body_weldid)[self.ids] != 0
         env.apply_world_wrenches(self.ids[dynamic], force[dynamic], torque[dynamic])

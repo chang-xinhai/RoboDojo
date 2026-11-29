@@ -58,7 +58,8 @@ class ReleaseScene:
         if self.source_state_sha != self.binding["initial_state_sha256"]:
             raise ValueError(f"The compiled home state differs from the release for {self.name}. "
                              "Use the matching MuJoCo model compiler from the pinned IKEA image.")
-        self.home = {k:getattr(self.seed.data, k).copy() for k in ("qpos", "qvel", "ctrl", "eq_active")}
+        self.home = {k:getattr(self.seed.data, k).copy() for k in ("qpos", "qvel", "ctrl", "eq_active", "xfrc_applied")}
+        self.home["warnings"] = [(int(w.number), int(w.lastinfo)) for w in self.seed.data.warning]
         self.source = self.seed.S
         self.task = self.source.task
         self.acts = tuple(self.seed.actuators)

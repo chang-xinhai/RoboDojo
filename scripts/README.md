@@ -79,7 +79,7 @@ The fetcher also accepts base IDs `02`, `04`, `07` and `10`. Add `--seeds 0 1 2`
 
 The published Lite suite contains 30 seed-zero reference sequences across six constraint categories. The registry, instance file hashes and reference action hashes live under `scripts/roboarc_lite`. Follow the task list in [the benchmark appendix](https://arxiv.org/html/2611.33390v1#A6.T23).
 
-Use the RoboDojo Isaac Sim 6.2 environment and a checkout of RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. Preparation isolates the geometry dependencies used by each task. These include `python-fcl==0.7.0.11` for narrow passages, `tetgen==0.8.2` for the four capsule-rope tasks, and the published image’s Trimesh 5.1.0 for Orbits. The prepare command uses Docker to extract the published puzzle or IKEA image and verify its files. It also installs the puzzle presentation assets in the experiment directory. Omitting `--task` prepares the entire suite.
+Use the RoboDojo Isaac Sim 6.2 environment and a checkout of RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. Preparation isolates the geometry dependencies used by each task. These include `python-fcl==0.7.0.11` for the tasks that load FCL scenes, `tetgen==0.8.2` for the four capsule-rope tasks, and the published image’s Trimesh 5.1.0 for Orbits. The prepare command uses Docker to extract the published puzzle or IKEA image and verify its files. It also installs the puzzle presentation assets in the experiment directory. Omitting `--task` prepares the entire suite.
 
 ```bash
 export ROBOARC_ROOT=/path/to/RoboARC
@@ -94,7 +94,30 @@ bash scripts/robodojo.sh roboarc-lite replay --task cast-coil-05 \
   --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances" --out "$RUNS/isaac/cast-coil-05"
 ```
 
-The target launcher checks the reference hash, freezes the Python implementation, and starts Isaac from that private snapshot. The run includes the archived source bytes. Puzzle runs also check imported modules against the archive at completion. It records RGB streams, frame calibration, measured robot and task states, and the terminal predicate in the output directory. `--max-steps` and `--no-video` support diagnostic runs. The three blanket tasks couple the source Newton VBD cloth to Isaac's rigid bodies. Reference exhaustion, a strict success, a contact review, and a task failure are distinct results. Early termination can produce a shorter trajectory on either engine. The [media instructions](roboarc_lite/media/README.md) describe synchronization and playback. The [reference validation table](roboarc_lite/VALIDATION.md) lists the two engine scores and the immutable recording ID for every task.
+The target launcher checks the reference hash, freezes the Python implementation, and starts Isaac from that private snapshot. The run includes the archived source bytes. Its code identity also records the MuJoCo binding and compiler versions and the SHA-256 of the packaged compiler library when available. At completion it records the imported RoboARC task files, the published runtime binding and the numerical library versions in the target process. If a loaded puzzle protocol differs from the checksum in the release binding, the replay reports an error. It records RGB streams, frame calibration, measured robot and task states, and the terminal predicate in the output directory. `--max-steps` and `--no-video` support diagnostic runs. The three blanket tasks couple the source Newton VBD cloth to Isaac's rigid bodies. Reference exhaustion, a strict success, a contact review, and a task failure are distinct results. Early termination can produce a shorter trajectory on either engine. The [media instructions](roboarc_lite/media/README.md) describe synchronization and playback. The [reference validation table](roboarc_lite/VALIDATION.md) lists the two engine scores and the immutable recording ID for every task.
+
+To verify repeated resets on one Isaac stage, prepare `blanket-fold-01` and run the following from the repository root with the Isaac and RoboARC puzzle dependencies active. The check compares joint positions, velocities, object poses, welds and outcomes at every control row through a natural two-handed grasp. For the blanket it also compares the material-point state, pin sets, offsets and forces. The same check supports `--task bed-bolt-05`, `cast-coil-05`, `rope-threading-06`, `slotted-post-ring-02` and `wire-splicing-01` after preparing the corresponding task. The [convex envelope maintenance guide](maintenance/convex_envelopes/README.md) covers the cooked collision geometry used by the ports. Rope Threading verifies the actual SDK rest offsets and compliant spring coefficients for every capsule at reset and after a natural grasp. Cast Coil also restores the mechanical state and checks the world poses against the USD stage before advancing physics. The Bed Bolt check also compares the cooked shank surface and solid volume with the released mesh.
+
+```bash
+PYTHONPATH=".:${PYTHONPATH:-}" "$ISAAC_PYTHON" tests/roboarc_lite/check_episode_reset.py \
+  --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances"
+```
+
+To check the public drive effort against the last solver substep, run the following on a prepared task. It samples live articulation tensors immediately before integration and checks the reported load against an independent evaluation of the released actuator. The control boundary also contains the integrated joint position and velocity.
+
+```bash
+PYTHONPATH=".:${PYTHONPATH:-}" "$ISAAC_PYTHON" tests/roboarc_lite/check_effort_phase.py \
+  --task interlocked-claws-08 --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances"
+```
+
+For an IKEA scene, the following check repeats 160 published controls after ordinary contact and after applying a 2 N load. It also runs the next 32 commands three times from the same checkpoint. It compares measured body fields, joint state, each contact, external forces, weld events and the simulation clock. It checks the USD transforms returned by reset and checkpoint restoration against the live rigid bodies before any camera capture or physics step. For `ikea365`, it also reads the actual cooked screw-core vertices from PhysX and checks the outer faces, covered volume, and cell interiors against the released mesh. The accepted short task names are `ikea365`, `kyrre`, `stegesund` and `svallet`.
+
+```bash
+PYTHONPATH=".:${PYTHONPATH:-}" "$ISAAC_PYTHON" tests/roboarc_lite/check_ikea_reset.py \
+  --task kyrre --roboarc "$ROBOARC_ROOT" --scenes "$RUNS/ikea/scenes"
+```
+
+IKEA365's published verifier applies a 2 N load for its strict support check once the endpoint and operation history qualify. The port runs that check in a second headless Isaac process on the same device settings. The recorded episode keeps its contact state and clock. When the check runs, `code_identity.json` includes its imported modules and device settings under `support_probes`. The IKEA launcher defaults to the Isaac Sim Kit pool of 16 workers with one physics solver thread. Set `ROBOARC_KIT_THREADS`, `ROBOARC_ISAAC_GPU` and `ROBOARC_PHYSICS_GPU` to control the worker count, renderer and CUDA physics device respectively.
 
 ## Typical eval flow
 

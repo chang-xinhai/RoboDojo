@@ -7,13 +7,16 @@ import numpy as np
 def source_lights(env, camera):
     from pxr import Gf, Sdf, UsdLux
 
+    source_materials(env)
     model = env.model
     head = model.vis.headlight
     dome = UsdLux.DomeLight.Get(env.stage, "/World/Environment")
     dome.GetPrim().CreateAttribute("visibleInPrimaryRay", Sdf.ValueTypeNames.Bool).Set(False)
     # MuJoCo publishes dimensionless light weights. Use a common RTX exposure
     # scale for the ambient, directional and camera-relative contributions.
-    exposure_scale = 1000.
+    # A common transfer from the published fixed-function OpenGL exposure to RTX.
+    # Reset-frame calibration uses SVALLET and checks the same scale on the other three releases.
+    exposure_scale = 1800.
     dome.CreateIntensityAttr(float(exposure_scale * np.max(head.ambient)))
     lights = [(env.author.neutral.light_xdir[i], model.light_diffuse[i]) for i in range(model.nlight)
               if model.light_active[i]]
@@ -29,6 +32,41 @@ def source_lights(env, camera):
         rotation = Gf.Rotation(Gf.Vec3d(0.,0.,-1.), Gf.Vec3d(*(float(x) for x in direction)))
         sun.AddTransformOp().Set(Gf.Matrix4d().SetRotate(rotation))
         UsdLux.ShadowAPI.Apply(sun.GetPrim()).CreateShadowEnableAttr(False)
+
+
+def source_materials(env):
+    """Convert legacy OpenGL display RGB to a linear RTX diffuse reflectance."""
+    from pxr import Gf, Sdf, UsdGeom, UsdShade
+
+    model, stage = env.model, env.stage
+    materials = {}
+    for geom in range(model.ngeom):
+        if model.geom(geom).name == "floor":
+            continue
+        owner = env.author.owner[model.geom_bodyid[geom]]
+        prim = stage.GetPrimAtPath(f"{env.author.paths[owner]}/g{geom}")
+        if not prim or UsdGeom.Imageable(prim).ComputeVisibility() == UsdGeom.Tokens.invisible:
+            continue
+        mid = int(model.geom_matid[geom])
+        rgba = model.geom_rgba[geom]
+        if mid >= 0 and np.array_equal(rgba, [.5, .5, .5, 1.]):
+            rgba = model.mat_rgba[mid]
+        key = tuple(map(float, rgba))
+        if key not in materials:
+            path = f"/World/ReleaseLooks/m{len(materials)}"
+            material = UsdShade.Material.Define(stage, path)
+            shader = UsdShade.Shader.Define(stage, path + "/Surface")
+            shader.CreateIdAttr("UsdPreviewSurface")
+            rgb = np.asarray(key[:3])
+            linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
+            shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*map(float, linear)))
+            shader.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(key[3])
+            shader.CreateInput("useSpecularWorkflow", Sdf.ValueTypeNames.Int).Set(1)
+            shader.CreateInput("specularColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(.03, .03, .03))
+            shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(.7)
+            material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
+            materials[key] = material
+        UsdShade.MaterialBindingAPI.Apply(prim).Bind(materials[key])
 
 
 def source_floor(env):
@@ -76,6 +114,9 @@ def source_floor(env):
     image = UsdShade.Shader.Define(env.stage, location + "/Texture")
     image.CreateIdAttr("UsdUVTexture")
     image.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(Sdf.AssetPath(str(asset)))
+    image.CreateInput("sourceColorSpace", Sdf.ValueTypeNames.Token).Set("sRGB")
+    # The source checker is recorded under the floor shader's exposure.
+    image.CreateInput("scale", Sdf.ValueTypeNames.Float4).Set(Gf.Vec4f(.42, .42, .42, 1.))
     for axis in ("wrapS","wrapT"):
         image.CreateInput(axis, Sdf.ValueTypeNames.Token).Set("repeat")
     image.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(reader.ConnectableAPI(), "result")

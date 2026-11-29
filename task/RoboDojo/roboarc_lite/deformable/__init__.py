@@ -14,6 +14,10 @@ BASES = {"knot-untying-05", "knot-untying-07", "orbits-01", "slotted-post-ring-0
 class DeformableAdapter:
     def __init__(self, folder):
         self.folder = folder
+        self.preserve_finger_hulls = folder.name.removesuffix("-i01") in {
+            "knot-untying-05", "knot-untying-07", "rope-threading-06", "rope-threading-07",
+            "orbits-01", "slotted-post-ring-02", "wire-splicing-01",
+        }
         self.scene_dir = folder / "instance_assets/mujoco"
         self.manifest = json.loads((self.scene_dir / "scene.json").read_text())
         self.cloths = [CoupledCloth(name, record, self.scene_dir)
@@ -23,14 +27,26 @@ class DeformableAdapter:
         self.handles_soft_grasp = bool(self.cloths)
         self.rope_surfaces = [RopeSurface(self.scene_dir, name, r) for name, r in self.rope_records.items()]
         self.rods = []
+        self.rope_contact = None
         self.usd_writeback = {}
         self.springs = None
 
     def author(self, env):
+        model = env.model
+        active = (model.geom_contype != 0) | (model.geom_conaffinity != 0)
+        self.angular_contact_friction = bool((model.geom_condim[active] >= 4).any() or (model.pair_dim >= 4).any())
         if self.folder.name == "fiber-bundling-09-i01":
             from .fiber_contact import apply_fiber_pad_response
 
             apply_fiber_pad_response(env)
+        if self.folder.name in ("fiber-bundling-09-i01", "wire-splicing-01-i01"):
+            from .priority_material import apply_source_priority
+
+            self.priority_material = apply_source_priority(env)
+        if self.rope_records:
+            from .rope_contact import RopeContact
+
+            self.rope_contact = RopeContact(env, self.rope_records)
         for surface in self.rope_surfaces:
             surface.author(env)
         for c in self.cloths:
@@ -44,16 +60,22 @@ class DeformableAdapter:
                 self.settings.set_bool(k, enabled)
             self.usd_writeback = {k: self.settings.get_as_bool(k) for k in
                                   ("/physics/updateToUsd", "/physics/updateVelocitiesToUsd")}
-        for rod in self.rods:
-            if rod.guard:
-                rod.guard.restore_initial_inertias()
         self.rods = [CapsuleRod(env, name, rec, self.scene_dir) for name, rec in self.rope_records.items()]
         if self.handles_ball_springs:
             self.springs = BallSprings(env, self.manifest["profile"])
         for c in self.cloths:
             c.initialize(env)
 
+    def before_solver_restart(self, env):
+        if self.rope_contact is not None:
+            self.rope_contact.reset()
+        for rod in self.rods:
+            if rod.guard:
+                rod.guard.restore_initial_inertias()
+
     def before_substep(self, env):
+        if self.rope_contact is not None:
+            self.rope_contact.update(env.contacts)
         if self.usd_writeback and env.substep % env.substeps == 0:
             # Rope and wire links use native PhysX tensors for all dynamics.
             # Publishing every intermediate substep wakes unrelated USD observers.
@@ -81,6 +103,8 @@ class DeformableAdapter:
             c._publish(c.cloth.vertices())
 
     def describe(self, env, desc):
+        if getattr(self, "priority_material", None):
+            desc["source_material_priority"] = self.priority_material
         if self.folder.name == "fiber-bundling-09-i01":
             from .fiber_contact import describe_fiber_contact
 
@@ -108,8 +132,13 @@ class DeformableAdapter:
             desc["deformable_physics"] = "PhysX rigid robot and colliders coupled bidirectionally to the released Newton VBD sheet"
         elif self.rods:
             desc["deformable_physics"] = "PhysX capsule chains with released discrete bend, torsion and overspeed damping"
+            desc["rope_normal_contact"] = {
+                "capsules": len(self.rope_contact.materials),
+                "solver": "PhysX compliant acceleration spring",
+                "impedance": "released depth-dependent coefficients weighted by measured normal force per capsule",
+            }
             desc["tetrahedral_rope_surfaces"] = {s.name: len(s.indices) for s in self.rope_surfaces}
-            desc["tension_dependent_inertia"] = "released inertia rule using both free ends where possible and the free-side sum outside active supports; cuts between supports are unobservable"
+            desc["tension_dependent_inertia"] = "released inertia rule using endpoint momentum and isolated hand load cells; cuts between unmeasured supports remain unresolved"
         elif self.springs and self.springs.plastic:
             desc["deformable_physics"] = "PhysX spherical joints with the released elastic spring, plastic yield return and implicit viscous damping"
         else:
@@ -124,7 +153,26 @@ class DeformableAdapter:
         return obs
 
 
+class FiberBundlingAdapter(DeformableAdapter):
+    def initialize(self, env):
+        from .fiber_touch import FiberPadTouch
+
+        super().initialize(env)
+        self.role_contact_sensor = FiberPadTouch(env)
+
+    def before_substep(self, env):
+        self.role_contact_sensor.capture()
+        super().before_substep(env)
+
+    def describe(self, env, desc):
+        desc = super().describe(env, desc)
+        desc["fiber_contact_observation"] = self.role_contact_sensor.describe()
+        return desc
+
+
 def make_adapter(instance_dir):
     path = Path(instance_dir)
     base = path.name.removesuffix("-i01")
+    if base == "fiber-bundling-09":
+        return FiberBundlingAdapter(path)
     return DeformableAdapter(path) if base in BASES else None

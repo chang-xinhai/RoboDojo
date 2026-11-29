@@ -1,12 +1,13 @@
 """Run the source environment's official verifier and record its reference cameras."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 
-from catalog import load_catalog, reference_for
+from catalog import load_catalog, puzzle_files, reference_for, verify_puzzle
 
 
 def main():
@@ -28,6 +29,8 @@ def main():
         parser.error("Puzzle source replays require --instances")
     alias = args.task + "-i01"
     folder = (args.instances / alias).resolve()
+    pins = json.loads((source / "scripts/roboarc/assets.json").read_text())
+    verify_puzzle(folder, alias, puzzle_files(pins, alias), pins["instances"][alias]["instance_sha256"])
     return subprocess.run(
         ["bash", str(tools / "run.sh"), alias, str(out), str(folder)],
         env={**os.environ, "ROBOARC_ROOT": str(source)},

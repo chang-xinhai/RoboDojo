@@ -256,6 +256,8 @@ def main():
     }
     if movie.finished:
         result.update(
+            recorded_camera_modalities=["rgb"], recorded_tactile_channels=[],
+            frame_clock="native session simulation clock at the observation boundary",
             frames=movie.frames, control_hz=movie.clock, video_fps=12, stride_control_steps=movie.stride,
             camera_names=movie.names, tiles_xywh=movie.tiles, frame_map="frames.csv", sampled_state="states.jsonl",
             action_layout=movie.layout, gl_renderer=movie.gl_renderer, final_status=movie.status,

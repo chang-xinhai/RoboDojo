@@ -140,12 +140,21 @@ def author_scene(stage, xml, scene_dir, task, visual_dir):
                 prim.CreateRadiusAttr(float(size[0]))
                 prim.CreateHeightAttr(float(2 * size[1]))
                 prim.CreateAxisAttr("Z")
-            elif kind in ("box", "plane"):
+            elif kind == "box":
                 prim = UsdGeom.Cube.Define(stage, path)
                 prim.CreateSizeAttr(2.0)
-                scale = size if kind == "box" else [3.0, 3.0, 0.01]
-                if kind == "plane":
-                    pos[2] -= 0.01
+                scale = size
+            elif kind == "plane":
+                # The released MuJoCo plane is infinite. Preserve the bounded
+                # display slab separately from the analytic PhysX collider.
+                prim = UsdGeom.Plane.Define(stage, path)
+                prim.CreateAxisAttr("Z")
+                prim.MakeInvisible()
+                display = UsdGeom.Cube.Define(stage, path + "_surface")
+                display.CreateSizeAttr(2.0)
+                normal = Rotation.from_quat(quat[[1, 2, 3, 0]]).apply([0.0, 0.0, 1.0])
+                transform(display, pos - 0.01 * normal, quat, [3.0, 3.0, 0.01])
+                display.CreateDisplayColorAttr([(0.20, 0.21, 0.22)])
             elif kind == "sphere":
                 prim = UsdGeom.Sphere.Define(stage, path)
                 prim.CreateRadiusAttr(float(size[0]))

@@ -13,19 +13,19 @@ WHEELS = {
 }
 
 
-def dependency_for(task):
-    if task.startswith(("hedgehog-in-cage-", "lock-picking-")):
-        return "fcl"
+def dependencies_for(task):
+    if task.startswith(("cast-keyhole-", "hedgehog-in-cage-", "lock-picking-")):
+        return ("fcl",)
     if task.startswith(("knot-untying-", "rope-threading-")):
-        return "tetgen"
+        return ("tetgen",)
     if task == "orbits-01":
-        return "trimesh"
-    return None
+        return ("trimesh", "fcl")
+    return ()
 
 
 def prepare(tasks, root, container):
     root.mkdir(parents=True, exist_ok=True)
-    for name in sorted({item for task in tasks if (item := dependency_for(task))}):
+    for name in sorted({item for task in tasks for item in dependencies_for(task)}):
         target = root / name
         metadata = "trimesh-5.1.0.dist-info"
         if (target / name / "__init__.py").is_file():

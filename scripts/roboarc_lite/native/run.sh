@@ -25,14 +25,16 @@ options=(--rm --network none --cpus="${NATIVE_CPUS:-3}" --pids-limit=512 --shm-s
     -e RCB_SESSION_LOG= -e RCB_MAX_STEPS="$cap" -e RCB_VERIFIER_BUDGET_S="$budget" -e SOURCE_REVISION="$revision" -e OFFICIAL_IMAGE="$image" -e MUJOCO_GL=egl -e PYOPENGL_PLATFORM=egl
     -v "$src:/src:ro" -v "$instance/instance.json:/app/instance.json:ro" -v "$instance/instance_assets:/app/instance_assets:ro" -v "$taskdir/environment/runtime_binding.json:/app/runtime_binding.json:ro"
     -v "$here:/driver:ro" -v "$dest:/out" -w /tmp)
-if [[ "$renderer" == "nyx" ]]; then
+if [[ "$renderer" == "nyx" || "$base" == blanket-* ]]; then
+    # The published blanket dynamics use CUDA even with the software rasterizer.
     min_free=${NATIVE_GPU_MIN_FREE_MIB:-3072}
     until (( $(nvidia-smi --id="${NATIVE_GPU_ID:-0}" --query-gpu=memory.free --format=csv,noheader,nounits) >= min_free )); do
-        echo "Waiting for $min_free MiB GPU memory before creating the Nyx process" >&2
+        echo "Waiting for $min_free MiB GPU memory for $base ($renderer)" >&2
         sleep 12
     done
     options+=(--gpus "device=${NATIVE_GPU_ID:-0}" -e NATIVE_GPU_MIN_FREE_MIB="$min_free")
-else
+fi
+if [[ "$renderer" != "nyx" ]]; then
     options+=(-e RCB_RENDER=off -e EGL_PLATFORM=surfaceless -e LIBGL_ALWAYS_SOFTWARE=1
               -e __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json)
 fi
