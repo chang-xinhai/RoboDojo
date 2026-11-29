@@ -18,6 +18,7 @@ class buzz_wire_3d:
         from isaacsim.core.api import World
         from isaacsim.core.experimental.utils.stage import create_new_stage
         from omni.physx import get_physx_interface, get_physx_simulation_interface
+        from pxr import UsdUtils
 
         from task.RoboDojo.buzz_wire.grasp import add_weld_load_cell
         from task.RoboDojo.buzz_wire.robot import build_robot
@@ -32,6 +33,7 @@ class buzz_wire_3d:
             stage_units_in_meters=1, physics_dt=self.sub_dt, rendering_dt=self.spec["control_dt"], device="cpu"
         )
         self.stage = self.sim.stage
+        self._stage_id = UsdUtils.StageCache.Get().GetId(self.stage).ToLongInt()
         # The source has millimetre-scale pads and metal. Keep separate
         # friction patches across the 9.8 mm handle and at real surface gaps.
         physics = self.sim.get_physics_context()
@@ -96,7 +98,7 @@ class buzz_wire_3d:
         from pxr import PhysicsSchemaTools
 
         for hdr in headers:
-            if hdr.num_contact_data == 0:
+            if hdr.stage_id != self._stage_id or hdr.num_contact_data == 0:
                 continue
             raw_a, raw_b = (str(PhysicsSchemaTools.intToSdfPath(id_)) for id_ in (hdr.collider0, hdr.collider1))
             aliases = getattr(self.robot, "pad_pair_aliases", {})

@@ -27,7 +27,7 @@ class MJCFPhysX:
         from isaacsim.core.api import World
         from isaacsim.core.experimental.utils.stage import create_new_stage
         from omni.physx import get_physx_simulation_interface
-        from pxr import UsdLux, UsdPhysics
+        from pxr import UsdLux, UsdPhysics, UsdUtils
 
         self.app, self.adapter = app, adapter
         self.angular_friction = None
@@ -50,6 +50,7 @@ class MJCFPhysX:
             stage_units_in_meters=1, physics_dt=self.sub_dt, rendering_dt=self.sub_dt * self.substeps, device="cpu"
         )
         self.stage = self.sim.stage
+        self._stage_id = UsdUtils.StageCache.Get().GetId(self.stage).ToLongInt()
         scene = UsdPhysics.Scene(self.sim.get_physics_context().get_current_physics_scene_prim())
         gravity = model.opt.gravity
         magnitude = float(np.linalg.norm(gravity))
@@ -122,12 +123,9 @@ class MJCFPhysX:
     def _restart_solver(self, angular_enabled):
         """Discard PhysX contact caches and bind tensors to the same USD stage."""
         import omni.physics.tensors as tensors
-        from pxr import UsdUtils
 
         self.sim.reset()
-        self.simview = tensors.create_simulation_view(
-            "numpy", stage_id=UsdUtils.StageCache.Get().GetId(self.stage).ToLongInt()
-        )
+        self.simview = tensors.create_simulation_view("numpy", stage_id=self._stage_id)
         self.simview.set_subspace_roots("/")
         self.arts, self.free = [], []
         self._force_views, self._shape_handles, self._joint_view = {}, {}, {}
@@ -230,7 +228,7 @@ class MJCFPhysX:
         invdt = 1.0 / self.sub_dt
         bid = self.model.geom_bodyid
         for hdr in headers:
-            if not hdr.num_contact_data:
+            if hdr.stage_id != self._stage_id or not hdr.num_contact_data:
                 continue
             raw_a, raw_b = hdr.collider0, hdr.collider1
             if raw_a not in cache:
