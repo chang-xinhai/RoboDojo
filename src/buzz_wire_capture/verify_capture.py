@@ -92,6 +92,13 @@ def inspect(directory):
                             count = int(group["taxel_contact_count"][i].sum())
                             if count != window["projected_contact_reports"] or count > window["source_contact_reports"]:
                                 raise ValueError(f"Invalid count of integrated force samples on {name} at frame {i}")
+                            if window.get("projection_method") == "sdk_anchor_v2":
+                                anchors = int(group["taxel_friction_anchor_count"][i].sum())
+                                if (
+                                    anchors != window["projected_friction_anchors"]
+                                    or anchors > window["source_friction_anchors"]
+                                ):
+                                    raise ValueError(f"Inconsistent friction-anchor count on {name} at frame {i}")
                             source_contacts += window["source_contact_reports"]
                             projected_contacts += count
                             normal_force.append(float(group["taxel_normal_force_n"][i].sum(dtype=np.float64)))

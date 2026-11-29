@@ -36,6 +36,12 @@ def arguments():
         help="Additional policy input copied into policy_assets/ and hashed at launch (repeatable)",
     )
     p.add_argument("--max-steps", type=int, default=2400)
+    p.add_argument(
+        "--tactile-force-method",
+        choices=("sdk_anchor_v2", "nearest_point_v1"),
+        default="sdk_anchor_v2",
+        help="Spatial model for simulated force taxels; historical captures use nearest_point_v1",
+    )
     p.add_argument("--camera-stride", type=int, default=4, help="Control ticks per synchronized sensor frame")
     return p.parse_args()
 
@@ -91,9 +97,22 @@ def main():
             copy = asset_dir / original.name
             shutil.copyfile(original, copy)
             policy_assets[original.name] = hashlib.sha256(copy.read_bytes()).hexdigest()
+    collision_core = ROOT / "task/RoboDojo/roboarc_lite/core"
     files = [
         *sorted((ROOT / "task/RoboDojo/buzz_wire").glob("*.py")),
         *sorted((ROOT / "src/buzz_wire_capture").glob("*.py")),
+        ROOT / "src/__init__.py",
+        *(
+            collision_core / name
+            for name in (
+                "__init__.py",
+                "mesh_frames.py",
+                "mesh_frame_aliases.json",
+                "convex_envelopes.py",
+                "convex_envelope_index.json",
+                "convex_envelope_cells.json",
+            )
+        ),
         ROOT / "scripts/robodojo.sh",
         ROOT / "task/RoboDojo/task_registry.py",
         ROOT / "task/RoboDojo/tasks/buzz_wire_3d.py",
@@ -157,7 +176,7 @@ def main():
         (out / "scene.json").write_text(dumps(description))
         agent = policy_class(policy_copy)(description)
         rig = CameraRig(task, args.calibration)
-        force_grid = PadForceGrid(task, description["tactile_mounts"])
+        force_grid = PadForceGrid(task, description["tactile_mounts"], args.tactile_force_method)
         task.contact_observer = force_grid.sample
         for mount in rig.description["tactile"].values():
             mount["physical_force_projection"] = dict(
@@ -166,12 +185,18 @@ def main():
                 height_m=mount["physical_pad_height_m"],
                 face_tolerance_m=force_grid.face_tolerance_m,
                 source="PhysX contact forces in moving pad frame, interval mean normal and shear magnitudes (N)",
+                method=args.tactile_force_method,
                 force_components=(
-                    "Native point normal impulse plus native patch friction impulses. "
-                    "Each anchor is assigned once to its nearest contact. Components are pad-relative magnitudes."
+                    "Normal and shear are the sum of per-impulse pad-axis magnitudes over the window. "
+                    "Normal points and friction anchors each use their native world position."
+                    if args.tactile_force_method == "sdk_anchor_v2"
+                    else "Each anchor is assigned once to its nearest normal point before projection."
                 ),
                 clock="integrated over every solver substep since preceding optical frame",
                 raw_points="trajectory.jsonl contacts[].pad_contacts",
+                raw_anchors="trajectory.jsonl contacts[].patch_friction_anchors[].pad_contacts"
+                if args.tactile_force_method == "sdk_anchor_v2"
+                else None,
             )
         (out / "sensors.json").write_text(dumps(rig.description))
         control_dt = float(description["control_dt"])
