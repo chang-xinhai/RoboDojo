@@ -142,6 +142,7 @@ def _task_records() -> list[dict[str, Any]]:
         config_path = task_registry.task_config_path(CONFIG_DIR, name)
         record = {
             "name": name,
+            "command": task_registry.DEDICATED_COMMANDS.get(name, "eval"),
             "dimension": _dimension_for_task(name),
             "variant": "random" if name.endswith("_random") else "standard",
             "module": str(path.relative_to(ROOT_DIR)),
@@ -278,6 +279,7 @@ def main() -> int:
         action="store_true",
         help="Exit non-zero if any task is missing its config or exported class.",
     )
+    parser.add_argument("--command", help="List tasks run by this robodojo.sh command.")
     args = parser.parse_args()
 
     try:
@@ -290,6 +292,9 @@ def main() -> int:
         return 0
 
     inventory = build_inventory()
+    if args.command:
+        inventory["tasks"] = [task for task in inventory["tasks"] if task["command"] == args.command]
+        inventory["counts"] = _inventory_counts(inventory["tasks"], inventory["config_only"])
     if args.list_dimensions:
         _print_dimensions(inventory, args.format)
     else:
@@ -310,13 +315,13 @@ def main() -> int:
 
     if args.check:
         all_tasks = build_inventory()["tasks"]
-        broken = [task for task in all_tasks if not task["runnable"] or not task["dimension"]]
+        broken = [task for task in all_tasks if not task["runnable"] or (task["command"] == "eval" and not task["dimension"])]
         if broken:
             for task in broken:
                 issues = []
                 if not task["runnable"]:
                     issues.append("not runnable")
-                if not task["dimension"]:
+                if task["command"] == "eval" and not task["dimension"]:
                     issues.append("missing capability dimension")
                 print(f"[ERROR] Task {task['name']}: {', '.join(issues)}", file=sys.stderr)
             return 1

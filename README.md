@@ -53,6 +53,8 @@ The [RoboDojo documentation](https://robodojo-benchmark.com/doc/) is the canonic
 
 ## Native Isaac Sim 6.2 migration
 
+The [RoboARC 3D Buzz Wire example](scripts/README.md#roboarc-3d-buzz-wire) includes a validated closed-loop controller, three-camera and dual-fingertip recording, and instructions for replaying a scored episode in Isaac Sim.
+
 This branch targets Python 3.12, Isaac Sim 6.2.0.0 and official Isaac Lab
 v3.0.0 with Isaac Sim PhysX and Isaac RTX. The source submodules are fixed by
 Git commits. Lab's upstream `uv.lock` owns Torch 2.11 (CUDA 13.0), Warp 1.17

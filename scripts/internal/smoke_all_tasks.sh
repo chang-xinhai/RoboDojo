@@ -245,6 +245,7 @@ inventory_cmd = [
     sys.executable,
     str(root / "scripts" / "internal" / "task_inventory.py"),
     "--only-runnable",
+    "--command", "eval",
 ]
 if dimensions:
     inventory_cmd.extend(["--dimension", dimensions])

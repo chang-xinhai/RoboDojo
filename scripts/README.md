@@ -4,7 +4,7 @@
 
 | Script | Purpose |
 | --- | --- |
-| [robodojo.sh](robodojo.sh) | Main CLI: `doctor`, `eval`, `client`, `smoke`, `benchmark`, `dimensions`, `summarize`, `tasks` |
+| [robodojo.sh](robodojo.sh) | Main CLI: `doctor`, `eval`, `buzz-wire`, `client`, `smoke`, `benchmark`, `dimensions`, `summarize`, `tasks` |
 | [install.sh](install.sh) | One-time environment setup (conda, Isaac Sim, submodules) |
 | [init_assets.sh](init_assets.sh) | Download robot/object assets |
 | [eval_policy.sh](eval_policy.sh) | Isaac Sim eval client (called by `robodojo.sh client` and XPolicyLab) |
@@ -35,6 +35,45 @@ overrides are reported individually as warnings; other dependency
 conflicts fail. `--skip-isaac` skips these runtime checks and cannot certify the
 runtime. The doctor does not launch Kit or execute GPU kernels. End-to-end
 RoboDojo runtime migration and a fresh install remain unvalidated at this stage.
+
+## RoboARC 3D Buzz Wire
+
+The `buzz-wire` command loads the RoboDojo task registry entry `buzz_wire_3d` with the frozen scene's Franka Panda and Robotiq 2F-85. It accepts the seven arm joint targets and native gripper command at 40 Hz. Policies can also return a TCP pose and a gripper target. The runtime advances contacts and articulation dynamics in Isaac Sim / PhysX. It uses RoboARC's MJCF for geometry and kinematics, and its original predicate for scoring.
+
+Use an Isaac Sim 6.2 / Isaac Lab 3 environment with MuJoCo (model parsing and kinematics), trimesh, SciPy, OpenCV, h5py and the checkout's pinned Lab packages. Place the TacSL R15 calibration files `bg.jpg` and `polycalib.npz` in `$CALIBRATION/gelsight_r15_data/`. Set `ISAAC_PYTHON` to the simulator's Python or run in the activated environment.
+
+From this checkout, fetch the released scene and run the included [closed-loop controller for 06-i01](buzz_wire/example_policy_06.py). Set `ROBOARC_ROOT` to a clone of `chang-xinhai/RoboARC` at `f74441ed963badb984ee49b5452a047dcaf8f848` and `OUTPUT` to a fresh directory. To run another policy, set `POLICY` to a Python file exporting `Agent(description)` with an `act(observation)` method.
+
+```bash
+python "$ROBOARC_ROOT/source/images/roboarc/prepare_nyx_studio.py"
+python scripts/buzz_wire/fetch_frozen.py \
+  "$ROBOARC_ROOT/scripts/roboarc/assets.json" /tmp/roboarc-buzz-scenes 06
+docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 -e OPENBLAS_CORETYPE=Haswell \
+  -e NPY_DISABLE_CPU_FEATURES=AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_ICL,AVX512_CNL,AVX512_SPR \
+  -v "$PWD/scripts/buzz_wire/prepare_visuals.py:/prepare_visuals.py:ro" \
+  -v /tmp/roboarc-buzz-scenes:/instances -w /tmp \
+  ghcr.io/mll-lab-nu/roboarc@sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057 \
+  python /prepare_visuals.py /instances
+bash scripts/robodojo.sh buzz-wire \
+  --roboarc "$ROBOARC_ROOT" --instance /tmp/roboarc-buzz-scenes/buzz-wire-3d-06-i01 \
+  --calibration "$CALIBRATION" --policy "${POLICY:-scripts/buzz_wire/example_policy_06.py}" --out "$OUTPUT" \
+  --camera-stride 4 --max-steps 5500
+"$ISAAC_PYTHON" -m src.buzz_wire_capture.verify_capture "$OUTPUT"
+```
+
+On the default 06-i01 appearance (seed 0), this GPT-6.2 Astra Extra High controller scored 1 after 3,751 control steps (93.7575 simulated seconds). It used measured robot and wand poses for feedback. The recording contains 939 frames per camera and tactile pad. The final wand pose was 1.594 mm and 0.0685° from target. Two fresh replays reproduced the recorded states and score. To replay the recorded actions from reset, run:
+
+```bash
+"$ISAAC_PYTHON" -m src.buzz_wire_capture.replay \
+  --roboarc "$ROBOARC_ROOT" --instance /tmp/roboarc-buzz-scenes/buzz-wire-3d-06-i01 \
+  --visual-assets /tmp/roboarc-buzz-scenes/buzz-wire-3d-06-i01/source_visuals \
+  --trajectory "$OUTPUT/trajectory.npz" --out "${OUTPUT}-replay"
+```
+
+To independently exercise stationary and first-tick metal-contact controls on a fixture, run `bash scripts/robodojo.sh buzz-wire --check-scene --roboarc "$ROBOARC_ROOT" --instance /tmp/roboarc-buzz-scenes/buzz-wire-3d-06-i01 --out /tmp/buzz-scene-check.json`. This diagnostic moves the ring into contact after a fresh reset. It writes to a new JSON file.
+
+The fetcher also accepts base IDs `02`, `04`, `07` and `10`. Add `--seeds 0 1 2` after the base IDs to fetch all three published appearances. For appearance 1 or 2, point `--instance` at `<base>/seeds/1` or `<base>/seeds/2`. The release stores a dynamics seed and a separate appearance seed. The loader verifies the frozen instance and scene asset digests against the release. The recording client binds GLB and URDF files from `<instance>/source_visuals` after verifying their published byte hashes. You can supply a separate per-instance directory with `--visual-assets`. When the default cache is absent, the client records `generated_from_source` in `scene.json` and uses locally generated mesh tessellation. `--camera-stride` counts control steps between synchronized captures (10 is 4 Hz). `trajectory.jsonl` records commands, robot and wand state, task metrics and contacts. `frames.jsonl` indexes images and calibration by simulation step. `sensors.h5` contains the three camera streams and both tactile pads. The termination reason in `result.json` distinguishes success, task failure and an experiment step limit.
 
 ## Typical eval flow
 

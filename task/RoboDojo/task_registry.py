@@ -6,6 +6,9 @@ import importlib
 import importlib.util
 from pathlib import Path
 
+# Tasks with their own policy protocol have a dedicated simulation client.
+DEDICATED_COMMANDS = {"buzz_wire_3d": "buzz-wire"}
+
 
 def load_task_class(task_name: str):
     module_name = f"{__package__}.tasks.{task_name}"

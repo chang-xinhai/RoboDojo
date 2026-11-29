@@ -13,6 +13,7 @@ Commands:
   eval        Run one RoboDojo task through an XPolicyLab policy eval.sh (server + client on localhost)
   server      Start only the policy server (for split / multi-machine eval)
   client      Run only the sim client against an already-running policy server
+  buzz-wire   Run and record a frozen RoboARC task on Isaac Sim with its Franka / 2F-85 policy
   smoke       Run selected/all tasks; default sequential, or balanced multi-GPU with --gpu-ids
   benchmark   Run selected/all tasks; default sequential, or balanced multi-GPU with --gpu-ids
   dimensions  List capability dimensions and their runnable tasks
@@ -75,6 +76,32 @@ run_doctor() {
 
 run_tasks() {
   python3 "${ROOT_DIR}/scripts/internal/task_inventory.py" "$@"
+}
+
+run_buzz_wire() {
+  local packages="" package entry="run.py"
+  if [[ "${1:-}" == "--check-scene" ]]; then
+    shift
+    entry="check_scene.py"
+  fi
+  for package in "${ROOT_DIR}"/third_party/IsaacLab/source/*; do
+    if [[ -f "${package}/setup.py" || -f "${package}/pyproject.toml" ]]; then
+      packages="${packages:+${packages}:}${package}"
+    fi
+  done
+  PYTHONPATH="${ROOT_DIR}:${packages}${PYTHONPATH:+:${PYTHONPATH}}" \
+    exec "${ISAAC_PYTHON:-python3}" "${ROOT_DIR}/src/buzz_wire_capture/${entry}" "$@"
+}
+
+check_policy_protocol() {
+  local task_name="$1" dataset_name="$2" command
+  [[ -z "${task_name}" || "${dataset_name}" != "RoboDojo" ]] && return 0
+  command=$(PYTHONPATH="${ROOT_DIR}${PYTHONPATH:+:${PYTHONPATH}}" python3 -c \
+    'import sys; from task.RoboDojo.task_registry import DEDICATED_COMMANDS; print(DEDICATED_COMMANDS.get(sys.argv[1], ""))' "${task_name}")
+  if [[ -n "${command}" ]]; then
+    echo "[robodojo] ${task_name} uses its own action protocol. Run bash scripts/robodojo.sh ${command} --help." >&2
+    return 2
+  fi
 }
 
 run_dimensions() {
@@ -154,6 +181,7 @@ EOF
         ;;
     esac
   done
+  check_policy_protocol "${task}" "${dataset}"
 
   if [[ -n "${structured_light_pattern}" ]]; then
     if [[ "${structured_light}" != "true" ]]; then
@@ -301,6 +329,7 @@ EOF
         ;;
     esac
   done
+  check_policy_protocol "${task}" "${dataset}"
 
   if [[ -n "${gpu_ids}" ]]; then
     if [[ "${gpu_ids}" == *","* ]]; then
@@ -459,6 +488,7 @@ EOF
         ;;
     esac
   done
+  check_policy_protocol "${task}" "${dataset}"
 
   if [[ -n "${structured_light_pattern}" ]]; then
     if [[ "${structured_light}" != "true" ]]; then
@@ -648,6 +678,7 @@ case "${command}" in
   doctor) run_doctor "$@" ;;
   tasks) run_tasks "$@" ;;
   dimensions) run_dimensions "$@" ;;
+  buzz-wire) run_buzz_wire "$@" ;;
   eval) run_eval "$@" ;;
   server) run_server "$@" ;;
   client) run_client "$@" ;;

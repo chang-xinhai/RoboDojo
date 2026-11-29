@@ -1,0 +1,5 @@
+# Frozen-family registry entry for the source Franka + Robotiq joint protocol.
+task: buzz_wire_3d
+robot: panda_robotiq
+default_base: buzz-wire-3d-06-i01
+control_hz: 40
