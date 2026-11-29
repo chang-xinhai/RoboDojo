@@ -55,6 +55,8 @@ The [RoboDojo documentation](https://robodojo-benchmark.com/doc/) is the canonic
 
 The [RoboARC 3D Buzz Wire example](scripts/README.md#roboarc-3d-buzz-wire) includes a validated closed-loop controller, three-camera and dual-fingertip recording, and instructions for replaying a scored episode in Isaac Sim.
 
+The RoboARC-Lite port runs the 30 published seed-zero action sequences in Isaac Sim. Each engine starts from its own reset and uses the original task verifier. The validation table gives the measured outcome and synchronized video identity for each task. [Prepare and replay a task](scripts/README.md#roboarc-lite-official-reference-replays) · [Per-task results](scripts/roboarc_lite/VALIDATION.md)
+
 This branch targets Python 3.12, Isaac Sim 6.2.0.0 and official Isaac Lab
 v3.0.0 with Isaac Sim PhysX and Isaac RTX. The source submodules are fixed by
 Git commits. Lab's upstream `uv.lock` owns Torch 2.11 (CUDA 13.0), Warp 1.17

@@ -4,7 +4,13 @@ from pathlib import Path
 
 
 class roboarc_lite:
+    @staticmethod
+    def prepare_runtime(instance_dir, roboarc_root):
+        from scripts.roboarc_lite.cloth_runtime import prepare_cloth_runtime
+        return prepare_cloth_runtime(instance_dir, roboarc_root)
+
     def __new__(cls, instance_dir, roboarc_root, app):
+        cls.prepare_runtime(instance_dir, roboarc_root)
         if Path(instance_dir).name == "buzz-wire-3d-02-i01":
             from .buzz_wire_3d import buzz_wire_3d
 

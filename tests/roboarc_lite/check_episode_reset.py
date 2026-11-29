@@ -62,7 +62,7 @@ def check_rope_surfaces(task, loaded):
         np.testing.assert_allclose(sdk, nominal, rtol=1e-6)
 
 
-def fingerprints(task, cloth):
+def fingerprints(task, cloth, solved=False):
     """Hash actual fields separately to identify the first divergent control and quantity."""
     d = task.data
     fields = dict(
@@ -70,6 +70,11 @@ def fingerprints(task, cloth):
     )
     if cloth is not None:
         fields.update(task._current_state["particles"][cloth.name])
+        fields["vbd_positions"] = cloth.cloth.s0.particle_q.numpy()
+        fields["vbd_velocities"] = cloth.cloth.s0.particle_qd.numpy()
+        if solved:
+            # The previous-position work array is initialized by the first solver step.
+            fields["vbd_previous_positions"] = cloth.cloth.solver.particle_q_prev.numpy()
         for hand, pin in cloth.cloth.pins.items():
             fields[f"{hand}_vertices"] = pin["idx"]
             fields[f"{hand}_offsets"] = pin["offsets"]
@@ -96,7 +101,7 @@ def episode(task, actions):
 
     def sample(row, observation):
         active = set(cloth.cloth.pins) if cloth else set(observation["active_grasp_welds"])
-        return row, fingerprints(task, cloth), active, observation["status"]
+        return row, fingerprints(task, cloth, solved=row > 0), active, observation["status"]
 
     yield sample(0, obs)
     for row, command in enumerate(actions, 1):
@@ -117,6 +122,14 @@ def check(app, source, instances, name):
     task = roboarc_lite(instances / (name + "-i01"), source, app)
     try:
         first = list(episode(task, actions))
+        if name == "blanket-fold-01":
+            sheet = task.adapter.cloths[0].cloth
+            previous = sheet.solver.particle_q_prev.numpy().astype(np.float64) + sheet.origin
+            moved = float(np.linalg.norm(previous - sheet.birth, axis=1).max())
+            speed = float(np.linalg.norm(sheet.s0.particle_qd.numpy(), axis=1).max())
+            assert moved > 0 and speed > 0, (moved, speed)
+            print(f"Before the second reset, {sheet.n} VBD positions had a peak displacement "
+                  f"of {moved:.6g} m from birth and a peak speed of {speed:.6g} m/s.", flush=True)
         grasp = next(
             (i for i, _, active, _ in first if active and (name != "blanket-fold-01" or active == {"left", "right"})),
             None,
@@ -151,6 +164,9 @@ if __name__ == "__main__":
     parser.add_argument("--task", choices=PREFIXES, default="blanket-fold-01")
     args = parser.parse_args()
 
+    from task.RoboDojo.tasks.roboarc_lite import roboarc_lite
+
+    roboarc_lite.prepare_runtime(args.instances / (args.task + "-i01"), args.roboarc)
     from isaacsim import SimulationApp
 
     app = SimulationApp(

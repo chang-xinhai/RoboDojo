@@ -234,6 +234,12 @@ def execute(args, checkout=None):
         shader_cache = Path(directory).resolve()
         shader_cache.mkdir(parents=True, exist_ok=True)
         extra_args.append(f"--/rtx/shaderDb/driverShaderCachePath={shader_cache}")
+    from scripts.roboarc_lite.cloth_runtime import prepare_cloth_runtime
+    try:
+        prepare_cloth_runtime(instance, source)
+    except (OSError, ValueError, RuntimeError):
+        (out / "error.txt").write_text(traceback.format_exc())
+        raise
     from isaacsim import SimulationApp
 
     app = SimulationApp(
@@ -257,6 +263,10 @@ def execute(args, checkout=None):
         task = load_task_class("roboarc_lite")[1](instance, source, app)
         task.reset()
         identity["model_compiler"] = model_compiler_identity()
+        from scripts.roboarc_lite.cloth_runtime import loaded_cloth_runtime
+        cloth_runtime = loaded_cloth_runtime(instance, source, task)
+        if cloth_runtime is not None:
+            identity["cloth_runtime"] = cloth_runtime
         dump(out / "code_identity.json", identity)
         description = dict(task.describe())
         if args.task == "buzz-wire-3d-02" and (not args.no_video or (instance / "source_visuals").is_dir()):

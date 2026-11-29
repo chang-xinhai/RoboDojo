@@ -6,6 +6,7 @@ import mujoco
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from .contact_mobility import NormalMobility
 from .contact_window import inclusion_margin
 
 
@@ -19,7 +20,7 @@ class ContactLaw:
     inverse_weight: float
     margin: float
 
-    def regularizer(self, separation):
+    def regularizer(self, separation, inverse_weight=None):
         low, high, width, midpoint, power = self.impedance
         x = min(abs(separation - self.margin) / width, 1.0) if width > 0 else 1.0
         if x < midpoint:
@@ -27,7 +28,8 @@ class ContactLaw:
         else:
             y = 1 - (1 - x) ** power / (1 - midpoint) ** (power - 1)
         impedance = low + (high - low) * y
-        return self.inverse_weight * (1 - impedance) / impedance * self.sliding**2
+        weight = self.inverse_weight if inverse_weight is None else inverse_weight
+        return weight * (1 - impedance) / impedance * self.sliding**2
 
 
 class AngularFriction:
@@ -53,6 +55,11 @@ class AngularFriction:
         self.owner = np.array([lookup.get(author.paths[int(b)], self.static) for b in owners])
         self.owner[model.body_weldid[model.geom_bodyid] == 0] = self.static
         # The tensor API expresses inertia at the COM in the rigid-body prim frame.
+        self.mobility = (
+            NormalMobility(env, self.view)
+            if int(model.opt.enableflags) & int(mujoco.mjtEnableBit.mjENBL_DIAGEXACT)
+            else None
+        )
         self.refresh_inertias()
         self.explicit = {
             tuple(sorted((int(a), int(b)))): i for i, (a, b) in enumerate(zip(model.pair_geom1, model.pair_geom2))
@@ -63,6 +70,8 @@ class AngularFriction:
     def refresh_inertias(self):
         """Refresh the native inertial response after a runtime mass or inertia edit."""
         self.inverse_body = self.view.get_inv_inertias().copy().reshape(-1, 3, 3)
+        if self.mobility is not None:
+            self.mobility.refresh()
 
     def _law(self, a, b):
         key = (a, b) if a <= b else (b, a)
@@ -149,12 +158,15 @@ class AngularFriction:
                     spin,
                     law.roll,
                     law.damping,
-                    law.regularizer(contact["separation_m"]),
+                    law.regularizer(contact["separation_m"], 1.0)
+                    if self.mobility is not None
+                    else law.regularizer(contact["separation_m"]),
+                    contact["position_m"],
                 )
             )
         if not rows:
             return
-        a, b, normals, forces, sliding, spin, roll, damping, resistance = map(np.asarray, zip(*rows))
+        a, b, normals, forces, sliding, spin, roll, damping, resistance, points = map(np.asarray, zip(*rows))
         normal_load = np.einsum("ij,ij->i", normals, forces)
         loaded = normal_load > 0
         if not loaded.any():
@@ -167,11 +179,18 @@ class AngularFriction:
         capacity = normal_load * np.sqrt(np.maximum(0.0, 1.0 - used**2))
         velocities = np.zeros((self.static + 1, 3))
         velocities[:-1] = self.view.get_velocities()[:, 3:]
-        frames = Rotation.from_quat(self.view.get_transforms()[:, 3:]).as_matrix()
+        poses = self.view.get_transforms()
+        frames = Rotation.from_quat(poses[:, 3:]).as_matrix()
         inverse = np.zeros((self.static + 1, 3, 3))
         inverse[:-1] = frames @ self.inverse_body @ frames.transpose(0, 2, 1)
+        active = loaded & (capacity > 0)
+        if self.mobility is not None and active.any():
+            # Elliptic tangential R derives from the normal Jacobian row at this
+            # contact point, including the shared coordinates of articulated links.
+            weight = self.mobility.evaluate(a[active], b[active], points[active], normals[active], poses, inverse)
+            resistance[active] *= weight / self.model.opt.impratio
         torque = np.zeros_like(velocities)
-        for j in np.flatnonzero(loaded & (capacity > 0)):
+        for j in np.flatnonzero(active):
             i1, i2, normal = a[j], b[j], normals[j]
             slip = velocities[i1] - velocities[i2]
             axial = slip @ normal

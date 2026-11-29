@@ -80,6 +80,10 @@ class MJCFPhysX:
         self.native_spin_colliders = frozenset()
         self.native_spin_pairs = frozenset()
         self._hook("finalize_contact_shapes")
+        if getattr(self, "instance", {}).get("simulator", {}).get("task_id") == "cast_keyhole":
+            from ..rigid.keyhole_material import apply_keyhole_contact
+
+            apply_keyhole_contact(self.author)
         if self.native_spin_colliders or self.native_spin_pairs:
             registered = self.author.shape_ids.keys()
             if not self.native_spin_colliders <= registered:

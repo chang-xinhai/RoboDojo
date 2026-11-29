@@ -79,7 +79,7 @@ The fetcher also accepts base IDs `02`, `04`, `07` and `10`. Add `--seeds 0 1 2`
 
 The published Lite suite contains 30 seed-zero reference sequences across six constraint categories. The registry, instance file hashes and reference action hashes live under `scripts/roboarc_lite`. Follow the task list in [the benchmark appendix](https://arxiv.org/html/2611.33390v1#A6.T23).
 
-Use the RoboDojo Isaac Sim 6.2 environment and a checkout of RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. Preparation isolates the geometry dependencies used by each task. These include `python-fcl==0.7.0.11` for the tasks that load FCL scenes, `tetgen==0.8.2` for the four capsule-rope tasks, and the published image’s Trimesh 5.1.0 for Orbits. The prepare command uses Docker to extract the published puzzle or IKEA image and verify its files. It also installs the puzzle presentation assets in the experiment directory. Omitting `--task` prepares the entire suite.
+Use the RoboDojo Isaac Sim 6.2 environment and a checkout of RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. Preparation isolates the geometry dependencies used by each task. These include `python-fcl==0.7.0.11` for the tasks that load FCL scenes, `tetgen==0.8.2` for the four capsule-rope tasks, and the published image’s Trimesh 5.1.0 for Orbits. The three blanket tasks use Newton 1.6.1 with the released Warp 1.18.0 Linux x86-64 wheel. Prepare verifies its SHA-256, installs it under the experiment’s `source-geometry/warp`, and repairs incomplete or outdated copies when repeated on existing scenes. The wheel supports Isaac’s Python 3.12 and has the package tag `py3-none-manylinux_2_28_x86_64`. The prepare command uses Docker to extract the published puzzle or IKEA image and verify its files. It also installs the puzzle presentation assets in the experiment directory. Omitting `--task` prepares the entire suite.
 
 ```bash
 export ROBOARC_ROOT=/path/to/RoboARC
@@ -102,6 +102,24 @@ To verify repeated resets on one Isaac stage, prepare `blanket-fold-01` and run 
 PYTHONPATH=".:${PYTHONPATH:-}" "$ISAAC_PYTHON" tests/roboarc_lite/check_episode_reset.py \
   --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances"
 ```
+
+The replay command loads the prepared Warp package before Isaac Kit starts. For direct blanket construction through the registry, use a fresh Python process and perform the same preparation before importing Isaac. The other puzzle classes accept this call as well.
+
+```python
+from pathlib import Path
+from task.RoboDojo.task_registry import load_task_class
+
+instance = Path("/path/to/roboarc-lite-experiment/instances/blanket-fold-01-i01")
+source = Path("/path/to/RoboARC")
+_, puzzle = load_task_class("roboarc_lite")
+puzzle.prepare_runtime(instance, source)
+from isaacsim import SimulationApp
+
+app = SimulationApp({"headless": True})
+task = puzzle(instance, source, app)
+```
+
+If a blanket scene was prepared with an earlier release, run the normal prepare command for its alias. Adding `--physics-only` installs or repairs the numerical dependency and reuses the existing visual assets. A runtime mismatch after Kit has imported Warp requires starting a fresh Python process. For each official blanket replay, `code_identity.json` records the imported Warp and Newton versions, the wheel and package hashes, the loaded native libraries and the Newton solver implementation.
 
 To check the public drive effort against the last solver substep, run the following on a prepared task. It samples live articulation tensors immediately before integration and checks the reported load against an independent evaluation of the released actuator. The control boundary also contains the integrated joint position and velocity.
 
