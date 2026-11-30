@@ -138,21 +138,21 @@ class BallSprings:
         self.qidx = m.jnt_qposadr[self.joints, None] + np.arange(4)
         plastic = profile.get("plastic")
         self.plastic = None
-        self.implicit_damping = False
         if plastic:
-            # MuJoCo's implicitfast integrator treats linear viscosity implicitly.
-            # The PhysX solver can integrate that same term inside its joint solve.
-            self.implicit_damping = True
-            for _, view, _, _, ball in env.arts:
-                if not ball:
-                    continue
-                _, _, _, _, source_dofs, target_dofs, _ = ball
-                damping = view.get_dof_dampings().copy()
-                damping[0, target_dofs] = m.dof_damping[source_dofs]
-                view.set_dof_dampings(np.ascontiguousarray(damping, np.float32), env._idx)
-
             # The source model already holds the public birth's plastic rest orientations.
             self.plastic = env.source_world._plastic
+            if m.opt.integrator == mujoco.mjtIntegrator.mjINT_IMPLICITFAST:
+                # implicitfast solves (M + dt*D) delta_v = dt*(f - D*v).
+                # mj_passive below supplies the right side's viscous torque. The
+                # extra diagonal inertia supplies the velocity derivative inside
+                # PhysX's joint solve, including impulses on neighboring links.
+                for _, view, _, _, ball in env.arts:
+                    if ball:
+                        source_dofs, slots = ball[4:6]
+                        armature = view.get_dof_armatures().copy()
+                        armature[0, slots] = m.dof_armature[source_dofs] + env.sub_dt * m.dof_damping[source_dofs]
+                        view.set_dof_armatures(np.ascontiguousarray(armature, np.float32), env._idx)
+
     def step(self, env):
         import mujoco
         from topogym.world.mujoco.world import MujocoWorld
@@ -165,8 +165,6 @@ class BallSprings:
         # PhysX already suppresses gravity on bodies with source gravcomp=1.
         # Their generalized compensation torque is included in mj_passive.
         passive = d.qfrc_passive[self.dofs] - d.qfrc_gravcomp[self.dofs]
-        if self.implicit_damping:
-            passive = passive + m.dof_damping[self.dofs] * d.qvel[self.dofs]
         couples = np.einsum("nij,ni->nj", d.cdof[self.dofs, :3], passive)
         torque = np.zeros((len(self.ids), 3))
         np.add.at(torque, self.cidx, couples)

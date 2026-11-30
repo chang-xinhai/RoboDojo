@@ -14,6 +14,7 @@ PREFIXES = {
     "blanket-fold-01": 220,
     "bed-bolt-05": 540,
     "cast-coil-05": 410,
+    "fiber-bundling-09": 650,
     "rope-threading-06": 200,
     "slotted-post-ring-02": 255,
     "wire-splicing-01": 205,
@@ -68,6 +69,8 @@ def fingerprints(task, cloth, solved=False):
     fields = dict(
         qpos=d.qpos, qvel=d.qvel, control=d.ctrl, position=d.xpos, orientation=d.xquat, time=d.time, welds=d.eq_active
     )
+    if getattr(task.source_world, "_plastic", None):
+        fields["plastic_rest"] = task.model.qpos_spring
     if cloth is not None:
         fields.update(task._current_state["particles"][cloth.name])
         fields["vbd_positions"] = cloth.cloth.s0.particle_q.numpy()
@@ -90,6 +93,18 @@ def fingerprints(task, cloth, solved=False):
 def episode(task, actions):
     obs = task.reset()
     check_stage_pose(task)
+    plastic_dof_counts = {"fiber_bundling": 567, "wire_splicing": 480}
+    task_id = task.instance["simulator"]["task_id"]
+    if task_id in plastic_dof_counts:
+        assert task.sim.get_physics_context().get_solver_type() == "PGS"
+        count = 0
+        for _, view, _, _, ball in task.arts:
+            if ball:
+                source_dofs, slots = ball[4:6]
+                expected = task.model.dof_armature[source_dofs] + task.sub_dt * task.model.dof_damping[source_dofs]
+                np.testing.assert_array_equal(view.get_dof_armatures()[0, slots], expected.astype(np.float32))
+                count += slots.size
+        assert count == plastic_dof_counts[task_id]
     if task.instance["simulator"]["task_id"] == "bed_bolt":
         from cooked_mesh import check_cooked_mesh
 

@@ -32,7 +32,11 @@ class DeformableAdapter:
         self.springs = None
 
     def author(self, env):
+        import mujoco
+
         model = env.model
+        if self.manifest["profile"].get("plastic") and model.opt.integrator == mujoco.mjtIntegrator.mjINT_IMPLICITFAST:
+            env.sim.get_physics_context().set_solver_type("PGS")
         active = (model.geom_contype != 0) | (model.geom_conaffinity != 0)
         self.angular_contact_friction = bool((model.geom_condim[active] >= 4).any() or (model.pair_dim >= 4).any())
         if self.folder.name == "fiber-bundling-09-i01":
@@ -140,7 +144,8 @@ class DeformableAdapter:
             desc["tetrahedral_rope_surfaces"] = {s.name: len(s.indices) for s in self.rope_surfaces}
             desc["tension_dependent_inertia"] = "released inertia rule using endpoint momentum and isolated hand load cells; cuts between unmeasured supports remain unresolved"
         elif self.springs and self.springs.plastic:
-            desc["deformable_physics"] = "PhysX spherical joints with the released elastic spring, plastic yield return and implicit viscous damping"
+            desc["deformable_physics"] = "PhysX spherical joints with the released elastic spring, plastic yield return and viscous torque"
+            desc["spherical_joint_solver"] = env.sim.get_physics_context().get_solver_type()
         else:
             desc["deformable_physics"] = "PhysX spherical joints with the released passive springs, damping and overspeed damping"
         return desc
