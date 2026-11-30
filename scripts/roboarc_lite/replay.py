@@ -324,6 +324,7 @@ def execute(args, checkout=None):
                         "tcp_pose_wxyz",
                         "narrow_mechanism",
                         "cloth_coupling",
+                        "finger_rail_efforts_n",
                         "rope_tension",
                         "grasp_active",
                         "active_grasp_welds",

@@ -64,7 +64,7 @@ def check_rope_surfaces(task, loaded):
 
 
 def check_blanket_friction(task, refresh):
-    """At the measured SDK pose, independently rebuild the four source friction rows."""
+    """Compare SDK rail efforts and dry-hinge targets with the released rows at the same live pose."""
     import mujoco
 
     m = task.model
@@ -72,6 +72,9 @@ def check_blanket_friction(task, refresh):
     source.qpos[:] = task.data.qpos
     source.qvel[:] = task.data.qvel
     source.ctrl[:] = task._motor_controls
+    for cloth in task.adapter.cloths:
+        for body, wrench in cloth.cloth._xfrc.items():
+            source.xfrc_applied[body] += wrench
     mujoco.mj_forward(m, source)
     mass = np.empty((m.nv, m.nv))
     mujoco.mj_fullM(m, source, mass)
@@ -80,13 +83,36 @@ def check_blanket_friction(task, refresh):
     mujoco.mj_step(m, source)
     derivative = np.empty_like(mass)
     mujoco.mju_sparse2dense(derivative, source.qDeriv, m.D_rownnz, m.D_rowadr, m.D_colind)
-    inverse = np.linalg.inv(mass).diagonal()
-    implicit_inverse = np.linalg.inv(mass - task.sub_dt * derivative).diagonal()
+    mobility = np.linalg.inv(mass)
+    inverse = mobility.diagonal()
+    implicit_mobility = np.linalg.inv(mass - task.sub_dt * derivative)
+    implicit_inverse = implicit_mobility.diagonal()
+    # Rigid contact impulses are solved inside PhysX. Reconstruct the joint-only
+    # contribution to the drive target from the original constraint forces.
+    joint_rows = np.isin(source.efc_type, [mujoco.mjtConstraint.mjCNSTR_EQUALITY,
+                                           mujoco.mjtConstraint.mjCNSTR_FRICTION_DOF])
+    projected = np.zeros(m.nv)
+    mujoco.mj_mulJacTVec(m, source, projected, np.where(joint_rows, source.efc_force, 0.))
+    measured_load = source.qfrc_smooth + projected
+    unconstrained_acceleration = mobility @ measured_load
+    implicit_acceleration = implicit_mobility @ measured_load
     checked = []
     for drive in task.adapter.dry_friction:
         if refresh:
             # Stage the next substep at this measured pose without advancing the clock.
             drive.update()
+        rail_efforts = drive.rails.read_efforts()
+        for eid in drive.rails.eids:
+            original_rows = np.flatnonzero(
+                (source.efc_type == mujoco.mjtConstraint.mjCNSTR_EQUALITY) & (source.efc_id == eid)
+            )
+            assert len(original_rows) == 1
+            first = m.joint(int(m.eq_obj1id[eid])).name
+            second = m.joint(int(m.eq_obj2id[eid])).name
+            assert rail_efforts[first] == -rail_efforts[second]
+            np.testing.assert_allclose(rail_efforts[first], source.efc_force[original_rows[0]], atol=4e-6, rtol=2e-6)
+            if refresh:
+                assert abs(rail_efforts[first]) > 0.1, "The grasp must apply a measurable bilateral rail force"
         for name, row in drive.readback().items():
             j = m.joint(name).id
             dof = m.jnt_dofadr[j]
@@ -97,7 +123,15 @@ def check_blanket_friction(task, refresh):
             assert row["source_diagexact"]
             np.testing.assert_allclose(row["inverse_joint_inertia"], w, rtol=3e-6)
             np.testing.assert_allclose(row["sdk_drive_damping_nms_per_rad"], p*d0/(h*w*(1-d0)), rtol=3e-6)
-            np.testing.assert_allclose(row["sdk_target_velocity_rad_s"], factor*task.data.qvel[dof], atol=1e-7)
+            expected = factor * task.data.qvel[dof] + h * (
+                implicit_acceleration[dof] - unconstrained_acceleration[dof] / p
+            )
+            np.testing.assert_allclose(row["uncoupled_velocity_multiplier"], factor, rtol=3e-6)
+            np.testing.assert_allclose(row["sdk_target_velocity_rad_s"], expected, atol=1e-7, rtol=3e-6)
+            correction = expected - factor * task.data.qvel[dof]
+            np.testing.assert_allclose(row["coupled_target_velocity_correction_rad_s"], correction, atol=1e-7, rtol=3e-6)
+            if refresh:
+                assert abs(correction) > 1e-6, "The measured arm must exercise the coupled velocity target"
             np.testing.assert_allclose(row["sdk_force_limit_nm"], m.dof_frictionloss[dof], rtol=1e-6)
             np.testing.assert_allclose(row["sdk_friction_static_dynamic_viscous"], [0, 0, pv], rtol=1e-6)
             checked.append(name)
@@ -107,6 +141,11 @@ def check_blanket_friction(task, refresh):
 def dirty_blanket_friction(task):
     for drive in task.adapter.dry_friction:
         view, slots = drive.view, drive.slots
+        forces = view.get_dof_actuation_forces().copy()
+        fingers = np.r_[drive.rails.first, drive.rails.second]
+        forces[0, fingers] = 5.0
+        view.set_dof_actuation_forces(forces, task._idx)
+        np.testing.assert_array_equal(view.get_dof_actuation_forces()[0, fingers], forces[0, fingers])
         for get, set_value in [
             (view.get_dof_dampings, view.set_dof_dampings),
             (view.get_dof_max_forces, view.set_dof_max_forces),
@@ -128,6 +167,8 @@ def fingerprints(task, cloth, solved=False):
     if getattr(task.source_world, "_plastic", None):
         fields["plastic_rest"] = task.model.qpos_spring
     if cloth is not None:
+        for drive in task.adapter.dry_friction:
+            fields.update({f"rail_force_{name}": value for name, value in drive.rails.read_efforts().items()})
         fields.update(task._current_state["particles"][cloth.name])
         fields["vbd_positions"] = cloth.cloth.s0.particle_q.numpy()
         fields["vbd_velocities"] = cloth.cloth.s0.particle_qd.numpy()

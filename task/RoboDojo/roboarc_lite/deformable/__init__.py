@@ -162,7 +162,10 @@ class BlanketAdapter(DeformableAdapter):
     explicit_position_hinges = True
 
     def author(self, env):
+        from ..core.aloha_rails import replace_finger_mimics
+
         super().author(env)
+        replace_finger_mimics(env)
         env.sim.get_physics_context().set_solver_type("PGS")
 
     def initialize(self, env):
@@ -177,8 +180,21 @@ class BlanketAdapter(DeformableAdapter):
         for drive in self.dry_friction:
             drive.update()
 
+    def observe(self, env, obs):
+        super().observe(env, obs)
+        obs["finger_rail_efforts_n"] = {
+            name: value for drive in self.dry_friction for name, value in drive.rails.read_efforts().items()
+        }
+        return obs
+
     def describe(self, env, desc):
         super().describe(env, desc)
+        desc["blanket_finger_rail_equalities"] = [
+            {"source_equality": int(eid),
+             "joints": [env.model.joint(jid).name for jid in (env.model.eq_obj1id[eid], env.model.eq_obj2id[eid])],
+             "solref": env.model.eq_solref[eid].tolist(), "solimp": env.model.eq_solimp[eid].tolist()}
+            for eid in sorted(env.author.force_rail_equalities)
+        ]
         desc["blanket_robot_drives"] = {
             "solver": env.sim.get_physics_context().get_solver_type(),
             "joints": {name: row for drive in self.dry_friction for name, row in drive.readback().items()},

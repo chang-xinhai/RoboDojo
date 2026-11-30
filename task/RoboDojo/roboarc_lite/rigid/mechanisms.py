@@ -17,7 +17,8 @@ class Mechanism:
         self.initial_ranges = m.jnt_range.copy()
         self.initial_geom_pos = m.geom_pos.copy()
         self.initial_masks = np.column_stack((m.geom_contype, m.geom_conaffinity))
-        self.eq = np.array([i for i in range(m.neq) if m.eq_type[i] == 2 and i not in env.author.mimics], dtype=int)
+        handled = env.author.mimics | env.author.force_rail_equalities
+        self.eq = np.array([i for i in range(m.neq) if m.eq_type[i] == 2 and i not in handled], dtype=int)
         self.joint_limits = m.jnt_range.copy()
         self.geom_pos = m.geom_pos.copy()
         self.masks = np.column_stack((m.geom_contype, m.geom_conaffinity))

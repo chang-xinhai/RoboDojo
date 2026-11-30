@@ -65,6 +65,11 @@ class JointFrictionDrive:
         limits[0, slots] = m.dof_frictionloss[dofs]
         view.set_dof_friction_properties(friction, self.idx)
         view.set_dof_max_forces(limits, self.idx)
+        self.rails = None
+        if env.author.force_rail_equalities:
+            from .aloha_rails import AlohaRailResponse
+
+            self.rails = AlohaRailResponse(self)
         self.update()
         if not (np.array_equal(view.get_dof_max_forces()[0, slots], limits[0, slots])
                 and np.array_equal(view.get_dof_friction_properties()[0, slots], friction[0, slots])):
@@ -100,10 +105,12 @@ class JointFrictionDrive:
             offset = len(mass) - len(armature)
             columns = np.arange(offset, len(mass))
             mass[columns, columns] += armature
-            inverse_mass = np.linalg.inv(mass).diagonal()[slots + offset]
+            mobility = np.linalg.inv(mass)
+            inverse_mass = mobility.diagonal()[slots + offset]
             # The source implicitfast response includes damping on the entire articulation.
             mass[columns, columns] += self.h * self._implicit_damping(velocities)
-            implicit_inverse_mass = np.linalg.inv(mass).diagonal()[slots + offset]
+            implicit_mobility = np.linalg.inv(mass)
+            implicit_inverse_mass = implicit_mobility.diagonal()[slots + offset]
             passive_factor = inverse_mass / implicit_inverse_mass
 
         # At zero residual R=W*(1-d0)/d0. With implicit passive viscosity,
@@ -116,6 +123,10 @@ class JointFrictionDrive:
         dampings[0, slots] = passive_factor / (self.h * inverse_mass * self.impedance_ratio)
         target[0, slots] = velocities[slots] * self.multiplier
         view.set_dof_dampings(dampings, self.idx)
+        if self.rails is not None:
+            self.input_velocity = velocities[slots].copy()
+            self.correction = self.rails.target_correction(velocities, mobility, implicit_mobility, passive_factor)
+            target[0, slots] += self.correction
         view.set_dof_velocity_targets(target, self.idx)
 
     def readback(self):
@@ -124,7 +135,7 @@ class JointFrictionDrive:
         limits = view.get_dof_max_forces()[0, slots]
         friction = view.get_dof_friction_properties()[0, slots]
         target = view.get_dof_velocity_targets()[0, slots]
-        return {
+        rows = {
             name: {
                 "sdk_drive_damping_nms_per_rad": float(damping[k]),
                 "sdk_force_limit_nm": float(limits[k]),
@@ -136,3 +147,12 @@ class JointFrictionDrive:
             }
             for k, name in enumerate(self.names)
         }
+        if self.rails is not None:
+            for k, name in enumerate(self.names):
+                speed = self.input_velocity[k]
+                rows[name].update(
+                    uncoupled_velocity_multiplier=float(self.multiplier[k]),
+                    coupled_target_velocity_correction_rad_s=float(self.correction[k]),
+                    target_velocity_over_measured_velocity=float(target[k] / speed) if speed else None,
+                )
+        return rows

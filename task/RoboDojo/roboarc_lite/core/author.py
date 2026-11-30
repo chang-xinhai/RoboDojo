@@ -49,6 +49,7 @@ class Author:
         self.rigid = []
         self.joints, self.drives, self.shapes, self.shape_ids, self.constraints = {}, {}, {}, {}, {}
         self.mimics = set()
+        self.force_rail_equalities = set()
         self.materials = {}
         self.shape_parts = {}
         self.static_shape_parents = {}
