@@ -87,6 +87,8 @@ The default Buzz Wire tactile projection uses each PhysX contact point and frict
 
 ## RoboARC-Lite official reference replays
 
+The migration playbook includes a tested replay and video-pairing example, along with measurements from the transferred tasks. [Migration debugging handbook (Chinese)](roboarc_lite/MIGRATION_PLAYBOOK.md)
+
 The published Lite suite contains 30 seed-zero reference sequences across six constraint categories. The registry, instance file hashes and reference action hashes live under `scripts/roboarc_lite`. Follow the task list in [the benchmark appendix](https://arxiv.org/html/2611.33390v1#A6.T23).
 
 Use the RoboDojo Isaac Sim 6.2 environment and a checkout of RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. Preparation isolates the geometry dependencies used by each task. These include `python-fcl==0.7.0.11` for the tasks that load FCL scenes, `tetgen==0.8.2` for the four capsule-rope tasks, and the published image’s Trimesh 5.1.0 for Orbits. The three blanket tasks use Newton 1.6.1 with the released Warp 1.18.0 Linux x86-64 wheel. Prepare verifies its SHA-256, installs it under the experiment’s `source-geometry/warp`, and repairs incomplete or outdated copies when repeated on existing scenes. The wheel supports Isaac’s Python 3.12 and has the package tag `py3-none-manylinux_2_28_x86_64`. The prepare command uses Docker to extract the published puzzle or IKEA image and verify its files. It also installs the puzzle presentation assets in the experiment directory. Omitting `--task` prepares the entire suite.
