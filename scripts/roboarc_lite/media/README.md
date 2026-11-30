@@ -2,6 +2,8 @@
 
 Use the same published action archive, instance and seed in the native and Isaac physics engines. Each engine owns its robot, scene, task dynamics and terminal state. Video encoding uses a preview frame rate. The simulation timestamps in the frame indices determine the physical time of every image.
 
+The standalone RTX recorder `render_reference.py` accepts an explicit trajectory. Its manifest contains the SHA-256 of the input archive and the expected privileged reference for the scene and seed. An exact match is labelled `official_reference`. A supplied prefix or policy-generated action archive is labelled `specified_trajectory`. The recorder uses the registered Lite task, source visuals and released control frequency for published puzzle instances.
+
 ## Substep contact forces and torques
 
 Add `--contact-wrenches` to the public `roboarc-lite replay` command to record `contact_wrenches.jsonl.gz`. The first JSON record declares the time step and coordinate frame. Each subsequent record describes one completed public PhysX solver substep, including steps without contacts. Internal settling before the episode clock starts is excluded. The stream records the normal impulse at each contact point and the friction impulse at each SDK patch anchor, with world positions in metres. Each impulse acts on actor A, with an equal and opposite impulse on actor B.

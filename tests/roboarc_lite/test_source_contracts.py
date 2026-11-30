@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
+from unittest.mock import patch
 import unittest
 
 import mujoco
@@ -17,6 +18,26 @@ from scripts.roboarc_lite.catalog import file_sha256, puzzle_files, verify_puzzl
 from scripts.roboarc_lite.dependencies import mapped_model_compilers
 from scripts.roboarc_lite.media.selection import evidence_error
 from task.RoboDojo.roboarc_lite.core.motors import ScalarMotors
+
+
+class ReplayProvenanceTest(unittest.TestCase):
+    def test_custom_archive_is_identified_independently_of_its_name(self):
+        from scripts.roboarc_lite.media.render_reference import published_trajectory_hash, result_record
+
+        with tempfile.TemporaryDirectory() as temporary:
+            instance = Path(temporary) / "example-i01"
+            instance.mkdir()
+            (instance / "instance.json").write_text('{"seed":0,"control_hz":40}')
+            pinned = "12" * 32
+            entry = {"path": "oracles/example-i01/privileged.npz", "sha256": pinned}
+            self.assertEqual(published_trajectory_hash(instance.parent, instance, entry), pinned)
+            manifest = dict(instance=str(instance), backend="PhysX", trajectory="privileged.npz",
+                            trajectory_sha256="23" * 32, source="specified_trajectory", executed_rows=8,
+                            input_rows=8, final_status=dict(status="running", grade=0, failure=None,
+                                                          metrics={}, sim_time_s=.2))
+            self.assertEqual(result_record(manifest)["source"], "specified_trajectory")
+            del manifest["source"]
+            self.assertEqual(result_record(manifest)["source"], "unverified")
 
 
 class IkeaTraceTest(unittest.TestCase):
@@ -36,6 +57,17 @@ class IkeaTraceTest(unittest.TestCase):
 
 
 class CompilerIdentityTest(unittest.TestCase):
+    def test_standalone_puzzle_rejects_a_different_installed_compiler(self):
+        from scripts.roboarc_lite.dependencies import use_model_compiler
+
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            instance = base / "instances" / "cast-coil-05-i01"
+            instance.mkdir(parents=True)
+            installed = SimpleNamespace(__file__=str(base / "__init__.py"), mj_versionString=lambda: "3.12.0")
+            with patch.dict(sys.modules, mujoco=installed), self.assertRaisesRegex(RuntimeError, "roboarc-lite prepare"):
+                use_model_compiler(instance)
+
     def test_importing_ikea_task_preserves_compiler_selection(self):
         command = (
             "import sys; from task.RoboDojo.roboarc_lite.ikea.task import IkeaTask; "

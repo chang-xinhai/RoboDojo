@@ -152,13 +152,18 @@ def mapped_model_compilers():
 def use_model_compiler(instance_dir):
     """Select the released native MJCF compiler before Kit or a task imports MuJoCo."""
     base = Path(instance_dir).resolve().parent.parent
-    package = base / "source-geometry" / "mujoco"
-    shared = base / "ikea" / "source-python"
-    if not package.is_dir() and not (package.parent / ".mujoco.lock").is_file():
-        if not (shared / "mujoco" / MJCF_LIBRARY).is_file() and not (shared.parent / ".mujoco.lock").is_file():
-            return  # Earlier puzzle-only preparations use their installed compiler, recorded by replay.
-        package = shared
-    _use_prepared_compiler(package)
+    for package in (base / "source-geometry" / "mujoco", base / "ikea" / "source-python"):
+        if package.is_dir() or (package.parent / ".mujoco.lock").is_file():
+            _use_prepared_compiler(package)
+            return
+    # An independently installed release can also compile standalone scene directories.
+    try:
+        _check_loaded_compiler(importlib.import_module("mujoco"))
+    except (ImportError, RuntimeError) as error:
+        raise RuntimeError(
+            f"Verify the standalone MuJoCo installation or run roboarc-lite prepare with --out {base / 'instances'} "
+            "--physics-only to install the released MJCF compiler"
+        ) from error
 
 
 def use_ikea_compiler(scenes):

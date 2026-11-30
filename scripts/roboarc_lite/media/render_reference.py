@@ -3,6 +3,7 @@
 import argparse
 from contextlib import ExitStack
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -18,6 +19,22 @@ def write_json(path, obj):
     temporary.replace(path)
 
 
+def published_trajectory_hash(roboarc, instance, entry):
+    from scripts.roboarc_lite.catalog import load_catalog
+
+    seed = int(json.loads((instance / "instance.json").read_text())["seed"])
+    if entry is not None and Path(entry["path"]).parent.name == instance.name and seed == 0:
+        return entry["sha256"]
+    filename = "privileged.npz" if seed == 0 else f"privileged.s{seed}.npz"
+    path = Path("scripts/roboarc/oracles") / instance.name / filename
+    if not (roboarc / ".git").exists():
+        return None
+    blob = subprocess.run(["git", "-C", str(roboarc), "cat-file", "blob",
+                           f"{load_catalog()['source_commit']}:{path.as_posix()}"],
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    return hashlib.sha256(blob.stdout).hexdigest() if blob.returncode == 0 else None
+
+
 def run_identity(manifest):
     instance = Path(manifest["instance"])
     parameters = json.loads((instance / "instance.json").read_text())
@@ -27,6 +44,7 @@ def run_identity(manifest):
         backend=manifest["backend"],
         control_hz=parameters["control_hz"],
         seed=parameters["seed"],
+        source=manifest.get("source", "unverified"),
         reference=dict(path=manifest["trajectory"], sha256=manifest["trajectory_sha256"]),
     )
 
@@ -40,7 +58,7 @@ def result_record(manifest):
         instance_id=identity["instance_id"],
         backend=manifest["backend"],
         reference_sha256=manifest["trajectory_sha256"],
-        source="official_reference",
+        source=identity["source"],
         input_rows=manifest["input_rows"],
         executed_rows=manifest["executed_rows"],
         complete_reference_or_terminal=exhausted or end["status"] != "running",
@@ -59,7 +77,7 @@ def main():
     parser.add_argument("--roboarc", type=Path, required=True)
     parser.add_argument("--trajectory", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--task", default="buzz_wire_3d")
+    parser.add_argument("--task", help="Registered task class, inferred from the instance by default")
     parser.add_argument("--camera-stride", type=int)
     parser.add_argument("--scale", type=float, default=0.5, help="Scale both dimensions of the original image sensor")
     parser.add_argument("--adapter", choices=("buzz-wire", "generic"), default="buzz-wire")
@@ -75,7 +93,9 @@ def main():
         help="Omit the separate per-control trace when an existing physics runner archives it",
     )
     args = parser.parse_args()
-    with np.load(args.trajectory, allow_pickle=False) as archive:
+    payload = args.trajectory.read_bytes()
+    trajectory_sha = hashlib.sha256(payload).hexdigest()
+    with np.load(io.BytesIO(payload), allow_pickle=False) as archive:
         actions = np.asarray(archive["actions"])
     if (
         actions.ndim != 2
@@ -88,6 +108,17 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     root = Path(__file__).resolve().parents[3]
     sys.path.insert(0, str(root))
+    from scripts.roboarc_lite.catalog import load_catalog
+
+    instance_name = args.instance.resolve().name
+    entry = load_catalog()["reference"].get(instance_name.rsplit("-i", 1)[0])
+    official_sha = published_trajectory_hash(args.roboarc, args.instance.resolve(), entry)
+    source = "official_reference" if trajectory_sha == official_sha else "specified_trajectory"
+    lite_puzzle = entry is not None and Path(entry["path"]).parent.name == instance_name
+    if lite_puzzle or args.task == "roboarc_lite":
+        from task.RoboDojo.tasks.roboarc_lite import roboarc_lite
+
+        roboarc_lite.prepare_runtime(args.instance.resolve(), args.roboarc.resolve())
     from isaacsim import SimulationApp
 
     extra_args = ["--/app/asyncRendering=false", "--/physics/numThreads=1", "--/renderer/multiGpu/enabled=false"]
@@ -110,43 +141,55 @@ def main():
     failed = True
     try:
         from scripts.roboarc_lite.media.capture import PhysXRecorder, reference_stride
+        from scripts.roboarc_lite.replay import model_compiler_identity
         from src.buzz_wire_capture.record import dumps
 
-        if args.adapter == "generic":
+        if args.adapter == "generic" and not lite_puzzle:
             from task.RoboDojo.roboarc_lite.core import FrozenPhysXTask as cls
         else:
             from task.RoboDojo.task_registry import load_task_class
 
-            _, cls = load_task_class(args.task)
+            registered = args.task or ("roboarc_lite" if lite_puzzle else "buzz_wire_3d")
+            _, cls = load_task_class("roboarc_lite" if args.adapter == "generic" else registered)
+        task = cls(args.instance.resolve(), args.roboarc.resolve(), app)
+        is_buzz_wire = task.__class__.__name__ == "buzz_wire_3d"
         selected_fields = args.state_keys
         if selected_fields is None:
             selected_fields = (
                 ["joint_positions", "tcp_pose_wxyz", "wand_pose_wxyz", "grasp_active"]
-                if args.adapter == "buzz-wire"
+                if is_buzz_wire
                 else []
             )
-        task = cls(args.instance.resolve(), args.roboarc.resolve(), app)
         with ExitStack() as stack:
             stack.callback(task.close)
             obs = task.reset()
             rig = task.describe()
-            if args.adapter == "buzz-wire":
+            if is_buzz_wire:
                 from src.buzz_wire_capture.visual_assets import bind_visual_assets
 
                 visuals = bind_visual_assets(task, args.instance / "source_visuals", explicit=True)
+            elif lite_puzzle:
+                from task.RoboDojo.roboarc_lite.visuals import bind
+
+                visuals = bind(task, args.instance.resolve(), out / "textures")
             else:
                 visuals = None
             cameras = rig["cameras"]
-            stride = args.camera_stride or reference_stride(1.0 / float(rig["control_dt"]), len(actions))
+            control_hz = json.loads((args.instance / "instance.json").read_text())["control_hz"]
+            stride = args.camera_stride or reference_stride(float(control_hz), len(actions))
             fps = 12
             rig_rgb = stack.enter_context(PhysXRecorder(task, out, fps, args.scale))
             states = None if args.no_state_trace else stack.enter_context((out / "states.jsonl").open("x", buffering=1))
             manifest = dict(
                 backend="Isaac Sim PhysX + RTX",
                 instance=str(args.instance.resolve()),
-                task=args.task,
+                task=instance_name.rsplit("-i", 1)[0],
+                task_class=f"{type(task).__module__}.{type(task).__qualname__}",
+                model_compiler=model_compiler_identity(),
                 trajectory=str(args.trajectory.resolve()),
-                trajectory_sha256=hashlib.sha256(args.trajectory.read_bytes()).hexdigest(),
+                trajectory_sha256=trajectory_sha,
+                source=source,
+                official_reference_sha256=official_sha,
                 fixture_sha256=hashlib.sha256((args.instance / "instance.json").read_bytes()).hexdigest(),
                 checkout=subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip(),
                 input_rows=len(actions),
