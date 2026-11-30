@@ -142,6 +142,31 @@ def check(app, source, instances, name):
             differences = [k for k in before.keys() | after.keys() if before.get(k) != after.get(k)]
             if i != j or held != held_again or status != status_again or differences:
                 raise AssertionError(f"Repeat reset diverged at control {j}, fields {sorted(differences)}")
+        if name == "bed-bolt-05":
+            # The published rule advances the ratchet's lower bound as the tool turns.
+            joint = task.model.jnt("key::key_ratchet").id
+            coords = int(task.model.jnt_qposadr[joint])
+            root_view, slot = task._joint_view[joint]
+            limits = root_view.get_dof_limits()[0, slot].copy()
+            expected = task.model.jnt_range[joint] - task.model.qpos0[coords]
+            np.testing.assert_allclose(limits, expected, rtol=1e-7, atol=1e-8)
+            assert limits[0] > task.mechanism.initial_ranges[joint, 0] + 1e-5
+            q, v, u = (value.copy() for value in (task.data.qpos, task.data.qvel, task.data.ctrl))
+            task.cold_reset(q, v, u, task.data.time)
+            rebuilt, slot = task._joint_view[joint]
+            assert rebuilt is not root_view
+            np.testing.assert_array_equal(rebuilt.get_dof_limits()[0, slot], limits)
+            assert not task.mechanism.force_views
+            from task.RoboDojo.roboarc_lite.core.physics import MJCFPhysX
+
+            MJCFPhysX.step(task, u, substeps=1)
+            task.reset()
+            home, slot = task._joint_view[joint]
+            np.testing.assert_allclose(home.get_dof_limits()[0, slot], task.mechanism.initial_ranges[joint],
+                                       rtol=1e-7, atol=1e-8)
+            first_after_home = task.step(actions[0])
+            assert first_after_home["status"] == first[1][3]
+            assert fingerprints(task, None, solved=True) == first[1][1]
         if name == "cast-coil-05":
             q, v, u = (field.copy() for field in (task.data.qpos, task.data.qvel, task.data.ctrl))
             time = task.data.time

@@ -371,7 +371,16 @@ class MJCFPhysX:
         self._base_reset(qpos, qvel, ctrl, time)
         self._hook("before_solver_restart")
         self._publish_rigid_transforms()
+        # Tensor range updates (for example a moving ratchet stop) are not USD opinions.
+        # Keep the limits actually in force when replacing the articulation views.
+        limits = {root: view.get_dof_limits().copy() for root, view, *_ in self.arts}
         self._restart_solver(self.angular_friction is not None)
+        for root, view, *_ in self.arts:
+            if not np.array_equal(view.get_dof_limits(), limits[root]):
+                view.set_dof_limits(limits[root], self._idx)
+        if mechanism := getattr(self, "mechanism", None):
+            mechanism.force_views.clear()
+            mechanism.lock_force = 0.0
         # Task subclasses expose their own episode-level reset() signatures.
         MJCFPhysX.reset(self, qpos, qvel, ctrl, time)
         self._publish_rigid_transforms()
