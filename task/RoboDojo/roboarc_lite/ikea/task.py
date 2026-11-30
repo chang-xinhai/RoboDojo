@@ -90,6 +90,10 @@ class IkeaTask:
         # before returning it to a viewer or a camera, at the same physics time.
         if hasattr(self.engine, "sync_render"):
             self.sync_render()
+        return self.observe()
+
+    def close(self):
+        self.engine.close()
 
     def _support_probe(self, seconds=2.0):
         from .measurements import MeasurementFunctions

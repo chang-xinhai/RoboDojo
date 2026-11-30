@@ -135,6 +135,12 @@ app = SimulationApp({"headless": True})
 task = puzzle(instance, source, app)
 ```
 
+For IKEA assemblies, pass the prepared scene directory to both calls, for example
+`Path("/path/to/roboarc-lite-experiment/ikea/scenes/svallet")`. The registry selects the
+IKEA compiler and restores the released assembly state. `task.reset()` returns the initial
+observation, `task.step(row)` applies the published actuator order, and `task.close()`
+releases the physics engine.
+
 If a blanket scene was prepared with an earlier release, run the normal prepare command for its alias. Adding `--physics-only` installs or repairs the numerical dependency and reuses the existing visual assets. A runtime mismatch after Kit has imported Warp requires starting a fresh Python process. For each official blanket replay, `code_identity.json` records the imported Warp and Newton versions, the wheel and package hashes, the loaded native libraries and the Newton solver implementation.
 
 To check the public drive effort against the last solver substep, run the following on a prepared task. It samples live articulation tensors immediately before integration and checks the reported load against an independent evaluation of the released actuator. The control boundary also contains the integrated joint position and velocity.

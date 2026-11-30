@@ -24,10 +24,8 @@ def read_state(task):
     return fields
 
 
-def run(app, name, scenes, roboarc):
-    from task.RoboDojo.roboarc_lite.ikea.task import IkeaTask
-
-    task = IkeaTask(name, scenes, roboarc, app, textured_floor=False)
+def run(app, task_class, name, scenes, roboarc):
+    task = task_class(scenes / name, roboarc, app)
     actions = task.release.read_actions()[:192]
 
     def episode():
@@ -93,7 +91,7 @@ def run(app, name, scenes, roboarc):
             raise AssertionError(f"{name} retained a warning after returning home")
         print(f"{name} matched {len(fresh)} home observations and {len(expected)} repeated checkpoint observations.")
     finally:
-        task.engine.close()
+        task.close()
 
 
 if __name__ == "__main__":
@@ -103,9 +101,10 @@ if __name__ == "__main__":
     parser.add_argument("--roboarc", type=Path, required=True)
     args = parser.parse_args()
     scenes = args.scenes.resolve()
-    from scripts.roboarc_lite.dependencies import use_ikea_compiler
+    from task.RoboDojo.task_registry import load_task_class
 
-    use_ikea_compiler(scenes)
+    _, task_class = load_task_class("roboarc_lite")
+    task_class.prepare_runtime(scenes / args.task, args.roboarc)
     from isaacsim import SimulationApp
 
     app = SimulationApp(
@@ -119,7 +118,7 @@ if __name__ == "__main__":
         )
     )
     try:
-        run(app, args.task, scenes, args.roboarc.resolve())
+        run(app, task_class, args.task, scenes, args.roboarc.resolve())
     except BaseException:
         import traceback
 
