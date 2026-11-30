@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from scripts.roboarc_lite.dependencies import use_ikea_compiler
+from scripts.roboarc_lite.native.ikea import release_limits
 
 TASKS = ("ikea365", "kyrre", "stegesund", "svallet")
 
@@ -69,6 +70,9 @@ class ReleaseScene:
         if self.acts != tuple(self.binding["actuators"]):
             raise ValueError("Bound actuator order differs from compiled model")
         self.reference = self.package / "solution/trajectory.npz"
+        grader_args = release_limits(verifier)
+        self.max_rows = int(grader_args[grader_args.index("--max-rows") + 1])
 
     def read_actions(self, path=None):
-        return self.verifier.load_trajectory(str(path or self.reference), self.model.nu, self.model.opt.timestep)
+        return self.verifier.load_trajectory(str(path or self.reference), self.model.nu,
+                                             self.model.opt.timestep, max_rows=self.max_rows)

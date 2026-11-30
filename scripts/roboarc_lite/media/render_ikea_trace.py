@@ -22,6 +22,7 @@ def render(trace, out, scenes, roboarc, app, prefix):
     import numpy as np
     from scipy.spatial.transform import Rotation
 
+    from scripts.roboarc_lite.catalog import reference_for
     from scripts.roboarc_lite.media.capture import PhysXRecorder
     from task.RoboDojo.roboarc_lite.ikea.camera import frame_grid
     from task.RoboDojo.roboarc_lite.ikea.replay import dump
@@ -33,9 +34,10 @@ def render(trace, out, scenes, roboarc, app, prefix):
     if not result["complete_action_horizon"] and not prefix:
         raise ValueError("Use --diagnostic-prefix to render a partial validation trace")
     task = launch["task"].removeprefix("roboarc-").removesuffix("-i00")
-    env = IkeaTask(task, scenes, roboarc, app, textured_floor=True)
-    if launch["input_sha256"] != sha(env.release.reference):
+    _, reference = reference_for(task, roboarc)
+    if launch["input_sha256"] != reference["sha256"] or result.get("input_sha256", launch["input_sha256"]) != reference["sha256"]:
         raise ValueError("Published action archive differs from the recorded run")
+    env = IkeaTask(task, scenes, roboarc, app, textured_floor=True)
     if (
         launch["compiled_home_sha256"] != env.release.source_state_sha
         or launch["scene_binding_sha256"] != env.release.binding["scene_digest"]

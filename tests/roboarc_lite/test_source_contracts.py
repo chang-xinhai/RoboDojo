@@ -21,6 +21,28 @@ from task.RoboDojo.roboarc_lite.core.motors import ScalarMotors
 
 
 class ReplayProvenanceTest(unittest.TestCase):
+    def test_ikea_labels_and_parses_the_same_action_bytes(self):
+        from task.RoboDojo.roboarc_lite.ikea.replay import read_replay_actions
+
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder) / "published.npz"
+            copy = Path(folder) / "other.npz"
+            archive.write_bytes(b"published")
+            copy.write_bytes(archive.read_bytes())
+            expected = file_sha256(archive)
+            release = SimpleNamespace(name="svallet", reference=archive, read_actions=Path.read_bytes)
+            entry = {"reference": {"ikea-svallet": {"sha256": expected}}}
+            with patch("scripts.roboarc_lite.catalog.load_catalog", return_value=entry):
+                for path in (None, copy):
+                    actions, _, digest, label = read_replay_actions(release, path)
+                    self.assertEqual((actions, digest, label), (b"published", expected, "official_reference"))
+                copy.write_bytes(b"controller")
+                actions, _, digest, label = read_replay_actions(release, copy)
+                self.assertEqual((actions, digest, label), (b"controller", file_sha256(copy), "specified_trajectory"))
+                archive.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "Official reference hash differs"):
+                    read_replay_actions(release, None)
+
     def test_custom_archive_is_identified_independently_of_its_name(self):
         from scripts.roboarc_lite.media.render_reference import published_trajectory_hash, result_record
 

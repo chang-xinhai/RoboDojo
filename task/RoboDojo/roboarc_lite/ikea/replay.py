@@ -1,10 +1,12 @@
 """Replay an official bimanual IKEA trajectory in Isaac Sim and score measured PhysX state."""
 import argparse
 from contextlib import nullcontext
+import hashlib
 import json
 import os
 from pathlib import Path
 import sys
+from tempfile import NamedTemporaryFile
 import time
 
 
@@ -30,6 +32,26 @@ def finish_traces(trace, valid_rows):
                 trimmed.unlink(missing_ok=True)
 
 
+def read_replay_actions(source, specified):
+    """Score the same bytes that are identified in the launch and result records."""
+    from scripts.roboarc_lite.catalog import load_catalog
+
+    trajectory = Path(specified or source.reference)
+    expected = load_catalog()["reference"][f"ikea-{source.name}"]["sha256"]
+    digest = hashlib.sha256()
+    with trajectory.open("rb") as original, NamedTemporaryFile(suffix=".npz") as snapshot:
+        for chunk in iter(lambda: original.read(1024 * 1024), b""):
+            digest.update(chunk)
+            snapshot.write(chunk)
+        snapshot.flush()
+        actual = digest.hexdigest()
+        if specified is None and actual != expected:
+            raise ValueError(f"Official reference hash differs for ikea-{source.name}: {actual}")
+        actions = source.read_actions(Path(snapshot.name))
+    label = "official_reference" if actual == expected else "specified_trajectory"
+    return actions, trajectory, actual, label
+
+
 def run(args, app):
     import carb
     import numpy as np
@@ -40,7 +62,6 @@ def run(args, app):
 
     from ..core.contact_wrenches import ContactWrenchStream
     from .camera import frame_grid
-    from .source import file_sha
     from .task import IkeaTask
     out = args.out.resolve()
     out.mkdir(exist_ok=False,parents=True)
@@ -50,8 +71,7 @@ def run(args, app):
     env = IkeaTask(args.task, scene_root, args.roboarc, app, textured_floor=args.record)
     identity["model_compiler"] = model_compiler_identity()
     source = env.release
-    trajectory = args.trajectory or source.reference
-    actions = source.read_actions(trajectory)
+    actions, trajectory, input_sha, input_source = read_replay_actions(source, args.trajectory)
     rows = len(actions)
     limit = min(args.max_rows or rows, rows)
     settle = int(round(env.source_api.SETTLE_S / env.control_dt))
@@ -60,11 +80,12 @@ def run(args, app):
     begin = time.monotonic()
     details = dict(task=f"roboarc-ikea-{source.name}-i00", backend="Isaac Sim PhysX", seed=0,
                    target_gpu=os.environ.get("ROBOARC_ISAAC_GPU"), input_rows=rows, row_limit=limit, input_trajectory=str(trajectory),
-                   input_sha256=file_sha(trajectory), actuators=list(source.acts), physics_dt=env.control_dt/4,
+                   input_sha256=input_sha, source=input_source, actuators=list(source.acts), physics_dt=env.control_dt/4,
                    control_dt=env.control_dt, scene_binding_sha256=source.binding["scene_digest"],
                    compiled_home_sha256=source.source_state_sha, declared_home_sha256=source.binding["initial_state_sha256"],
                    camera_time_grid="release render_video.py: reset, ceil((rows+400)/750), end of final 1s hold",
-                   cameras=env.cameras, selected_condition="official source action replay", capture=bool(args.record),
+                   cameras=env.cameras, selected_condition=("official source action replay" if input_source == "official_reference"
+                                                            else "specified action replay"), capture=bool(args.record),
                    usd_publication="camera_samples" if args.ikea_sampled_usd else "every_physics_step")
     kit = carb.settings.get_settings()
     details["kit_settings"] = {name: kit.get(name) for name in (
@@ -128,7 +149,7 @@ def run(args, app):
                 stop=stop,grade=verdict,sim_time_s=float(env.data.time),end=end,settled=settled,
                 weld_events=env.weld_events,wall_s=time.monotonic()-begin,
                 slew_clamped_control_ticks=env.referenced_grader.slewed_ticks)
-    report.update(source="official_reference" if args.trajectory is None else "specified_trajectory",
+    report.update(source=input_source, input_sha256=input_sha,
                   success=verdict, steps=physically_completed, sim_time=report["sim_time_s"])
     identity["upstream_source"] = source_identity(args.roboarc, f"ikea-{source.name}", source)
     identity["loaded_runtime_files"] = loaded_files(repo, identity)
