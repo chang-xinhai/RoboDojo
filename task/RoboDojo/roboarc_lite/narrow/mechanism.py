@@ -34,6 +34,8 @@ class NarrowPassageAdapter:
         """Give the four Robotiq 2F-85 pad boxes their measured normal force response."""
         from pxr import PhysxSchema, UsdPhysics, UsdShade
 
+        if self.variation == "hedgehog_in_cage_cast_cage":
+            env.sim.get_physics_context().set_solver_type("PGS")
         self.pad_geom_names = []
         for geom_id, path in env.author.shapes.items():
             name = env.model.geom(geom_id).name
@@ -61,6 +63,12 @@ class NarrowPassageAdapter:
         self.priority_materials = apply_robotiq_priority(env)
         self.collision_hulls = preserve_task_hulls(env)
 
+    def finalize_contact_shapes(self, env):
+        if self.variation == "hedgehog_in_cage_cast_cage":
+            from .hulls import use_cast_cage_surfaces
+
+            self.static_cage_meshes = use_cast_cage_surfaces(env)
+
     def augment_state(self, env, state):
         # This is the same PhysX-derived state the engine will give to TaskDefinition.update.
         self.state = state
@@ -82,6 +90,9 @@ class NarrowPassageAdapter:
             "variation": self.variation,
             "frame": "world (Z up), metre, radian, quaternion wxyz",
         }
+        if self.variation == "hedgehog_in_cage_cast_cage":
+            description["narrow_mechanism"]["static_cage_meshes"] = self.static_cage_meshes
+            description["narrow_mechanism"]["solver"] = env.sim.get_physics_context().get_solver_type()
         return description
 
     def observe(self, env, obs):

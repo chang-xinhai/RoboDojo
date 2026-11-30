@@ -1,8 +1,17 @@
 """Preserve the source convex collision envelopes of the released narrow-passage puzzle pieces."""
 
 import numpy as np
-from pxr import Gf, PhysxSchema, Sdf, UsdGeom, Vt
+from pxr import Gf, PhysxSchema, Sdf, UsdGeom, UsdPhysics, Vt
 from scipy.spatial import ConvexHull
+
+
+def _outward_faces(points):
+    hull = ConvexHull(points)
+    faces = hull.simplices.copy()
+    a, b, c = points[faces].transpose(1, 0, 2)
+    inward = np.einsum("ij,ij->i", np.cross(b - a, c - a), hull.equations[:, :3]) < 0
+    faces[inward] = faces[inward, ::-1]
+    return faces
 
 
 def _write(mesh, points, center_cells):
@@ -14,11 +23,7 @@ def _write(mesh, points, center_cells):
         PhysxSchema.PhysxConvexHullCollisionAPI.Apply(mesh.GetPrim()).CreateMinThicknessAttr(0.001)
     span = (0.5 if center_cells else 1.0) / np.ptp(points, axis=0)
     scale = np.exp2(np.ceil(np.log2(span)))
-    hull = ConvexHull(points)
-    faces = hull.simplices.copy()
-    a, b, c = points[faces].transpose(1, 0, 2)
-    inward = np.einsum("ij,ij->i", np.cross(b - a, c - a), hull.equations[:, :3]) < 0
-    faces[inward] = faces[inward, ::-1]
+    faces = _outward_faces(points)
     mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(np.ascontiguousarray(points * scale, dtype=np.float32)))
     mesh.GetFaceVertexCountsAttr().Set([3] * len(faces))
     mesh.GetFaceVertexIndicesAttr().Set(Vt.IntArray.FromNumpy(np.ascontiguousarray(faces.ravel(), dtype=np.int32)))
@@ -148,3 +153,28 @@ def preserve_task_hulls(env):
         if len(paths) > 1:
             author.shape_parts[gid] = tuple(paths)
     return records
+
+
+def use_cast_cage_surfaces(env):
+    """Use the original outward faces of the world-fixed cage in PhysX narrow phase."""
+    model, author = env.model, env.author
+    cage = int(model.body("hedgehog_cage::cage").id)
+    if author.owner[cage] in author.rigid:
+        raise ValueError("The release cast cage must be world-fixed")
+    count = 0
+    for path, geom in author.shape_ids.items():
+        if int(model.geom_bodyid[geom]) != cage:
+            continue
+        prim = env.stage.GetPrimAtPath(path)
+        if not prim.IsA(UsdGeom.Mesh) or not UsdPhysics.CollisionAPI(prim).GetCollisionEnabledAttr().Get():
+            continue
+        mesh = UsdGeom.Mesh(prim)
+        points = np.asarray(mesh.GetPointsAttr().Get(), dtype=np.float32)
+        faces = _outward_faces(points)
+        mesh.GetFaceVertexCountsAttr().Set([3] * len(faces))
+        mesh.GetFaceVertexIndicesAttr().Set(Vt.IntArray.FromNumpy(np.ascontiguousarray(faces.ravel(), dtype=np.int32)))
+        UsdPhysics.MeshCollisionAPI.Apply(prim).GetApproximationAttr().Set("none")
+        count += 1
+    if not count:
+        raise ValueError("The cast cage has no physical meshes")
+    return count
