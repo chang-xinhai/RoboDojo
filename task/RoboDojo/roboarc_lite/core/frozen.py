@@ -64,6 +64,10 @@ class FrozenPhysXTask(MJCFPhysX):
             from ..deformable import make_adapter
 
             adapter = make_adapter(self.instance_dir)
+            if adapter is None and cfg["task_id"] == "clock_assembling":
+                from ..rigid.clock_winding import WindingArm
+
+                adapter = WindingArm()
         w = self.source_world
         self.contact_window = SourceContactWindow(w.model)
         self.operator = protocol.Session.__new__(protocol.Session)
