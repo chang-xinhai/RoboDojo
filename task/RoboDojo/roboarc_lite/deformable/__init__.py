@@ -70,6 +70,12 @@ class DeformableAdapter:
         for c in self.cloths:
             c.initialize(env)
 
+    def finalize_contact_shapes(self, env):
+        if self.folder.name == "orbits-01-i01":
+            from .object_contact import apply_orbits_object_contact
+
+            self.orbits_normal_response = apply_orbits_object_contact(env)
+
     def before_solver_restart(self, env):
         if self.rope_contact is not None:
             self.rope_contact.reset()
@@ -107,6 +113,8 @@ class DeformableAdapter:
             c._publish(c.cloth.vertices())
 
     def describe(self, env, desc):
+        if getattr(self, "orbits_normal_response", None):
+            desc["orbits_object_contact"] = self.orbits_normal_response
         if getattr(self, "priority_material", None):
             desc["source_material_priority"] = self.priority_material
         if self.folder.name == "fiber-bundling-09-i01":
