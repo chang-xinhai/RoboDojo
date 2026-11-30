@@ -15,6 +15,21 @@ def dump(path, obj):
     tmp.replace(path)
 
 
+def finish_traces(trace, valid_rows):
+    import numpy as np
+
+    for array in trace.values():
+        array.flush()
+        if valid_rows < len(array):
+            path = Path(array.filename)
+            trimmed = path.with_suffix(".trimmed.npy")
+            try:
+                np.save(trimmed, array[:valid_rows], allow_pickle=False)
+                trimmed.replace(path)
+            finally:
+                trimmed.unlink(missing_ok=True)
+
+
 def run(args, app):
     import carb
     import numpy as np
@@ -57,8 +72,9 @@ def run(args, app):
     )}
     dump(out/"launch.json",details)
     trace = {}
+    capacity = 1 + limit + (settle if limit == rows else 0)
     for name,width in (("qpos",env.model.nq),("qvel",env.model.nv),("applied",env.model.nu)):
-        trace[name]=np.lib.format.open_memmap(out/(name+".npy"),mode="w+",dtype=np.float64,shape=(1+limit+settle,width))
+        trace[name]=np.lib.format.open_memmap(out/(name+".npy"),mode="w+",dtype=np.float64,shape=(capacity,width))
     def record(row):
         trace["qpos"][row]=env.data.qpos
         trace["qvel"][row]=env.data.qvel
@@ -103,11 +119,12 @@ def run(args, app):
             stop="requested_prefix"
         if physically_completed<rows and physically_completed not in sampled:
             observe_frame()
-    for arr in trace.values():arr.flush()
+    valid_rows = 1 + physically_completed + (settle if settled is not None else 0)
+    finish_traces(trace, valid_rows)
     verdict=None if settled is None else bool(end["success"] and settled["success"])
     if env.validity.breakdown:verdict=False
     report=dict(complete_action_horizon=physically_completed==rows,action_rows_executed=physically_completed,
-                expected_action_rows=rows,trace_rows_valid=1+physically_completed+(settle if settled else 0),
+                expected_action_rows=rows,trace_rows_valid=valid_rows,
                 stop=stop,grade=verdict,sim_time_s=float(env.data.time),end=end,settled=settled,
                 weld_events=env.weld_events,wall_s=time.monotonic()-begin,
                 slew_clamped_control_ticks=env.referenced_grader.slewed_ticks)

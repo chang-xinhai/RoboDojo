@@ -19,6 +19,22 @@ from scripts.roboarc_lite.media.selection import evidence_error
 from task.RoboDojo.roboarc_lite.core.motors import ScalarMotors
 
 
+class IkeaTraceTest(unittest.TestCase):
+    def test_early_stop_exports_only_recorded_rows(self):
+        from task.RoboDojo.roboarc_lite.ikea.replay import finish_traces
+
+        with tempfile.TemporaryDirectory() as folder:
+            trace = {}
+            for name, width in (("qpos", 3), ("qvel", 2), ("applied", 1)):
+                data = np.lib.format.open_memmap(Path(folder) / (name + ".npy"), mode="w+",
+                                                 dtype=np.float64, shape=(9, width))
+                data[:4] = np.arange(4)[:, None]
+                trace[name] = data
+            finish_traces(trace, 4)
+            for name, source in trace.items():
+                np.testing.assert_array_equal(np.load(Path(folder) / (name + ".npy")), source[:4])
+
+
 class CompilerIdentityTest(unittest.TestCase):
     def test_importing_ikea_task_preserves_compiler_selection(self):
         command = (
