@@ -7,7 +7,8 @@ class roboarc_lite:
     @staticmethod
     def prepare_runtime(instance_dir, roboarc_root):
         from scripts.roboarc_lite.cloth_runtime import prepare_cloth_runtime
-        from scripts.roboarc_lite.dependencies import use_model_compiler
+        from scripts.roboarc_lite.dependencies import use_geometry_dependencies, use_model_compiler
+        use_geometry_dependencies(instance_dir)
         use_model_compiler(instance_dir)
         return prepare_cloth_runtime(instance_dir, roboarc_root)
 

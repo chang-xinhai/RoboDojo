@@ -38,6 +38,42 @@ def dependencies_for(task):
     return ()
 
 
+def use_geometry_dependencies(instance_dir):
+    """Select the prepared scene-generator packages for the public registry and replay."""
+    instance = Path(instance_dir).resolve()
+    base = instance.parent.parent / "source-geometry"
+    packages = {
+        name: base / name for name in dependencies_for(instance.name.removesuffix("-i01"))
+        if name != "warp" and (base / name).is_dir()
+    }
+    # trimesh can import fcl while its own package is being initialized.
+    for package in packages.values():
+        if str(package) not in sys.path[:1]:
+            if str(package) in sys.path:
+                sys.path.remove(str(package))
+            sys.path.insert(0, str(package))
+    for name, package in packages.items():
+        selected = package / name / "__init__.py"
+        if not selected.is_file():
+            raise RuntimeError(f"Repair the prepared geometry package at {package}")
+        module = importlib.import_module(name)
+        loaded = Path(module.__file__).resolve()
+        if loaded != selected.resolve():
+            # Separate preparations of the same release can coexist in one process.
+            # Compare source, package data and native libraries across the two layouts.
+            for file in package.rglob("*"):
+                relative = file.relative_to(package)
+                if (not file.is_file() or "__pycache__" in relative.parts
+                        or relative.parts[0].endswith(".dist-info")):
+                    continue
+                other = loaded.parent.parent / relative
+                if not other.is_file() or other.read_bytes() != file.read_bytes():
+                    raise RuntimeError(
+                        f"Loaded {name} at {loaded} differs from the prepared package at {package}. "
+                        "Call roboarc_lite.prepare_runtime before importing geometry libraries or starting Kit."
+                    )
+
+
 def verify_warp_layout(folder):
     """Verify the complete Python-independent Linux wheel installed by prepare."""
     manifest = folder / "warp_lang-1.18.0.dist-info" / "RECORD"

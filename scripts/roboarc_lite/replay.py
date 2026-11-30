@@ -16,7 +16,7 @@ import traceback
 import zipfile
 
 from scripts.roboarc_lite.catalog import file_sha256, load_catalog, puzzle_files, reference_for, verify_puzzle
-from scripts.roboarc_lite.dependencies import MJCF_SHA256, dependencies_for, mapped_model_compilers, use_model_compiler
+from scripts.roboarc_lite.dependencies import MJCF_SHA256, mapped_model_compilers
 from scripts.roboarc_lite.media.capture import reference_stride
 from scripts.roboarc_lite.source_identity import source_identity
 
@@ -153,10 +153,6 @@ def execute(args, checkout=None):
 
     root = Path(__file__).resolve().parents[2]
     source = args.roboarc.resolve()
-    for dependency in dependencies_for(args.task):
-        extra = args.instances.resolve().parent / "source-geometry" / dependency
-        if extra.is_dir():
-            sys.path.insert(0, str(extra))
     studio = args.instances.resolve().parent / "studio"
     if studio.is_dir():
         os.environ.setdefault("TOPOGYM_VISUAL_ASSET_ROOT", str(studio))
@@ -245,10 +241,9 @@ def execute(args, checkout=None):
         shader_cache = Path(directory).resolve()
         shader_cache.mkdir(parents=True, exist_ok=True)
         extra_args.append(f"--/rtx/shaderDb/driverShaderCachePath={shader_cache}")
-    from scripts.roboarc_lite.cloth_runtime import prepare_cloth_runtime
+    from task.RoboDojo.tasks.roboarc_lite import roboarc_lite
     try:
-        use_model_compiler(instance)
-        prepare_cloth_runtime(instance, source)
+        roboarc_lite.prepare_runtime(instance, source)
     except (OSError, ValueError, RuntimeError):
         (out / "error.txt").write_text(traceback.format_exc())
         raise

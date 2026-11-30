@@ -119,7 +119,7 @@ PYTHONPATH=".:${PYTHONPATH:-}" "$ISAAC_PYTHON" tests/roboarc_lite/check_episode_
   --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances"
 ```
 
-The replay command loads the prepared Warp package before Isaac Kit starts. For direct blanket construction through the registry, use a fresh Python process and perform the same preparation before importing Isaac. The other puzzle classes accept this call as well.
+The replay command loads each puzzle’s prepared scene compiler and geometry packages before Isaac Kit starts. When constructing a puzzle through the task registry, call the same preparation in a fresh Python process before importing Isaac. The three blanket tasks also load their prepared Warp runtime here.
 
 ```python
 from pathlib import Path

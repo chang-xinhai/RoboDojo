@@ -4,6 +4,8 @@ from hashlib import sha256
 import json
 import mmap
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -43,6 +45,37 @@ class CompilerIdentityTest(unittest.TestCase):
                 with self.subTest(mappings=mappings):
                     self.assertEqual(evidence_error(root, requirement) is None, accepted)
                     self.assertIsNone(evidence_error(root, {}))
+
+
+class GeometryPreparationTest(unittest.TestCase):
+    def test_registry_selects_both_geometry_packages_and_detects_preloaded_changes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for preparation in ("first", "second"):
+                for name in ("fcl", "trimesh"):
+                    folder = root / preparation / "source-geometry" / name / name
+                    folder.mkdir(parents=True)
+                    (folder / "__init__.py").write_text("import fcl\n" if name == "trimesh" else "")
+                    (folder / "data.bin").write_bytes(b"frozen geometry")
+            code = """from pathlib import Path
+import sys
+from scripts.roboarc_lite.dependencies import use_geometry_dependencies
+
+root = Path(sys.argv[1])
+for name in ("first", "second"):
+    use_geometry_dependencies(root / name / "instances/orbits-01-i01")
+    for module in ("trimesh", "fcl"):
+        assert Path(sys.modules[module].__file__).is_relative_to(root / "first/source-geometry")
+file = root / "second/source-geometry/trimesh/trimesh/data.bin"
+file.write_bytes(b"changed geometry")
+try:
+    use_geometry_dependencies(root / "second/instances/orbits-01-i01")
+except RuntimeError as exc:
+    assert "trimesh" in str(exc)
+else:
+    raise AssertionError("Accepted a preloaded geometry package with different data")
+"""
+            subprocess.run([sys.executable, "-c", code, temporary], check=True)
 
 
 class SceneBindingTest(unittest.TestCase):
