@@ -151,9 +151,8 @@ class BallSprings:
                 damping[0, target_dofs] = m.dof_damping[source_dofs]
                 view.set_dof_dampings(np.ascontiguousarray(damping, np.float32), env._idx)
 
-            from topogym.world.mujoco.world import MujocoWorld
-            self.plastic = MujocoWorld._plastic_joints(env.source_world, plastic)
-            env.source_world._plastic = self.plastic
+            # The source model already holds the public birth's plastic rest orientations.
+            self.plastic = env.source_world._plastic
     def step(self, env):
         import mujoco
         from topogym.world.mujoco.world import MujocoWorld

@@ -42,6 +42,12 @@ class FrozenPhysXTask(MJCFPhysX):
         self.aloha_pad_response = self.aloha_robot and (self.condition_task_hulls or cfg["task_id"] == "cast_coil")
         self._camera_spec = OmegaConf.to_container(load_scene_config(SimulatorConfig(**cfg)).env.cameras, resolve=True)
         self._settle = int(cfg.get("reset_physics_steps", 0))
+        if cfg["task_id"] == "wire_splicing" and self.instance.get("state_sha") == "3f36d852dfc7bc65":
+            # The released instance generates its public birth by settling 600 ticks.
+            # This zero-action archive includes the plastic joints' loaded spring orientations.
+            birth = Path(__file__).resolve().parents[1] / "deformable" / "wire_splicing_01_birth.npz"
+            cfg["mujoco_settled_state"] = str(birth)
+            self._settle = 0
         cfg.update(enable_rgb=False, enable_depth=False, reset_physics_steps=0)
         sys.path.insert(0, str(self.roboarc_root / "scripts/roboarc/shared"))
         import rcb_topogym as protocol
