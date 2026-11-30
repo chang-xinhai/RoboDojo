@@ -63,6 +63,62 @@ def check_rope_surfaces(task, loaded):
         np.testing.assert_allclose(sdk, nominal, rtol=1e-6)
 
 
+def check_blanket_friction(task, refresh):
+    """At the measured SDK pose, independently rebuild the four source friction rows."""
+    import mujoco
+
+    m = task.model
+    source = mujoco.MjData(m)
+    source.qpos[:] = task.data.qpos
+    source.qvel[:] = task.data.qvel
+    source.ctrl[:] = task._motor_controls
+    mujoco.mj_forward(m, source)
+    mass = np.empty((m.nv, m.nv))
+    mujoco.mj_fullM(m, source, mass)
+    # The source engine assembles its signed passive and actuator derivatives
+    # within implicitfast. Stepping this scratch MjData leaves the SDK scene at rest.
+    mujoco.mj_step(m, source)
+    derivative = np.empty_like(mass)
+    mujoco.mju_sparse2dense(derivative, source.qDeriv, m.D_rownnz, m.D_rowadr, m.D_colind)
+    inverse = np.linalg.inv(mass).diagonal()
+    implicit_inverse = np.linalg.inv(mass - task.sub_dt * derivative).diagonal()
+    checked = []
+    for drive in task.adapter.dry_friction:
+        if refresh:
+            # Stage the next substep at this measured pose without advancing the clock.
+            drive.update()
+        for name, row in drive.readback().items():
+            j = m.joint(name).id
+            dof = m.jnt_dofadr[j]
+            h, w, pv = task.sub_dt, inverse[dof], m.dof_damping[dof]
+            d0, dmax = m.dof_solimp[dof, :2]
+            p = w / implicit_inverse[dof]
+            factor = 1 - h * 2 / (dmax * max(m.dof_solref[dof, 0], 2*h) * p)
+            assert row["source_diagexact"]
+            np.testing.assert_allclose(row["inverse_joint_inertia"], w, rtol=3e-6)
+            np.testing.assert_allclose(row["sdk_drive_damping_nms_per_rad"], p*d0/(h*w*(1-d0)), rtol=3e-6)
+            np.testing.assert_allclose(row["sdk_target_velocity_rad_s"], factor*task.data.qvel[dof], atol=1e-7)
+            np.testing.assert_allclose(row["sdk_force_limit_nm"], m.dof_frictionloss[dof], rtol=1e-6)
+            np.testing.assert_allclose(row["sdk_friction_static_dynamic_viscous"], [0, 0, pv], rtol=1e-6)
+            checked.append(name)
+    assert set(checked) == {f"{hand}/{joint}" for hand in ("left", "right") for joint in ("shoulder", "elbow")}
+
+
+def dirty_blanket_friction(task):
+    for drive in task.adapter.dry_friction:
+        view, slots = drive.view, drive.slots
+        for get, set_value in [
+            (view.get_dof_dampings, view.set_dof_dampings),
+            (view.get_dof_max_forces, view.set_dof_max_forces),
+            (view.get_dof_velocity_targets, view.set_dof_velocity_targets),
+            (view.get_dof_friction_properties, view.set_dof_friction_properties),
+        ]:
+            values = get().copy()
+            values[0, slots] = 0.25
+            set_value(values, task._idx)
+            np.testing.assert_array_equal(get()[0, slots], values[0, slots])
+
+
 def fingerprints(task, cloth, solved=False):
     """Hash actual fields separately to identify the first divergent control and quantity."""
     d = task.data
@@ -114,6 +170,9 @@ def episode(task, actions):
         check_rope_surfaces(task, loaded=False)
     cloth = next(iter(getattr(task.adapter, "cloths", ())), None)
 
+    if cloth:
+        check_blanket_friction(task, refresh=False)
+
     def sample(row, observation):
         active = set(cloth.cloth.pins) if cloth else set(observation["active_grasp_welds"])
         return row, fingerprints(task, cloth, solved=row > 0), active, observation["status"]
@@ -123,6 +182,8 @@ def episode(task, actions):
         observation = task.step(command)
         if rope and row == len(actions):
             check_rope_surfaces(task, loaded=True)
+        if cloth and row == len(actions):
+            check_blanket_friction(task, refresh=True)
         yield sample(row, observation)
 
 
@@ -138,6 +199,7 @@ def check(app, source, instances, name):
     try:
         first = list(episode(task, actions))
         if name == "blanket-fold-01":
+            dirty_blanket_friction(task)
             sheet = task.adapter.cloths[0].cloth
             previous = sheet.solver.particle_q_prev.numpy().astype(np.float64) + sheet.origin
             moved = float(np.linalg.norm(previous - sheet.birth, axis=1).max())

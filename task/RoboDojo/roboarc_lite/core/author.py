@@ -55,7 +55,7 @@ class Author:
         self.conditioned_hulls = {}
         from .motors import ScalarMotors
 
-        self.motors = ScalarMotors(m)
+        self.motors = ScalarMotors(m, explicit_position_hinges=getattr(env.adapter, "explicit_position_hinges", False))
         self.source_sleep_enabled = bool(m.opt.enableflags & int(mujoco.mjtEnableBit.mjENBL_SLEEP))
         self.owners_of_root = defaultdict(list)
         self.anchored_bases = {}

@@ -5,7 +5,7 @@ import numpy as np
 
 
 class ScalarMotors:
-    def __init__(self, model):
+    def __init__(self, model, *, explicit_position_hinges=False):
         self.model = m = model
         self.servos = np.full(m.njnt, -1, dtype=int)
         self.explicit = {}
@@ -46,6 +46,8 @@ class ScalarMotors:
                 and m.jnt_stiffness[j] == 0
                 and kp > 0
                 and kv >= 0
+                # The explicit path samples a pure position motor at the start of the step.
+                and not (explicit_position_hinges and kv == 0 and m.jnt_type[j] == mujoco.mjtJoint.mjJNT_HINGE)
                 and limits[0] == -limits[1]
             ):
                 self.servos[j] = i

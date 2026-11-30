@@ -158,6 +158,34 @@ class DeformableAdapter:
         return obs
 
 
+class BlanketAdapter(DeformableAdapter):
+    explicit_position_hinges = True
+
+    def author(self, env):
+        super().author(env)
+        env.sim.get_physics_context().set_solver_type("PGS")
+
+    def initialize(self, env):
+        from ..core.joint_friction import bounded_friction_drives
+
+        super().initialize(env)
+        # A repeated reset creates new PhysX articulation views.
+        self.dry_friction = bounded_friction_drives(env)
+
+    def before_substep(self, env):
+        super().before_substep(env)
+        for drive in self.dry_friction:
+            drive.update()
+
+    def describe(self, env, desc):
+        super().describe(env, desc)
+        desc["blanket_robot_drives"] = {
+            "solver": env.sim.get_physics_context().get_solver_type(),
+            "joints": {name: row for drive in self.dry_friction for name, row in drive.readback().items()},
+        }
+        return desc
+
+
 class FiberBundlingAdapter(DeformableAdapter):
     def initialize(self, env):
         from .fiber_touch import FiberPadTouch
@@ -178,6 +206,8 @@ class FiberBundlingAdapter(DeformableAdapter):
 def make_adapter(instance_dir):
     path = Path(instance_dir)
     base = path.name.removesuffix("-i01")
+    if base in BASES and base.startswith("blanket-"):
+        return BlanketAdapter(path)
     if base == "fiber-bundling-09":
         return FiberBundlingAdapter(path)
     return DeformableAdapter(path) if base in BASES else None
