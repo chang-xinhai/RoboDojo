@@ -15,6 +15,12 @@ def evidence_error(target, requirement):
         required = requirement.get("required_physics_sha256")
         if required is not None and identity.get("sha256") != required:
             return "physical source tree SHA-256"
+        compiler = requirement.get("required_model_compiler_sha256")
+        if compiler is not None:
+            receipt = identity.get("model_compiler")
+            mappings = receipt.get("mapped_libraries") if isinstance(receipt, dict) else None
+            if not isinstance(mappings, dict) or not mappings or any(digest != compiler for digest in mappings.values()):
+                return "mapped native MJCF compiler SHA-256"
         for filename, sha in requirement.get("required_source_files", {}).items():
             if identity.get("files", {}).get(filename) != sha:
                 return filename

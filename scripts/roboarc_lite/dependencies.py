@@ -7,6 +7,7 @@ import fcntl
 import hashlib
 import importlib
 import io
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -85,6 +86,31 @@ def verify_mujoco_layout(folder):
                 raise ValueError(f"Incorrect released MJCF compiler file {folder / name}")
 
 
+def mapped_model_compilers():
+    """Hash the actual Linux library mappings, retaining unverifiable entries as null."""
+    maps = Path("/proc/self/maps")
+    if not maps.exists():
+        return None
+    libraries = {}
+    for line in maps.read_text().splitlines():
+        fields = line.split(maxsplit=5)
+        if len(fields) != 6:
+            continue
+        path = Path(fields[5])
+        if not path.name.startswith("libmujoco.so") or str(path) in libraries:
+            continue
+        device = tuple(int(part, 16) for part in fields[3].split(":"))
+        libraries[str(path)] = None
+        try:
+            with path.open("rb") as stream:
+                stat = os.fstat(stream.fileno())
+                if stat.st_ino == int(fields[4]) and (os.major(stat.st_dev), os.minor(stat.st_dev)) == device:
+                    libraries[str(path)] = hashlib.file_digest(stream, "sha256").hexdigest()
+        except (FileNotFoundError, PermissionError):
+            pass
+    return libraries
+
+
 def use_model_compiler(instance_dir):
     """Select the released native MJCF compiler before Kit or a task imports MuJoCo."""
     base = Path(instance_dir).resolve().parent.parent
@@ -107,11 +133,14 @@ def use_model_compiler(instance_dir):
         loaded = importlib.import_module("mujoco")
         if Path(loaded.__file__).resolve() != (package / "mujoco" / "__init__.py").resolve():
             existing = Path(loaded.__file__).parent / MJCF_LIBRARY
-            if existing.is_file() and loaded.mj_versionString() == "3.14.0":
-                with existing.open("rb") as stream:
-                    if hashlib.file_digest(stream, "sha256").hexdigest() == MJCF_SHA256:
-                        return
-            raise RuntimeError("Call roboarc_lite.prepare_runtime before importing MuJoCo or starting Kit")
+            if not existing.is_file() or loaded.mj_versionString() != "3.14.0":
+                raise RuntimeError("Call roboarc_lite.prepare_runtime before importing MuJoCo or starting Kit")
+            with existing.open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != MJCF_SHA256:
+                    raise RuntimeError("Call roboarc_lite.prepare_runtime before importing MuJoCo or starting Kit")
+        libraries = mapped_model_compilers()
+        if libraries is not None and set(libraries.values()) != {MJCF_SHA256}:
+            raise RuntimeError(f"The loaded native MJCF compiler differs from the released library: {libraries}")
 
 
 def _prepare_dependency(name, root, container):

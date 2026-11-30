@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import json
+import mmap
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -11,7 +12,37 @@ import mujoco
 import numpy as np
 
 from scripts.roboarc_lite.catalog import file_sha256, puzzle_files, verify_puzzle
+from scripts.roboarc_lite.dependencies import mapped_model_compilers
+from scripts.roboarc_lite.media.selection import evidence_error
 from task.RoboDojo.roboarc_lite.core.motors import ScalarMotors
+
+
+class CompilerIdentityTest(unittest.TestCase):
+    @unittest.skipUnless(Path("/proc/self/maps").is_file(), "Linux library mapping metadata")
+    def test_replaced_library_cannot_attest_to_the_loaded_inode(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "libmujoco.so.test"
+            path.write_bytes(b"original compiler")
+            with path.open("rb") as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ):
+                self.assertEqual(mapped_model_compilers()[str(path)], file_sha256(path))
+                replacement = path.with_suffix(".replacement")
+                replacement.write_bytes(b"different compiler")
+                replacement.replace(path)
+                self.assertIsNone(mapped_model_compilers()[str(path) + " (deleted)"])
+
+    def test_selection_uses_all_mapped_libraries(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            wanted = "12" * 32
+            requirement = {"required_model_compiler_sha256": wanted}
+            for mappings, accepted in [({}, False), ({"a": None}, False), ({"a": wanted, "b": "34" * 32}, False),
+                                       ({"a": wanted}, True)]:
+                (root / "code_identity.json").write_text(json.dumps({"model_compiler": {
+                    "packaged_library_sha256": wanted, "mapped_libraries": mappings,
+                }}))
+                with self.subTest(mappings=mappings):
+                    self.assertEqual(evidence_error(root, requirement) is None, accepted)
+                    self.assertIsNone(evidence_error(root, {}))
 
 
 class SceneBindingTest(unittest.TestCase):
