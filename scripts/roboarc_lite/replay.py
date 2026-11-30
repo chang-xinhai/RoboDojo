@@ -16,7 +16,7 @@ import traceback
 import zipfile
 
 from scripts.roboarc_lite.catalog import file_sha256, load_catalog, puzzle_files, reference_for, verify_puzzle
-from scripts.roboarc_lite.dependencies import dependencies_for
+from scripts.roboarc_lite.dependencies import MJCF_SHA256, dependencies_for, use_model_compiler
 from scripts.roboarc_lite.media.capture import reference_stride
 from scripts.roboarc_lite.source_identity import source_identity
 
@@ -118,6 +118,15 @@ def model_compiler_identity():
     library = Path(mujoco.__file__).parent / f"libmujoco.so.{version}"
     if library.is_file():
         result["packaged_library_sha256"] = file_sha256(library)
+    maps = Path("/proc/self/maps")
+    if maps.is_file():
+        libraries = {
+            Path(fields[5])
+            for line in maps.read_text().splitlines()
+            if len(fields := line.split(maxsplit=5)) == 6 and Path(fields[5]).name.startswith("libmujoco.so")
+        }
+        result["mapped_libraries"] = {str(path): file_sha256(path) for path in sorted(libraries) if path.is_file()}
+        result["matches_released_library"] = set(result["mapped_libraries"].values()) == {MJCF_SHA256}
     return result
 
 
@@ -243,6 +252,7 @@ def execute(args, checkout=None):
         extra_args.append(f"--/rtx/shaderDb/driverShaderCachePath={shader_cache}")
     from scripts.roboarc_lite.cloth_runtime import prepare_cloth_runtime
     try:
+        use_model_compiler(instance)
         prepare_cloth_runtime(instance, source)
     except (OSError, ValueError, RuntimeError):
         (out / "error.txt").write_text(traceback.format_exc())
