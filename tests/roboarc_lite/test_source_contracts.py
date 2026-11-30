@@ -20,6 +20,13 @@ from task.RoboDojo.roboarc_lite.core.motors import ScalarMotors
 
 
 class CompilerIdentityTest(unittest.TestCase):
+    def test_importing_ikea_task_preserves_compiler_selection(self):
+        command = (
+            "import sys; from task.RoboDojo.roboarc_lite.ikea.task import IkeaTask; "
+            "assert 'mujoco' not in sys.modules"
+        )
+        subprocess.run([sys.executable, "-c", command], check=True)
+
     @unittest.skipUnless(Path("/proc/self/maps").is_file(), "Linux library mapping metadata")
     def test_replaced_library_cannot_attest_to_the_loaded_inode(self):
         with tempfile.TemporaryDirectory() as temporary:

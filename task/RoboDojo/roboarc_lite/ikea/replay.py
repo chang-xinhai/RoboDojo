@@ -155,8 +155,9 @@ def main():
     workers = environment_integer("ROBOARC_KIT_THREADS", 16, 1)
     device = environment_integer("ROBOARC_ISAAC_GPU", None, 0)
     physics_device = environment_integer("ROBOARC_PHYSICS_GPU", device, 0)
-    source_python=(a.scenes or (a.instances.parent/"ikea/scenes")).resolve().parent/"source-python"
-    if source_python.is_dir():sys.path.insert(0,str(source_python))
+    from scripts.roboarc_lite.dependencies import use_ikea_compiler
+
+    use_ikea_compiler(a.scenes or (a.instances.parent / "ikea/scenes"))
     from isaacsim import SimulationApp
     config=dict(headless=True,width=512,height=288,multi_gpu=False,create_new_stage=False,
                 disable_viewport_updates=True,limit_cpu_threads=workers,

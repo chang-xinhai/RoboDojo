@@ -7,15 +7,16 @@ from pathlib import Path
 
 import numpy as np
 
-from .camera import camera_description
-from .measurements import Contacts, MeasuredData, MeasurementFunctions
 from .source import ReleaseScene
-from ..core.contact_window import SourceContactWindow
 
 
 class IkeaTask:
     def __init__(self, name, scenes, roboarc, app, engine_factory=None, textured_floor=True):
         release = ReleaseScene(name, scenes, roboarc)
+        from ..core.contact_window import SourceContactWindow
+        from .camera import camera_description
+        from .measurements import MeasuredData, MeasurementFunctions
+
         self.release = release
         self.model = release.model
         self.cameras = camera_description(release)
@@ -91,6 +92,7 @@ class IkeaTask:
             self.sync_render()
 
     def _support_probe(self, seconds=2.0):
+        from .measurements import MeasurementFunctions
         from .support_probe import evaluate
 
         result, receipt = evaluate(self, seconds)
@@ -100,6 +102,8 @@ class IkeaTask:
         return result
 
     def _measure(self):
+        from .measurements import Contacts
+
         self.data.contacts = Contacts.from_physx(self.contact_window, self.engine.contacts)
 
     def _sync_constraints(self):

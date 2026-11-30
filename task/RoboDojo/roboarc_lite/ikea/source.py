@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import sys
 
+from scripts.roboarc_lite.dependencies import use_ikea_compiler
+
 TASKS = ("ikea365", "kyrre", "stegesund", "svallet")
 
 
@@ -41,6 +43,7 @@ def scene_imports(directory, verifier):
 class ReleaseScene:
     def __init__(self, name, scenes, roboarc):
         self.name = short_name(name)
+        use_ikea_compiler(scenes)
         self.directory = Path(scenes).resolve() / self.name
         self.package = Path(roboarc).resolve() / "tasks" / f"roboarc-ikea-{self.name}-i00-privileged"
         verifier = self.package / "tests"

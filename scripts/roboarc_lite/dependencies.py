@@ -105,9 +105,11 @@ def prepare(tasks, root, container):
             _prepare_dependency(name, root, container)
 
 
-def verify_mujoco_layout(folder):
+def verify_mujoco_layout(folder, *, ikea=False):
     manifest = folder / "mujoco-3.14.0.dist-info" / "RECORD"
     record_sha = "7be0e0650109a9e7d986209004e74610ad7db0f368a888ca6760b84c85927b38"
+    if ikea:
+        record_sha = "b5666587360ff117aad3c81f8e16de9d7b8236f765bc2de4af9d86f9cc7569a7"
     if hashlib.sha256(manifest.read_bytes()).hexdigest() != record_sha:
         raise ValueError(f"Unexpected MuJoCo wheel manifest at {manifest}")
     for name, check, _size in csv.reader(io.StringIO(manifest.read_text())):
@@ -152,31 +154,46 @@ def use_model_compiler(instance_dir):
     base = Path(instance_dir).resolve().parent.parent
     package = base / "source-geometry" / "mujoco"
     shared = base / "ikea" / "source-python"
+    if not package.is_dir() and not (package.parent / ".mujoco.lock").is_file():
+        if not (shared / "mujoco" / MJCF_LIBRARY).is_file() and not (shared.parent / ".mujoco.lock").is_file():
+            return  # Earlier puzzle-only preparations use their installed compiler, recorded by replay.
+        package = shared
+    _use_prepared_compiler(package)
+
+
+def use_ikea_compiler(scenes):
+    """Bind a prepared IKEA compiler, or verify the installed release for standalone scene roots."""
+    package = Path(scenes).resolve().parent / "source-python"
+    if package.is_dir() or (package.parent / ".mujoco.lock").is_file():
+        _use_prepared_compiler(package)
+    else:
+        _check_loaded_compiler(importlib.import_module("mujoco"))
+
+
+def _use_prepared_compiler(package):
     lock = package.parent / ".mujoco.lock"
     with lock.open("rb") if lock.is_file() else nullcontext() as handle:
         if handle is not None:
             fcntl.flock(handle, fcntl.LOCK_SH)
-        if not package.is_dir():
-            if not (shared / "mujoco" / MJCF_LIBRARY).is_file():
-                return  # Earlier puzzle-only preparations use their installed compiler, recorded by replay.
-            package = shared
         library = package / "mujoco" / MJCF_LIBRARY
         with library.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != MJCF_SHA256:
                 raise ValueError(f"Repair the released MJCF compiler with roboarc-lite prepare: {library}")
         if str(package) not in sys.path[:1]:
             sys.path.insert(0, str(package))
-        loaded = importlib.import_module("mujoco")
-        if Path(loaded.__file__).resolve() != (package / "mujoco" / "__init__.py").resolve():
-            existing = Path(loaded.__file__).parent / MJCF_LIBRARY
-            if not existing.is_file() or loaded.mj_versionString() != "3.14.0":
-                raise RuntimeError("Call roboarc_lite.prepare_runtime before importing MuJoCo or starting Kit")
-            with existing.open("rb") as stream:
-                if hashlib.file_digest(stream, "sha256").hexdigest() != MJCF_SHA256:
-                    raise RuntimeError("Call roboarc_lite.prepare_runtime before importing MuJoCo or starting Kit")
-        libraries = mapped_model_compilers()
-        if libraries is not None and set(libraries.values()) != {MJCF_SHA256}:
-            raise RuntimeError(f"The loaded native MJCF compiler differs from the released library: {libraries}")
+        _check_loaded_compiler(importlib.import_module("mujoco"))
+
+
+def _check_loaded_compiler(loaded):
+    library = Path(loaded.__file__).parent / MJCF_LIBRARY
+    if loaded.mj_versionString() != "3.14.0" or not library.is_file():
+        raise RuntimeError("Call prepare_runtime before importing MuJoCo or starting Kit, or install the release compiler")
+    with library.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != MJCF_SHA256:
+            raise RuntimeError("Call prepare_runtime before importing MuJoCo or starting Kit, or install the release compiler")
+    libraries = mapped_model_compilers()
+    if libraries is not None and set(libraries.values()) != {MJCF_SHA256}:
+        raise RuntimeError(f"The loaded native MJCF compiler differs from the released library: {libraries}")
 
 
 def _prepare_dependency(name, root, container):

@@ -77,6 +77,9 @@ def _worker():
     seconds = float(sys.argv[5])
     del sys.argv[1:]
     sys.path.insert(0, str(compiler))
+    from scripts.roboarc_lite.dependencies import use_ikea_compiler
+
+    use_ikea_compiler(scenes)
     from isaacsim import SimulationApp
 
     inherited = json.loads((directory / "kit.json").read_text())
@@ -94,7 +97,7 @@ def _worker():
     try:
         import carb
 
-        from scripts.roboarc_lite.replay import loaded_files
+        from scripts.roboarc_lite.replay import loaded_files, model_compiler_identity
         from task.RoboDojo.roboarc_lite.ikea.task import IkeaTask
 
         task = IkeaTask("ikea365", scenes, roboarc, app, textured_floor=False)
@@ -104,7 +107,8 @@ def _worker():
             task.set_state(_restore(directory))
             report = type(task.monitor).support_probe(task.monitor, seconds)
         identity = json.loads((directory / "identity.json").read_text())
-        runtime = dict(sha256=identity["sha256"], files=loaded_files(Path(__file__).resolve().parents[4], identity),
+        runtime = dict(sha256=identity["sha256"], model_compiler=model_compiler_identity(),
+                       files=loaded_files(Path(__file__).resolve().parents[4], identity),
                        kit_settings={key: carb.settings.get_settings().get(key) for key in inherited})
         (directory / "report.json").write_text(json.dumps(dict(report=report, runtime=runtime), allow_nan=False))
         task.engine.close()

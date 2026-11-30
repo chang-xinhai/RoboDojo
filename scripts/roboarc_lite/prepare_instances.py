@@ -29,22 +29,38 @@ def prepare_ikea(tasks, roboarc, out):
     scenes = folder / "scenes"
     scenes.mkdir(parents=True, exist_ok=True)
     compiler = folder / "source-python"
-    compiler.mkdir(exist_ok=True)
     container = subprocess.check_output(["docker", "create", IKEA_IMAGE, "/bin/true"], text=True).strip()
     try:
         with tempfile.TemporaryDirectory(dir=folder) as temp:
             staging = Path(temp)
-            if not (compiler / "mujoco").is_dir():
-                subprocess.run(
-                    [
-                        "docker",
-                        "cp",
-                        f"{container}:/usr/local/lib/python3.12/site-packages/mujoco",
-                        str(staging / "mujoco"),
-                    ],
-                    check=True,
-                )
-                (staging / "mujoco").rename(compiler / "mujoco")
+            with (folder / ".mujoco.lock").open("a+b") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                try:
+                    dependencies.verify_mujoco_layout(compiler, ikea=True)
+                except (OSError, ValueError):
+                    source = f"{container}:/usr/local/lib/python3.12/site-packages"
+                    prepared = staging / "compiler"
+                    prepared.mkdir()
+                    for name in ("mujoco", "mujoco-3.14.0.dist-info"):
+                        subprocess.run(["docker", "cp", f"{source}/{name}", str(prepared / name)], check=True)
+                    dependencies.verify_mujoco_layout(prepared, ikea=True)
+                    compiler.mkdir(exist_ok=True)
+                    displaced = staging / "previous-compiler"
+                    displaced.mkdir()
+                    installed = []
+                    try:
+                        for item in prepared.iterdir():
+                            target = compiler / item.name
+                            if target.exists() or target.is_symlink():
+                                target.rename(displaced / item.name)
+                            item.rename(target)
+                            installed.append(target)
+                    except BaseException:
+                        for item in installed:
+                            item.rename(prepared / item.name)
+                        for item in displaced.iterdir():
+                            item.rename(compiler / item.name)
+                        raise
             for task in tasks:
                 short = task.removeprefix("ikea-")
                 goal = scenes / short

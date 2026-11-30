@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import sys
 
 import numpy as np
 from stage_pose import check_stage_pose
@@ -104,9 +103,9 @@ if __name__ == "__main__":
     parser.add_argument("--roboarc", type=Path, required=True)
     args = parser.parse_args()
     scenes = args.scenes.resolve()
-    compiler = scenes.parent / "source-python"
-    if compiler.is_dir():
-        sys.path.insert(0, str(compiler))
+    from scripts.roboarc_lite.dependencies import use_ikea_compiler
+
+    use_ikea_compiler(scenes)
     from isaacsim import SimulationApp
 
     app = SimulationApp(

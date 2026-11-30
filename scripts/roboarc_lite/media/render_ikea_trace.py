@@ -162,7 +162,9 @@ def main():
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[3]
     sys.path.insert(0, str(repo))
-    sys.path.insert(0, str(args.scenes.resolve().parent / "source-python"))
+    from scripts.roboarc_lite.dependencies import use_ikea_compiler
+
+    use_ikea_compiler(args.scenes)
     from isaacsim import SimulationApp
 
     device = int(os.environ.get("ROBOARC_ISAAC_GPU", 0))
