@@ -1,0 +1,122 @@
+{
+  "instance": "buzz-wire-3d-06-i01",
+  "instance_sha256": "9d9b5b07d0a75db2921c7e247bcb4b88ff18005befc5602586196aec303cbe0e",
+  "movie": {
+    "file": "astra-06.mp4",
+    "sha256": "fe6c8084487f366e3f2ed3fe08ff3c733bd55d4f43379d2870dcc51f3d2b1103",
+    "frames": 935,
+    "resolution": [
+      1152,
+      616
+    ],
+    "playback_speed": 2,
+    "synchronization": "Seconds since reset. The upper lane holds its terminal frame after the MuJoCo episode ends."
+  },
+  "model": {
+    "id": "gpt-6.2-astra",
+    "reasoning_effort": "xhigh",
+    "target_policy_sha256": "7821d06cc4805693cf406a337f3a4f21f9864920704b42d3bdda87ca008dbd08",
+    "target_revision_prompt_sha256": "5266558ed40eee093b81909484a5738562c137e4fd3a779cc2b40a72739e3e24"
+  },
+  "mujoco_upper": {
+    "grade": 1,
+    "controls": 2861,
+    "simulated_seconds": 71.515,
+    "frames_per_camera": 288,
+    "camera_source": "Replay of the actions produced by the original independently run feedback policy.",
+    "trajectory_sha256": "d73dbe6e3916ae515035685e7480e0770d0f697d934451c92a4251c61ce1245d",
+    "terminal_state": "550dd19cd23288a6"
+  },
+  "isaac_lower": {
+    "grade": 1,
+    "controls": 3735,
+    "simulated_seconds": 93.36,
+    "frames_per_camera_and_pad": 935,
+    "camera_source": "Online capture of an independent feedback policy run from reset. The included example_policy_06.py generated the commands.",
+    "sensor_streams": [
+      "vision/agentview",
+      "vision/front_oblique",
+      "vision/wrist",
+      "tactile/left",
+      "tactile/right"
+    ],
+    "tactile_nonzero_normal_frames": {
+      "left": 710,
+      "right": 709
+    },
+    "terminal_position_error_mm": 2.5220598462736223,
+    "terminal_rotation_error_deg": 0.22893764317520618,
+    "route_cursor_m": 1.192051302598575,
+    "stable_seconds": 0.9999999999999897,
+    "score_file_sha256": "17db62cb294e571ffe37156230ebc3c2a8cec9139d04e1f4f202d7fc3f84ee87",
+    "snapshot_zip_sha256": "7760516f68370a7431e4877623df9cf50c13628e85f550364bedd589ffd9f25f",
+    "snapshot_files_verified": 27,
+    "mjcf_compiler": "3.12.0",
+    "scenes": {
+      "isaacsim": "6.2.0.0",
+      "isaaclab_commit": "e3f7d9ff1f5d7f8280de3ece9000b7117f66bcf4",
+      "roboarc_commit": "f74441ed963badb984ee49b5452a047dcaf8f848"
+    }
+  },
+  "independent_closed_loop_comparison": {
+    "controls_compared": 3735,
+    "fields": {
+      "requested": {
+        "max": 9.992007221626409e-15,
+        "first": 1193
+      },
+      "measured_joints": {
+        "max": 0.0,
+        "first": null
+      },
+      "wand": {
+        "max": 0.0,
+        "first": null
+      },
+      "grasp": {
+        "max": 0.0,
+        "first": null
+      },
+      "status": {
+        "max": 0.0,
+        "first": null
+      }
+    },
+    "production_terminal": true
+  },
+  "same_feedback_policy_on_isaac_with_mjcf_compiler_3_14": {
+    "grade": 1,
+    "controls": 3735,
+    "distance_mm": 2.665240024038052,
+    "angle_deg": 0.43207308339838785
+  },
+  "isaac_actions_in_mujoco": {
+    "trajectory_sha256": "713402ca2bb7b939ba0b8f26e17a831172ba9c065f0ce0c50d61f489f8553d7a",
+    "grade": 0.0,
+    "submitted_controls": 3735,
+    "route_complete": true,
+    "distance_mm": 3.213282876843809,
+    "angle_deg": 125.9533004317502,
+    "terminal_state": "a9241c48c277aab8"
+  },
+  "same_isaac_actions_all_control_comparison": {
+    "controls": 3735,
+    "peak_abs_field_difference": {
+      "joint_positions": 0.0,
+      "tcp_pose_wxyz": 0.0,
+      "wand_pose_wxyz": 0.0,
+      "grasp_active": 0.0,
+      "grade": 0.0,
+      "status": 0.0,
+      "sim_time": 0.0
+    },
+    "result_metrics_bitwise_json_equal": true
+  },
+  "isaac_actions_replayed_in_isaac": {
+    "executed_actions": 3735,
+    "sim_time": 93.36,
+    "grade": true,
+    "grasp_active_control_steps": 2820,
+    "status": "success"
+  }
+}

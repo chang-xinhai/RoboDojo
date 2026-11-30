@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 
 import mujoco
 import numpy as np
+from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as Rot
 
 ROOT = "/World/Robot"
@@ -515,23 +516,43 @@ class FrozenRobot:
         return self.data.xpos[self.hand] + r.apply(TCP_OFFSET), _wxyz(r)
 
     def ik(self, pos, quat, seed=None):
-        """Bounded damped least-squares IK with the current PhysX configuration as seed."""
+        """Solve for the hand TCP, with a bounded retry when a supplied posture stalls."""
         pos, rot = np.asarray(pos, dtype=float), _rot(quat)
         q = self.positions()[:7] if seed is None else np.asarray(seed, dtype=float)[:7].copy()
         limits = self.model.jnt_range[self.ids[:7]]
+        q = np.clip(q, limits[:, 0], limits[:, 1])
         jac_pos = np.zeros((3, self.model.nv))
         jac_rot = np.zeros_like(jac_pos)
         for _ in range(65):
             p, wxyz = self.fk(q)
             err = np.r_[pos - p, (rot * _rot(wxyz).inv()).as_rotvec()]
             if np.linalg.norm(err[:3]) < 2e-5 and np.linalg.norm(err[3:]) < 2e-4:
-                break
+                return q
             mujoco.mj_comPos(self.model, self.data)
             mujoco.mj_jac(self.model, self.data, jac_pos, jac_rot, p, self.hand)
             J = np.vstack((jac_pos, jac_rot))[:, self.model.jnt_dofadr[self.ids[:7]]]
             dq = J.T @ np.linalg.solve(J @ J.T + 1e-5 * np.eye(6), err)
             q = np.clip(q + dq * min(1, 0.18 / max(np.abs(dq).max(), 1e-12)), limits[:, 0], limits[:, 1])
-        return q
+        if seed is None:
+            return q
+
+        # Componentwise clipping can stall at a joint stop. Retry from the
+        # measured configuration with the limits inside the optimization.
+        # A small posture cost selects a nearby solution in redundant poses.
+        measured = self.positions()[:7]
+
+        def residual(joints):
+            position, orientation = self.fk(joints)
+            return np.r_[position - pos, (rot * _rot(orientation).inv()).as_rotvec(), 0.0015 * (joints - measured)]
+
+        cost = residual(q)
+        if np.linalg.norm(cost[:3]) < 2e-5 and np.linalg.norm(cost[3:6]) < 2e-4:
+            return q
+        lower, upper = limits.T
+        start = np.clip(measured, lower + 1e-11, upper - 1e-11)
+        solution = least_squares(residual, start, bounds=(lower, upper), max_nfev=60,
+                                 ftol=1e-10, gtol=2e-9, xtol=1e-10)
+        return solution.x if np.linalg.norm(solution.fun) < np.linalg.norm(cost) else q
 
     def collision_aabbs(self):
         """World AABB for each frozen collision geom, in geom-id order."""

@@ -193,6 +193,8 @@ class Agent:
         # clipping of a long wrist translation and rotation can sweep the
         # ring into a bend even when the final TCP pose is safe.
         residual = np.asarray(goal) - wand[:3]
+        if self.phase in ('traverse', 'land'):
+            residual -= self.wand_drift(obs)
         pos_limit = .0038
         intermediate_center = wand[:3] + residual * min(1.,pos_limit/max(np.linalg.norm(residual),1e-9))
         fraction = min(1., .042/max(angle(wr,orient),1e-9))
@@ -205,8 +207,21 @@ class Agent:
         action = self.command(target, target_r, CLOSURE_TARGET, .009, .095)
         if self.phase in ('traverse','land'):
             q, _ = self.route_configuration(self.s)
-            action['ik_seed'] = q.tolist()
+            measured = np.asarray(obs['joint_positions'][:7])
+            seed_delta = q - measured
+            fraction = min(1., .12 / max(np.max(np.abs(seed_delta)), 1e-9))
+            action['ik_seed'] = (measured + fraction * seed_delta).tolist()
         return action
+
+    def wand_drift(self, obs):
+        drift = .05 * np.asarray(obs['wand_velocity'][:3], dtype=float)
+        if self.phase == 'traverse':
+            lo = self.rail.at(max(0., self.s - .001))
+            hi = self.rail.at(min(self.rail.s[-1], self.s + .001))
+            tangent = np.asarray(hi) - lo
+            tangent = tangent / max(np.linalg.norm(tangent), 1e-9)
+            drift -= np.dot(drift, tangent) * tangent
+        return drift * min(1., .0015 / max(np.linalg.norm(drift), 1e-9))
 
     def route_configuration(self, s):
         i = int(np.clip(np.searchsorted(ROBOT_KNOTS[:,0], s, side='right')-1, 0, len(ROBOT_KNOTS)-2))
@@ -297,7 +312,10 @@ class Agent:
             pacing = min(1., .035/max(angle(r,r1),1e-9), .035/max(np.max(np.abs(q1-q0)),1e-9))
             pos_limit = .0023 if pacing > .8 else .0012
             angle_limit = .075 if pacing > .8 else .045
-            if np.linalg.norm(wand[:3]-pos)<pos_limit and angle(wr,r)<angle_limit:
+            offset = wand[:3] - pos
+            predicted_offset = offset + self.wand_drift(obs)
+            tracking_error = max(np.linalg.norm(offset), np.linalg.norm(predicted_offset))
+            if tracking_error < pos_limit and angle(wr, r) < angle_limit:
                 self.s = self.s + (candidate-self.s)*pacing
                 pos, r = self.rail.at(self.s), self.route_rotation(self.s)
                 if self.s >= self.rail.s[-1] - .00450001:

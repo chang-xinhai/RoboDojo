@@ -66,6 +66,10 @@ The historical 06-i01 recording at the physics revision published in `d909314` s
 
 A fresh check on the revised contact implementation in `3b4ac7f` found two regressions on the same seed. Replaying those fixed commands completed the route but released the wand 87.67° from the goal, scoring 0. Running the original controller in feedback touched the wire on control 2,225 and scored 0. The capture's `launch.json` records its policy hash, source archive hash, checkout revisions, and loaded MJCF compiler. An extracted source archive can run with the same external simulator, calibration and frozen assets.
 
+The [paired 06-i01 recording](buzz_wire/examples/astra-06.mp4) shows two independent GPT-6.2 Astra Extra High controllers. The MuJoCo controller succeeded after 2,861 commands (71.515 s). Its three camera streams were rendered by replaying its own actions. The lower lane was recorded live in Isaac Sim. The revised example controller passed in 3,735 commands (93.360 s), ending 2.522 mm and 0.229° from the goal after one second of stable release. Three RGB-D cameras and two tactile pads each captured 935 frames. The native run's last frame stays on screen after it ends. [Recording identities and measurements](buzz_wire/examples/astra-06.json).
+
+With the revised controller and the previous Cartesian solver, the ring touched the rail at command 2,264. The current solver retries a stalled seeded request from the measured arm posture using joint bounds inside the optimization. On a second independent Isaac run, all 3,735 measured arm and wand poses matched the recording. Replaying the recorded commands in Isaac Sim also reproduced the score and terminal metrics. The same policy also succeeded with the 3.14 MJCF compiler. Feeding the recorded Isaac commands to unmodified MuJoCo completed the route with a final orientation error of 125.95°, for a score of 0.
+
 To replay the recorded actions from reset, run:
 
 ```bash
