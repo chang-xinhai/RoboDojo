@@ -1,7 +1,7 @@
 """Replay seed-zero controls on a fresh PhysX task and capture the original grader's result."""
 
 import argparse
-from contextlib import nullcontext
+from contextlib import nullcontext, suppress
 import gzip
 import hashlib
 import importlib.metadata
@@ -59,6 +59,14 @@ def dump(path, data):
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(data, default=jsonable, indent=2, allow_nan=False) + "\n")
     tmp.replace(path)
+
+
+def save_result(out, result):
+    dump(out / "result.json", result)
+    summary = {key: value for key, value in result.items() if key != "metrics"}
+    # A detached log reader can close its pipe after the run has been saved.
+    with suppress(BrokenPipeError):
+        print(json.dumps(summary, default=jsonable), flush=True)
 
 
 def code_identity(root, out):
@@ -423,8 +431,7 @@ def execute(args, checkout=None):
         if official_input:
             result.update(reference_sha256=input_sha, reference_mode=launch["reference_mode"],
                           complete_reference_or_terminal=result["complete_input_or_terminal"])
-        dump(out / "result.json", result)
-        print(json.dumps({k: v for k, v in result.items() if k != "metrics"}, default=jsonable), flush=True)
+        save_result(out, result)
     except BaseException:
         failed = True
         (out / "error.txt").write_text(traceback.format_exc())

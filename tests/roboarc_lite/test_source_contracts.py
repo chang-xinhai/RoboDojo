@@ -21,6 +21,18 @@ from task.RoboDojo.roboarc_lite.core.motors import ScalarMotors
 
 
 class ReplayProvenanceTest(unittest.TestCase):
+    def test_closed_console_preserves_completed_result(self):
+        from scripts.roboarc_lite.replay import save_result
+
+        result = {"grade": 0, "termination": "reference_exhausted", "metrics": {"quiet": True}}
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            with patch("builtins.print", side_effect=BrokenPipeError):
+                save_result(folder, result)
+            self.assertEqual(json.loads((folder / "result.json").read_text()), result)
+            with self.assertRaises(FileNotFoundError):
+                save_result(folder / "missing", result)
+
     def test_distinct_and_shared_standard_archives(self):
         from scripts.roboarc_lite.catalog import reference_entry, reference_for
 
