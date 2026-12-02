@@ -58,3 +58,10 @@ class WorkpieceNormalResponse:
     def describe(self, env, description):
         description.update(workpiece_normal_response=self.cases, workpiece_sources=self.total)
         return description
+
+
+class CastCoilHard(WorkpieceNormalResponse):
+    """Use the measured workpiece material with the released-reference PGS setup."""
+
+    def author(self, env):
+        env.sim.get_physics_context().set_solver_type("PGS")

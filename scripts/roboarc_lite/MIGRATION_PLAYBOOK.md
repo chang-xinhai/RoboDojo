@@ -77,6 +77,8 @@ bash scripts/robodojo.sh roboarc-lite replay --task horseshoe-ring-01 \
 
 若连续计时仅差一个评分步，先取最后一个未合格时刻的实测碰撞盒。Cast Coil 05 的两端同跑 8,832 行官方动作，在第 88,120 个评分步只有机器人净空条件不同。用同一评分函数交叉代入两端的机械臂和工件，再逐关节交换，能把这一步的差距具体定位到左侧指垫、银件和左肘。保留直接写盘的子步区间，并在波形上注明由终态时钟推算的尾段。[诊断、完整双引擎影片与实测数值](examples/diagnostics/cast-coil-05/README.md)
 
+遇到同系列的下一项，先读场景的实际参数。05 的 23 个金件几何和 15 个银件几何均与 06 共用同一组 `solref`、`solimp`。把已有材料换算应用到这 38 个几何，保留 PGS 和同一份官方输入。L40 的 3.14.0 整段在第 8,832 行达到 0.5000 s，原判 1，终点平移误差 0.820 mm，角误差 0.00512 rad。上排原版、下排 Isaac，均执行官方动作。[两端成功的 3.14.0 录像](examples/reference/cast-coil-05-contact-response.mp4) · [材料系数和原判](examples/reference/cast-coil-05-contact-response.json)
+
 ### Cast Coil 06 的工件接触与连续稳定时间
 
 完成装配后，按原版 400 Hz 评分时钟检查每一件工件的线速度、角速度和静止计时。3.14.0 编译库与默认接触材料组合在 RTX 5090 上录得金件线速度八次越过 1 mm/s，峰值 1.880 mm/s。工件对桌面的原始接触参数为 `solref=[0.00125,2]`、`solimp=[0.9,0.99,0.001,0.5,2]`。将零压入边界对应的加速度弹簧绑定到该变体的 37 个工件碰撞几何，读回刚度 1,322,314 s⁻²、阻尼 14,545.454 s⁻¹。保持原动作、释放规则与计时，两台机器均在第 8,688 行通过。最终 5090 和 L40 的最高线速度分别为 0.587 和 0.580 mm/s。复查同一材料实现的 Claws 10 时，使用原模型已提交的 1,619 行控制，也在 L40 上通过。[两端材料参数与实测结果](examples/reference/cast-coil-06-contact-response.json) · [3.14.0 双引擎影片](examples/reference/cast-coil-06-contact-response.mp4)
