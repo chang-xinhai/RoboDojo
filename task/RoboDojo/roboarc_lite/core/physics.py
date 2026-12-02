@@ -536,7 +536,14 @@ class MJCFPhysX:
             and self.model.eq_type[eid] == mujoco.mjtEq.mjEQ_WELD
             and (self.model.eq_objtype[eid] == mujoco.mjtObj.mjOBJ_BODY)
         ):
-            for i, (position, orientation) in enumerate(self.author.body_weld_frames(eid, ma, mb, a, b)):
+            frames = self.author.body_weld_frames(eid, ma, mb, a, b)
+            if eid in self.author.sensors:
+                # The stored weld frames are expressed in body2's axes.
+                # Sensor grasps acquire both drive frames in the hand's axes.
+                # Recover the same common basis without zeroing the saved residual.
+                hand_basis = Rotation.from_quat(np.roll(self.model.eq_data[eid, 6:10], -1)).inv()
+                frames = tuple((position, orientation * hand_basis) for position, orientation in frames)
+            for i, (position, orientation) in enumerate(frames):
                 getattr(j, f"GetLocalPos{i}Attr")().Set(vec(position))
                 getattr(j, f"GetLocalRot{i}Attr")().Set(quat(orientation))
         j.GetJointEnabledAttr().Set(bool(enabled))

@@ -2,6 +2,8 @@
 
 ## Follow-up validation
 
+Restoring a sensor grasp from the released weld data now recovers the hand-frame drive axes used during normal acquisition. In a Fiber Bundling 09 test the restored joint matched the six SDK drive readings and reproduced all 13 controls of contact impulses and tip positions. The sample includes a separate non-sensor joint regression and the grades of the full official replays. [Fiber grasp recovery evidence](examples/diagnostics/fiber-bundling-09/README.md)
+
 In IKEA 365+, member B moved inside the left gripper during an early collision with member A. With only A's initial orientation restored in a 100-control diagnostic, first contact moved from control 34,942 to 35,039. The released run first loaded the same parts at 35,037. The example includes both uninterrupted pose traces and distinguishes those measurements from the short PhysX contact tests. [Beam placement measurements and reproducible check](examples/diagnostics/ikea365/README.md)
 
 The repository includes complete paired movies for each verified official-reference case. Each recording has its own source revision, input hash, compiler, runtime fingerprint, clock alignment and original target metrics. A 4.4 MB archive can restore the exact recorded code and controls for all eleven official cases and five independent Astra cases. [Official-reference recordings and restore command](examples/reference/README.md)

@@ -1,0 +1,1563 @@
+{
+  "task": "fiber-bundling-09",
+  "official_actions_sha256": "1cb13efa19711a18beb589fab6fb8f9008110bf76a20ea0eb7ed6a9def0cb75a",
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "source_compiler": "3.14.0",
+  "official_prefix_registration_control": 4193,
+  "figure_sha256": "a3fce6810a4824d0c99a0d081ebfbc932b1cdf47807bb6522c1522c25c791203",
+  "recovered_grasp": {
+    "activation_snapshot": "aa0cb55b93b135bbcb89ff89900dfa3502793ac39e2cb7bdf65341a26ce5440b",
+    "patched_recovery_snapshot": "8f8146a76d1c3681c26e2edf52d1da24f107e3d69cb57548351fb5fbf62838aa",
+    "cases": {
+      "baseline/contact": {
+        "integrated_steps": 520,
+        "stepwise_proximal_pose_trace_equal": true,
+        "per_fiber_total_normal_impulse_mNs": {
+          "07": 23.54794925411575,
+          "08": 18.815214608949333
+        },
+        "per_control_tip_radii_mm": {
+          "4193": 13.62219058503375,
+          "4194": 13.68231751772549,
+          "4195": 13.701998185037883,
+          "4196": 13.712834751503557,
+          "4197": 13.72070341403365,
+          "4198": 13.72152369786211,
+          "4199": 13.722017551251994,
+          "4200": 13.723917316857772,
+          "4201": 13.72760411420398,
+          "4202": 13.725881996134234,
+          "4203": 13.729926676045164,
+          "4204": 13.723677563233545,
+          "4205": 13.712384870804332,
+          "4206": 13.708295327282062
+        },
+        "sdk_six_active_drives_identical": true,
+        "sdk_anchor_translation_identical": true,
+        "sdk_max_anchor_rotation_difference_rad": 8.485620190195673e-17
+      },
+      "baseline/no-contact": {
+        "integrated_steps": 2,
+        "stepwise_proximal_pose_trace_equal": true,
+        "per_fiber_total_normal_impulse_mNs": {},
+        "per_control_tip_radii_mm": {
+          "4193": 13.62219058503375
+        },
+        "sdk_six_active_drives_identical": true,
+        "sdk_anchor_translation_identical": true,
+        "sdk_max_anchor_rotation_difference_rad": 8.485620190195673e-17
+      },
+      "non_sensor_body_weld": {
+        "name": "bolt::thread_weld",
+        "sdk_frames_identical": true,
+        "actual_sdk_joint": "PxD6Joint",
+        "max_error_to_stored_local_frames_rad": 2.358059013769144e-09
+      }
+    }
+  },
+  "ordinary_weld_sdk": {
+    "snapshot": "8f8146a76d1c3681c26e2edf52d1da24f107e3d69cb57548351fb5fbf62838aa",
+    "name": "bolt::thread_weld",
+    "live_sdk": [
+      [
+        0.02449999935925007,
+        -0.43799999356269836,
+        -0.10970000177621841,
+        0.019496461376547813,
+        -0.012497731484472752,
+        0.023495735600590706,
+        0.9994556903839111
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "expected": [
+      [
+        0.02450000000000005,
+        -0.438,
+        -0.10970000000000013,
+        0.0194964617551187,
+        -0.01249773189430686,
+        0.023495735961296893,
+        0.9994556743888977
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "angular_error_rad": [
+      2.358059013769144e-09,
+      0.0
+    ],
+    "actual_sdk_joint": "PxD6Joint",
+    "sensor": false,
+    "tested_stored_rotation_xyzw": [
+      0.0194964617551187,
+      -0.01249773189430686,
+      0.023495735961296893,
+      0.9994556743888977
+    ]
+  },
+  "native_solver_at_measured_states": {
+    "native_library": "3.14.0",
+    "start_control": 4193,
+    "timestep_s": 0.000625,
+    "rows": 400,
+    "maximum_input_differences": {
+      "qvel": 0.9861230162962191,
+      "ctrl": 0.0,
+      "eq_active": 0.0,
+      "qfrc_applied": 0.0,
+      "xfrc_applied": 7.894224801932514e-07,
+      "eq_data": 0.0,
+      "qpos_spring": 0.02910617039469275,
+      "elapsed": 0.0,
+      "peak_sign_invariant_ball_orientation_deg": 2.924675716509666
+    },
+    "conditions": {
+      "native_warm": {
+        "all_step_total_mNs": 2.27526955967667,
+        "odd_step_total_mNs": 2.256681496812511,
+        "strand7_mNs": 2.265603192634741,
+        "strand8_mNs": 0.00966636704192903,
+        "strand8": {
+          "geometric_contact_ticks": 5,
+          "last_geometric_contact": [
+            4194,
+            11
+          ],
+          "last_positive_load": [
+            4194,
+            11
+          ]
+        }
+      },
+      "native_cold": {
+        "all_step_total_mNs": 2.2752651656102243,
+        "odd_step_total_mNs": 2.25667664754712,
+        "strand7_mNs": 2.2655987985682953,
+        "strand8_mNs": 0.009666367041929013,
+        "strand8": {
+          "geometric_contact_ticks": 5,
+          "last_geometric_contact": [
+            4194,
+            11
+          ],
+          "last_positive_load": [
+            4194,
+            11
+          ]
+        }
+      },
+      "target_cold": {
+        "all_step_total_mNs": 32.62574501086436,
+        "odd_step_total_mNs": 32.5717472395367,
+        "strand7_mNs": 14.645710080901756,
+        "strand8_mNs": 17.980034929962603,
+        "strand8": {
+          "geometric_contact_ticks": 384,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "native_plus_target_pose": {
+        "all_step_total_mNs": 44.324385403199855,
+        "odd_step_total_mNs": 44.218415481009316,
+        "strand7_mNs": 18.66036393415109,
+        "strand8_mNs": 25.664021469048762,
+        "strand8": {
+          "geometric_contact_ticks": 384,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "target_plus_native_pose": {
+        "all_step_total_mNs": 1.1447617737828764,
+        "odd_step_total_mNs": 1.1364767632783703,
+        "strand7_mNs": 1.1350119942461203,
+        "strand8_mNs": 0.009749779536756022,
+        "strand8": {
+          "geometric_contact_ticks": 5,
+          "last_geometric_contact": [
+            4194,
+            11
+          ],
+          "last_positive_load": [
+            4194,
+            11
+          ]
+        }
+      },
+      "native_plus_target_velocity": {
+        "all_step_total_mNs": 1.9358306152367837,
+        "odd_step_total_mNs": 1.9256001359785062,
+        "strand7_mNs": 1.9260812022332412,
+        "strand8_mNs": 0.00974941300354248,
+        "strand8": {
+          "geometric_contact_ticks": 5,
+          "last_geometric_contact": [
+            4194,
+            11
+          ],
+          "last_positive_load": [
+            4194,
+            11
+          ]
+        }
+      },
+      "target_plus_native_velocity": {
+        "all_step_total_mNs": 33.83107478753915,
+        "odd_step_total_mNs": 33.772635752528544,
+        "strand7_mNs": 14.88638795425362,
+        "strand8_mNs": 18.94468683328553,
+        "strand8": {
+          "geometric_contact_ticks": 384,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "target_plus_native_strand8": {
+        "all_step_total_mNs": 14.591139501257485,
+        "odd_step_total_mNs": 14.569777846758182,
+        "strand7_mNs": 14.587427915079848,
+        "strand8_mNs": 0.0037115861776377103,
+        "strand8": {
+          "geometric_contact_ticks": 2,
+          "last_geometric_contact": [
+            4194,
+            8
+          ],
+          "last_positive_load": [
+            4194,
+            8
+          ]
+        }
+      },
+      "native_plus_target_strand8": {
+        "all_step_total_mNs": 28.769091931418565,
+        "odd_step_total_mNs": 28.690759774534342,
+        "strand7_mNs": 2.3207950001459903,
+        "strand8_mNs": 26.448296931272576,
+        "strand8": {
+          "geometric_contact_ticks": 396,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "target_plus_native_strand8_proximal_0_4": {
+        "all_step_total_mNs": 14.584412125349699,
+        "odd_step_total_mNs": 14.56405688268392,
+        "strand7_mNs": 14.5793683099534,
+        "strand8_mNs": 0.005043815396298329,
+        "strand8": {
+          "geometric_contact_ticks": 2,
+          "last_geometric_contact": [
+            4194,
+            9
+          ],
+          "last_positive_load": [
+            4194,
+            9
+          ]
+        }
+      },
+      "native_plus_target_strand8_proximal_0_4": {
+        "all_step_total_mNs": 18.281094860795577,
+        "odd_step_total_mNs": 18.219173792658847,
+        "strand7_mNs": 2.330440391121671,
+        "strand8_mNs": 15.950654469673905,
+        "strand8": {
+          "geometric_contact_ticks": 396,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "target_plus_native_strand8_distal_5_9": {
+        "all_step_total_mNs": 21.773567865932975,
+        "odd_step_total_mNs": 21.741801778619987,
+        "strand7_mNs": 14.669915714777618,
+        "strand8_mNs": 7.103652151155358,
+        "strand8": {
+          "geometric_contact_ticks": 390,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "native_plus_target_strand8_distal_5_9": {
+        "all_step_total_mNs": 2.2791879149360574,
+        "odd_step_total_mNs": 2.257580848475242,
+        "strand7_mNs": 2.2654250645861866,
+        "strand8_mNs": 0.013762850349870898,
+        "strand8": {
+          "geometric_contact_ticks": 6,
+          "last_geometric_contact": [
+            4194,
+            12
+          ],
+          "last_positive_load": [
+            4194,
+            12
+          ]
+        }
+      },
+      "target_plus_native_upstream": {
+        "all_step_total_mNs": 32.64975917691174,
+        "odd_step_total_mNs": 32.61146728305483,
+        "strand7_mNs": 13.768135494894178,
+        "strand8_mNs": 18.881623682017565,
+        "strand8": {
+          "geometric_contact_ticks": 396,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "native_plus_target_upstream": {
+        "all_step_total_mNs": 2.7711088130732375,
+        "odd_step_total_mNs": 2.7735774635551893,
+        "strand7_mNs": 2.768147304610872,
+        "strand8_mNs": 0.0029615084623653355,
+        "strand8": {
+          "geometric_contact_ticks": 2,
+          "last_geometric_contact": [
+            4194,
+            8
+          ],
+          "last_positive_load": [
+            4194,
+            8
+          ]
+        }
+      },
+      "target_plus_native_strand8_joint_0": {
+        "all_step_total_mNs": 14.605072457790332,
+        "odd_step_total_mNs": 14.587497565042534,
+        "strand7_mNs": 14.589936004254932,
+        "strand8_mNs": 0.015136453535399884,
+        "strand8": {
+          "geometric_contact_ticks": 5,
+          "last_geometric_contact": [
+            4194,
+            13
+          ],
+          "last_positive_load": [
+            4194,
+            13
+          ]
+        }
+      },
+      "native_plus_target_strand8_joint_0": {
+        "all_step_total_mNs": 11.082734916055909,
+        "odd_step_total_mNs": 11.02476943879983,
+        "strand7_mNs": 2.33446974901321,
+        "strand8_mNs": 8.7482651670427,
+        "strand8": {
+          "geometric_contact_ticks": 232,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "target_plus_native_strand8_joint_1": {
+        "all_step_total_mNs": 21.66687764129778,
+        "odd_step_total_mNs": 21.595256037991938,
+        "strand7_mNs": 14.667713714163167,
+        "strand8_mNs": 6.999163927134612,
+        "strand8": {
+          "geometric_contact_ticks": 182,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "native_plus_target_strand8_joint_1": {
+        "all_step_total_mNs": 2.2887968997972505,
+        "odd_step_total_mNs": 2.270446968840672,
+        "strand7_mNs": 2.267295131681811,
+        "strand8_mNs": 0.02150176811543957,
+        "strand8": {
+          "geometric_contact_ticks": 9,
+          "last_geometric_contact": [
+            4194,
+            17
+          ],
+          "last_positive_load": [
+            4194,
+            17
+          ]
+        }
+      },
+      "target_plus_native_strand8_joint_2": {
+        "all_step_total_mNs": 28.587498236329317,
+        "odd_step_total_mNs": 28.54339685262384,
+        "strand7_mNs": 14.65378529122137,
+        "strand8_mNs": 13.933712945107947,
+        "strand8": {
+          "geometric_contact_ticks": 285,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "native_plus_target_strand8_joint_2": {
+        "all_step_total_mNs": 2.286147522546206,
+        "odd_step_total_mNs": 2.2675585856220017,
+        "strand7_mNs": 2.265174955272806,
+        "strand8_mNs": 0.020972567273399953,
+        "strand8": {
+          "geometric_contact_ticks": 9,
+          "last_geometric_contact": [
+            4194,
+            16
+          ],
+          "last_positive_load": [
+            4194,
+            16
+          ]
+        }
+      },
+      "target_plus_native_strand8_joint_3": {
+        "all_step_total_mNs": 32.33056349640355,
+        "odd_step_total_mNs": 32.28455122621444,
+        "strand7_mNs": 14.644661807793126,
+        "strand8_mNs": 17.68590168861042,
+        "strand8": {
+          "geometric_contact_ticks": 375,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "native_plus_target_strand8_joint_3": {
+        "all_step_total_mNs": 2.2844615254879024,
+        "odd_step_total_mNs": 2.2633199703321165,
+        "strand7_mNs": 2.267055076524569,
+        "strand8_mNs": 0.017406448963333526,
+        "strand8": {
+          "geometric_contact_ticks": 8,
+          "last_geometric_contact": [
+            4194,
+            14
+          ],
+          "last_positive_load": [
+            4194,
+            14
+          ]
+        }
+      },
+      "target_plus_native_strand8_joint_4": {
+        "all_step_total_mNs": 32.286508083721984,
+        "odd_step_total_mNs": 32.236389567417476,
+        "strand7_mNs": 14.646017395853077,
+        "strand8_mNs": 17.64049068786891,
+        "strand8": {
+          "geometric_contact_ticks": 384,
+          "last_geometric_contact": [
+            4203,
+            40
+          ],
+          "last_positive_load": [
+            4203,
+            40
+          ]
+        }
+      },
+      "native_plus_target_strand8_joint_4": {
+        "all_step_total_mNs": 2.281969789556851,
+        "odd_step_total_mNs": 2.2633182583858003,
+        "strand7_mNs": 2.2670597077224235,
+        "strand8_mNs": 0.01491008183442744,
+        "strand8": {
+          "geometric_contact_ticks": 7,
+          "last_geometric_contact": [
+            4194,
+            13
+          ],
+          "last_positive_load": [
+            4194,
+            13
+          ]
+        }
+      }
+    },
+    "local_joint_positions": {
+      "strand8": [
+        {
+          "name": "fiber_bundle::fiber_bend_08_00",
+          "qpos_address": 451
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_01",
+          "qpos_address": 455
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_02",
+          "qpos_address": 459
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_03",
+          "qpos_address": 463
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_04",
+          "qpos_address": 467
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_05",
+          "qpos_address": 471
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_06",
+          "qpos_address": 475
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_07",
+          "qpos_address": 479
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_08",
+          "qpos_address": 483
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_09",
+          "qpos_address": 487
+        }
+      ],
+      "strand8_proximal_0_4": [
+        {
+          "name": "fiber_bundle::fiber_bend_08_00",
+          "qpos_address": 451
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_01",
+          "qpos_address": 455
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_02",
+          "qpos_address": 459
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_03",
+          "qpos_address": 463
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_04",
+          "qpos_address": 467
+        }
+      ],
+      "strand8_distal_5_9": [
+        {
+          "name": "fiber_bundle::fiber_bend_08_05",
+          "qpos_address": 471
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_06",
+          "qpos_address": 475
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_07",
+          "qpos_address": 479
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_08",
+          "qpos_address": 483
+        },
+        {
+          "name": "fiber_bundle::fiber_bend_08_09",
+          "qpos_address": 487
+        }
+      ],
+      "upstream": [
+        {
+          "name": "fiber_bundle::trunk_bend_08",
+          "qpos_address": 127
+        },
+        {
+          "name": "fiber_bundle::trunk_bend_07",
+          "qpos_address": 123
+        },
+        {
+          "name": "fiber_bundle::trunk_bend_06",
+          "qpos_address": 119
+        },
+        {
+          "name": "fiber_bundle::trunk_bend_05",
+          "qpos_address": 115
+        },
+        {
+          "name": "fiber_bundle::trunk_bend_04",
+          "qpos_address": 111
+        },
+        {
+          "name": "fiber_bundle::trunk_bend_03",
+          "qpos_address": 107
+        },
+        {
+          "name": "fiber_bundle::trunk_bend_02",
+          "qpos_address": 103
+        },
+        {
+          "name": "fiber_bundle::trunk_bend_01",
+          "qpos_address": 99
+        },
+        {
+          "name": "fiber_bundle::trunk_bend_00",
+          "qpos_address": 95
+        },
+        {
+          "name": "fiber_bundle::lead_bend_20",
+          "qpos_address": 91
+        },
+        {
+          "name": "fiber_bundle::lead_bend_19",
+          "qpos_address": 87
+        },
+        {
+          "name": "fiber_bundle::lead_bend_18",
+          "qpos_address": 83
+        },
+        {
+          "name": "fiber_bundle::lead_bend_17",
+          "qpos_address": 79
+        },
+        {
+          "name": "fiber_bundle::lead_bend_16",
+          "qpos_address": 75
+        },
+        {
+          "name": "fiber_bundle::lead_bend_15",
+          "qpos_address": 71
+        },
+        {
+          "name": "fiber_bundle::lead_bend_14",
+          "qpos_address": 67
+        },
+        {
+          "name": "fiber_bundle::lead_bend_13",
+          "qpos_address": 63
+        },
+        {
+          "name": "fiber_bundle::lead_bend_12",
+          "qpos_address": 59
+        },
+        {
+          "name": "fiber_bundle::lead_bend_11",
+          "qpos_address": 55
+        },
+        {
+          "name": "fiber_bundle::lead_bend_10",
+          "qpos_address": 51
+        },
+        {
+          "name": "fiber_bundle::lead_bend_09",
+          "qpos_address": 47
+        },
+        {
+          "name": "fiber_bundle::lead_bend_08",
+          "qpos_address": 43
+        },
+        {
+          "name": "fiber_bundle::lead_bend_07",
+          "qpos_address": 39
+        },
+        {
+          "name": "fiber_bundle::lead_bend_06",
+          "qpos_address": 35
+        },
+        {
+          "name": "fiber_bundle::lead_bend_05",
+          "qpos_address": 31
+        },
+        {
+          "name": "fiber_bundle::lead_bend_04",
+          "qpos_address": 27
+        },
+        {
+          "name": "fiber_bundle::lead_bend_03",
+          "qpos_address": 23
+        },
+        {
+          "name": "fiber_bundle::lead_bend_02",
+          "qpos_address": 19
+        },
+        {
+          "name": "fiber_bundle::lead_bend_01",
+          "qpos_address": 15
+        }
+      ],
+      "strand8_joint_0": [
+        {
+          "name": "fiber_bundle::fiber_bend_08_00",
+          "qpos_address": 451
+        }
+      ],
+      "strand8_joint_1": [
+        {
+          "name": "fiber_bundle::fiber_bend_08_01",
+          "qpos_address": 455
+        }
+      ],
+      "strand8_joint_2": [
+        {
+          "name": "fiber_bundle::fiber_bend_08_02",
+          "qpos_address": 459
+        }
+      ],
+      "strand8_joint_3": [
+        {
+          "name": "fiber_bundle::fiber_bend_08_03",
+          "qpos_address": 463
+        }
+      ],
+      "strand8_joint_4": [
+        {
+          "name": "fiber_bundle::fiber_bend_08_04",
+          "qpos_address": 467
+        }
+      ]
+    },
+    "measured_material_state_phase": "Directly before the released MuJoCo step and after the Isaac adapter updates live material rest coordinates, before the corresponding PhysX solve.",
+    "recorded_physx": {
+      "all_step_total_mNs": 42.21773653880123,
+      "odd_step_total_mNs": 42.134715222470845,
+      "by_strand_mNs": {
+        "7": [
+          23.411600012810517,
+          23.351082475629873
+        ],
+        "8": [
+          18.80613652599071,
+          18.783632746840983
+        ]
+      }
+    },
+    "recorded_native_mNs": 2.2752695596766697,
+    "scope": "Independent single-step solves of the released model at 400 measured pre-step states. No cross-fed state advances either original trajectory. The coordinate swap is a diagnostic in the published generalized coordinates. All pairs retain the published material parameters and live finger weld."
+  },
+  "free_joint_and_held_joint": {
+    "step_dt_s": 0.000625,
+    "torque_at_first_step_Nm": 0.0003,
+    "target_disabled_stage_colliders": 1505,
+    "response": {
+      "native": {
+        "positive_minus_zero": {
+          "relative_mrad": [
+            [
+              -0.0018671930010574454,
+              0.0020080055257261087,
+              1.0065253846612354
+            ],
+            [
+              -0.004821132123330036,
+              -0.0007412456627556296,
+              -0.4752053477918238
+            ]
+          ],
+          "parent_mrad": [
+            [
+              6.59514859391308e-05,
+              -0.0001832874932991349,
+              -0.004293501860745813
+            ],
+            [
+              3.020854517099547e-05,
+              9.506706896950101e-05,
+              0.0007022384182659991
+            ]
+          ],
+          "relative_end_mrad": [
+            -0.006375878961470065,
+            0.0012451614899429142,
+            0.5313196667938809
+          ]
+        },
+        "negative_minus_zero": {
+          "relative_mrad": [
+            [
+              0.001867193001020763,
+              -0.002008005525738321,
+              -1.00652538466164
+            ],
+            [
+              0.004824385377800822,
+              0.0007445013156336389,
+              0.47535184440575856
+            ]
+          ],
+          "parent_mrad": [
+            [
+              -6.595134369308253e-05,
+              0.00018328846944049015,
+              0.0042935018068604724
+            ],
+            [
+              -2.9987717144353e-05,
+              -9.463938351449153e-05,
+              -0.0007038691473446046
+            ]
+          ],
+          "relative_end_mrad": [
+            0.006378909200063468,
+            -0.0012474908045124744,
+            -0.531173158891618
+          ]
+        },
+        "odd": {
+          "relative_mrad": [
+            [
+              -0.0018671930010391042,
+              0.002008005525732215,
+              1.0065253846614377
+            ],
+            [
+              -0.004822758750565429,
+              -0.0007428734891946343,
+              -0.4752785960987912
+            ]
+          ],
+          "parent_mrad": [
+            [
+              6.595141481610667e-05,
+              -0.00018328798136981253,
+              -0.004293501833803143
+            ],
+            [
+              3.0098131157674235e-05,
+              9.485322624199627e-05,
+              0.0007030537828053018
+            ]
+          ],
+          "relative_end_mrad": [
+            -0.006377394080766766,
+            0.0012463261472276943,
+            0.5312464128427494
+          ]
+        },
+        "even": {
+          "relative_mrad": [
+            [
+              -1.8342966034978758e-14,
+              -6.106226635438361e-15,
+              -2.0221324614766445e-13
+            ],
+            [
+              1.6266272353931965e-06,
+              1.627826439032365e-06,
+              7.324830696736617e-05
+            ]
+          ],
+          "parent_mrad": [
+            [
+              7.112299638123432e-11,
+              4.880706741539065e-10,
+              -2.6942670316998374e-11
+            ],
+            [
+              1.1041401326572498e-07,
+              2.1384272749780386e-07,
+              -8.153645393305098e-07
+            ]
+          ],
+          "relative_end_mrad": [
+            1.5151192967050031e-06,
+            -1.1646572847245906e-06,
+            7.325395113150224e-05
+          ]
+        },
+        "baseline": {
+          "weld": {
+            "relative_mrad": [
+              [
+                -0.022340804867062213,
+                -0.1528506194848763,
+                -0.25337958076546024
+              ],
+              [
+                -0.01562906684077871,
+                -0.20795615840484746,
+                -0.22778408462481928
+              ]
+            ],
+            "parent_mrad": [
+              [
+                -0.056994709438069766,
+                -0.05599019931746139,
+                -0.024306744445768653
+              ],
+              [
+                -0.043202251249216436,
+                -0.03542788204548948,
+                -0.025356385633474515
+              ]
+            ],
+            "angular_qvel_rad_s": [
+              [
+                -0.052271616533938144,
+                -0.22937159149912456,
+                -0.44682807027938076
+              ],
+              [
+                -0.035745287787299115,
+                -0.2445609911757864,
+                -0.40540732922476574
+              ],
+              [
+                -0.02500650694526004,
+                -0.332729853447695,
+                -0.3644545354002292
+              ]
+            ],
+            "relative_end_mrad": [
+              -0.037978809152843525,
+              -0.36080734224703503,
+              -0.4811625368098012
+            ]
+          },
+          "free": {
+            "relative_mrad": [
+              [
+                -0.029619768415728515,
+                -0.344887374675741,
+                0.08231560742145964
+              ],
+              [
+                -0.023623455023761255,
+                -0.45741288308986233,
+                0.37004752454161555
+              ]
+            ],
+            "parent_mrad": [
+              [
+                0.46353253465665567,
+                -0.03162974057872666,
+                -0.15285351714962345
+              ],
+              [
+                0.7428470670960408,
+                0.07963580172157692,
+                -0.49175223643076194
+              ]
+            ],
+            "angular_qvel_rad_s": [
+              [
+                -0.052271616533938144,
+                -0.22937159149912456,
+                -0.44682807027938076
+              ],
+              [
+                -0.0473916294651722,
+                -0.5518197994811745,
+                0.13170497187423846
+              ],
+              [
+                -0.037797528037982926,
+                -0.7318606129437292,
+                0.5920760392668221
+              ]
+            ],
+            "relative_end_mrad": [
+              -0.0532882094233344,
+              -0.8022957475340303,
+              0.4523658333184239
+            ]
+          }
+        }
+      },
+      "isaac": {
+        "positive_minus_zero": {
+          "relative_mrad": [
+            [
+              -0.0015592672162884763,
+              0.0021581334476632463,
+              1.0065232277931084
+            ],
+            [
+              -0.004894197269680538,
+              -0.0019856749395616435,
+              -0.47503460456970303
+            ]
+          ],
+          "parent_mrad": [
+            [
+              -4.3749706564344404e-05,
+              -0.00012254302087223723,
+              -0.00435465700261195
+            ],
+            [
+              9.120557031117027e-05,
+              0.0001044832713881505,
+              0.0006658476862209661
+            ]
+          ],
+          "relative_end_mrad": [
+            -0.0061404818419632315,
+            0.00015079363204961727,
+            0.5314881922217606
+          ]
+        },
+        "negative_minus_zero": {
+          "relative_mrad": [
+            [
+              0.00233544497334133,
+              -0.0023857412582133364,
+              -1.0064647960682092
+            ],
+            [
+              0.00457286642138283,
+              0.0018688638749481679,
+              0.4752587891904594
+            ]
+          ],
+          "parent_mrad": [
+            [
+              -0.0002404780549020158,
+              0.0002665471265800856,
+              0.0042131723462952575
+            ],
+            [
+              3.170643931127426e-05,
+              -0.0001470178492697788,
+              -0.0006148830170219499
+            ]
+          ],
+          "relative_end_mrad": [
+            0.006596135474571198,
+            -0.0005009019270821868,
+            -0.5312057956456817
+          ]
+        },
+        "odd": {
+          "relative_mrad": [
+            [
+              -0.0019473560948149032,
+              0.0022719373529382914,
+              1.006494011930659
+            ],
+            [
+              -0.004733531845531684,
+              -0.0019272694072549057,
+              -0.4751466968800812
+            ]
+          ],
+          "parent_mrad": [
+            [
+              9.83641741688357e-05,
+              -0.00019454507372616142,
+              -0.004283914674453604
+            ],
+            [
+              2.9749565499948005e-05,
+              0.00012575056032896464,
+              0.000640365351621458
+            ]
+          ],
+          "relative_end_mrad": [
+            -0.006368308658267215,
+            0.00032584777956590205,
+            0.5313469939337212
+          ]
+        },
+        "even": {
+          "relative_mrad": [
+            [
+              0.00038808887852642693,
+              -0.00011380390527504503,
+              2.9215862449624708e-05
+            ],
+            [
+              -0.00016066542414885226,
+              -5.840553230673784e-05,
+              0.00011209231037817569
+            ]
+          ],
+          "parent_mrad": [
+            [
+              -0.00014211388073315234,
+              7.200205285392419e-05,
+              -7.074232815834636e-05
+            ],
+            [
+              6.145600481122226e-05,
+              -2.1267288940821083e-05,
+              2.548233459953586e-05
+            ]
+          ],
+          "relative_end_mrad": [
+            0.00022782681630398316,
+            -0.00017505414751628479,
+            0.00014119828803943468
+          ]
+        },
+        "baseline": {
+          "weld": {
+            "relative_mrad": [
+              [
+                -0.00879669062524014,
+                -0.24048542967337244,
+                -0.29089668450522643
+              ],
+              [
+                -0.006726061384734473,
+                -0.3221115977760121,
+                -0.2652955518472358
+              ]
+            ],
+            "parent_mrad": [
+              [
+                -0.11726303569772101,
+                -0.10798658361518859,
+                0.01684878370949445
+              ],
+              [
+                -0.0647953411922378,
+                0.000544077237788181,
+                0.0643839895223033
+              ]
+            ],
+            "angular_qvel_rad_s": [
+              [
+                -0.05227167020676296,
+                -0.22937156519674917,
+                -0.4468279973690881
+              ],
+              [
+                -0.014167478342524326,
+                -0.38453814686561355,
+                -0.46580854306531116
+              ],
+              [
+                -0.010876878625610376,
+                -0.5151044813463108,
+                -0.4246423020153472
+              ]
+            ],
+            "relative_end_mrad": [
+              -0.015537702743223874,
+              -0.5625972159523556,
+              -0.5561916281508267
+            ]
+          },
+          "free": {
+            "relative_mrad": [
+              [
+                -0.03006354178750871,
+                -0.344701924509256,
+                0.08250393735983437
+              ],
+              [
+                -0.023503887189640707,
+                -0.45729480006081485,
+                0.36998405725025096
+              ]
+            ],
+            "parent_mrad": [
+              [
+                0.4636435697457598,
+                -0.03173342382519915,
+                -0.15286543100559485
+              ],
+              [
+                0.7426829146048018,
+                0.07948537157483322,
+                -0.4918485402716687
+              ]
+            ],
+            "angular_qvel_rad_s": [
+              [
+                -0.05227167020676296,
+                -0.22937156519674917,
+                -0.4468279973690881
+              ],
+              [
+                -0.04754139531145113,
+                -0.5517003694078505,
+                0.13206116613849936
+              ],
+              [
+                -0.03731502903376166,
+                -0.7315658765885771,
+                0.5923248761558253
+              ]
+            ],
+            "relative_end_mrad": [
+              -0.05361233150237758,
+              -0.8019921304814852,
+              0.45249081848082395
+            ]
+          }
+        }
+      }
+    },
+    "between_engines": {
+      "weld": {
+        "relative_mrad": [
+          [
+            0.013544114241822072,
+            -0.08763481018849614,
+            -0.03751710373976619
+          ],
+          [
+            0.008903005456044239,
+            -0.11415543937116465,
+            -0.03751146722241652
+          ]
+        ],
+        "parent_mrad": [
+          [
+            -0.06026832625965124,
+            -0.051996384297727204,
+            0.041155528155263105
+          ],
+          [
+            -0.021593089943021365,
+            0.03597195928327766,
+            0.08974037515577782
+          ]
+        ],
+        "angular_qvel_rad_s": [
+          [
+            -5.3672824816553e-08,
+            2.6302375388809196e-08,
+            7.291029263667426e-08
+          ],
+          [
+            0.02157780944477479,
+            -0.13997715568982716,
+            -0.06040121384054542
+          ],
+          [
+            0.014129628319649666,
+            -0.1823746278986158,
+            -0.06018776661511799
+          ]
+        ],
+        "relative_end_mrad": [
+          0.022441106409619653,
+          -0.20178987370532053,
+          -0.07502909134102548
+        ]
+      },
+      "free": {
+        "relative_mrad": [
+          [
+            -0.0004437733717801949,
+            0.00018545016648496837,
+            0.0001883299383747261
+          ],
+          [
+            0.00011956783412054792,
+            0.0001180830290474777,
+            -6.346729136458285e-05
+          ]
+        ],
+        "parent_mrad": [
+          [
+            0.00011103508910415005,
+            -0.0001036832464724885,
+            -1.191385597140715e-05
+          ],
+          [
+            -0.0001641524912389114,
+            -0.0001504301467436936,
+            -9.630384090675292e-05
+          ]
+        ],
+        "angular_qvel_rad_s": [
+          [
+            -5.3672824816553e-08,
+            2.6302375388809196e-08,
+            7.291029263667426e-08
+          ],
+          [
+            -0.00014976584627893197,
+            0.00011943007332404498,
+            0.00035619426426089507
+          ],
+          [
+            0.0004824990042212665,
+            0.00029473635515209207,
+            0.0002488368890032344
+          ]
+        ],
+        "relative_end_mrad": [
+          -0.0003241220790431848,
+          0.0003036170525451132,
+          0.00012498516240005975
+        ]
+      }
+    },
+    "parent_weld_effect_each_engine_mrad": {
+      "native": [
+        [
+          -0.5205272440947254,
+          -0.024360458738734728,
+          0.12854677270385478
+        ],
+        [
+          -0.7860493183452572,
+          -0.1150636837670664,
+          0.4663958507972874
+        ]
+      ],
+      "isaac": [
+        [
+          -0.5809066054434808,
+          -0.07625315978998945,
+          0.1697142147150893
+        ],
+        [
+          -0.8074782557970397,
+          -0.07894129433704504,
+          0.556232529793972
+        ]
+      ]
+    },
+    "relative_weld_effect_each_engine_mrad": {
+      "native": [
+        [
+          0.007278963548666303,
+          0.1920367551908647,
+          -0.3356951881869199
+        ],
+        [
+          0.007994388182982544,
+          0.24945672468501487,
+          -0.5978316091664349
+        ]
+      ],
+      "isaac": [
+        [
+          0.02126685116226857,
+          0.10421649483588358,
+          -0.3734006218650608
+        ],
+        [
+          0.016777825804906235,
+          0.13518320228480274,
+          -0.6352796090974868
+        ]
+      ]
+    },
+    "initial_pose_separation_urad": {
+      "weld": [
+        0.8658113935467792,
+        1.0518960103514727
+      ],
+      "free": [
+        0.8658113935467792,
+        1.0518960103514727
+      ],
+      "plus": [
+        0.8658113935467792,
+        1.0518960103514727
+      ],
+      "minus": [
+        0.8658113935467792,
+        1.0518960103514727
+      ]
+    }
+  },
+  "physical_results_from_home": {
+    "dec02-fixture-fan": {
+      "last_sampled_precontact": {
+        "control": 14448,
+        "sim_time": 361.2000000049829,
+        "metrics": {
+          "strands_complete": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "maximum_bend_deg": 138.6441903385327,
+          "front_sheath_clear": false,
+          "thresholds_calibrated": false,
+          "episode_contact_coverage_complete": true,
+          "evaluation_status": "available",
+          "goal_evaluation_complete": true,
+          "lay": {
+            "strand": 0,
+            "angle_deg": -145.89,
+            "error_deg": -5.89,
+            "within": true
+          },
+          "routes": [
+            {
+              "name": "formboard_peg_0",
+              "side": "left",
+              "required": "left",
+              "gap_m": -2e-05,
+              "below_top": true,
+              "routed": true
+            }
+          ],
+          "passage_reached": false,
+          "stable_time_s": 0.0,
+          "physical_goal_met": false,
+          "contact_review": null,
+          "forcing": null
+        }
+      },
+      "terminating_action": 14454,
+      "failure": "fiber_gripper_contact",
+      "action_sha256": "1cb13efa19711a18beb589fab6fb8f9008110bf76a20ea0eb7ed6a9def0cb75a",
+      "runtime": "1479a5100d4b15449fb535051c31de00ead67983373fed67ca313d1c433d9b1b"
+    },
+    "dec02-source-tgs": {
+      "last_sampled_precontact": {
+        "control": 14343,
+        "sim_time": 358.5750000049256,
+        "metrics": {
+          "strands_complete": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "maximum_bend_deg": 140.01314367141208,
+          "front_sheath_clear": false,
+          "thresholds_calibrated": false,
+          "episode_contact_coverage_complete": true,
+          "evaluation_status": "available",
+          "goal_evaluation_complete": true,
+          "lay": {
+            "strand": 0,
+            "angle_deg": -140.24,
+            "error_deg": -0.24,
+            "within": true
+          },
+          "routes": [
+            {
+              "name": "formboard_peg_0",
+              "side": "left",
+              "required": "left",
+              "gap_m": -2e-05,
+              "below_top": true,
+              "routed": true
+            }
+          ],
+          "passage_reached": false,
+          "stable_time_s": 0.0,
+          "physical_goal_met": false,
+          "contact_review": null,
+          "forcing": null
+        }
+      },
+      "terminating_action": 14344,
+      "failure": "fiber_gripper_contact",
+      "action_sha256": "1cb13efa19711a18beb589fab6fb8f9008110bf76a20ea0eb7ed6a9def0cb75a",
+      "runtime": "7a2b5c76f57865801ede0938601e99ca6e5c8b8fd5257a36113f94f2ce676269"
+    }
+  },
+  "published_entry_regression": {
+    "task": "fiber-bundling-09",
+    "source": "official_reference",
+    "first_acquired_control": 548,
+    "control_rows_each": 650,
+    "matching_state_boundaries": 651,
+    "recovered_both_local_grasp_frames": true,
+    "measured_files": {
+      "task/RoboDojo/roboarc_lite/core/physics.py": "cacbaa6dbb8b3c583c0bd280bda8d34c96253e1c2b930730cce4b8457b6c88b9",
+      "tests/roboarc_lite/check_episode_reset.py": "a88e10d1b261acb693c47252943b2187664fed5fba2015f7f13d6bd5604a2d1c"
+    },
+    "log_sha256": "5d856eb841206890a20ff71abe41a9eb59355a54615bcc64b2d87a5fb59bf0ea"
+  }
+}

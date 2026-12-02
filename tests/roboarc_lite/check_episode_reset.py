@@ -22,6 +22,32 @@ PREFIXES = {
 }
 
 
+def check_recovered_grasp(task):
+    from scipy.spatial.transform import Rotation
+
+    active = [eid for eid in task.author.sensors if task.data.eq_active[eid]]
+    assert active, "The fiber reference prefix must finish while holding the trunk"
+    for eid in active:
+        joint = task.author.constraints[eid][0]
+
+        def frames():
+            result = []
+            for i in (0, 1):
+                position = getattr(joint, f"GetLocalPos{i}Attr")().Get()
+                q = getattr(joint, f"GetLocalRot{i}Attr")().Get()
+                rotation = Rotation.from_quat([*q.GetImaginary(), q.GetReal()])
+                result.append((np.array(position), rotation))
+            return result
+
+        acquired = frames()
+        task.set_weld(eid, False)
+        task.set_weld(eid, True, preserve_pose=False)
+        assert joint.GetJointEnabledAttr().Get()
+        for (p, r), (q, s) in zip(acquired, frames(), strict=True):
+            np.testing.assert_allclose(q, p, atol=2e-6, rtol=0)
+            assert (r.inv() * s).magnitude() < 2e-6, "Recovered drive axes differ from natural acquisition"
+
+
 def check_rope_surfaces(task, loaded):
     from pxr import PhysxSchema, UsdShade
 
@@ -301,6 +327,8 @@ def check(app, source, instances, name):
             first_after_home = task.step(actions[0])
             assert first_after_home["status"] == first[1][3]
             assert fingerprints(task, None, solved=True) == first[1][1]
+        if name == "fiber-bundling-09":
+            check_recovered_grasp(task)
         if name == "cast-coil-05":
             q, v, u = (field.copy() for field in (task.data.qpos, task.data.qvel, task.data.ctrl))
             time = task.data.time
