@@ -7,7 +7,7 @@ from scipy.optimize import linprog
 from scipy.spatial import ConvexHull
 
 
-def check_cooked_mesh(engine, geom_name, qpos):
+def check_cooked_mesh(engine, geom_name, qpos, *, paths=None):
     import mujoco
     from omni.physx import get_physx_cooking_interface
     from pxr import PhysicsSchemaTools, UsdGeom, UsdUtils
@@ -27,7 +27,9 @@ def check_cooked_mesh(engine, geom_name, qpos):
     stage_id = UsdUtils.StageCache.Get().GetId(stage).ToLongInt()
     transforms = UsdGeom.XformCache()
     cells = []
-    for path in engine.author.collider_paths(geom):
+    if paths is None:
+        paths = engine.author.collider_paths(geom)
+    for path in paths:
         matrix = np.asarray(transforms.GetLocalToWorldTransform(stage.GetPrimAtPath(path)))
 
         def read_hulls(status, shapes):

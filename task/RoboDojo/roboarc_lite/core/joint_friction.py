@@ -21,9 +21,26 @@ def bounded_friction_drives(env):
 class JointFrictionDrive:
     """One force-limited velocity row per dry axis, independent of the position motor."""
 
-    def __init__(self, env, view, slots, joints):
+    @classmethod
+    def passive_axis(cls, env, name):
+        model = env.model
+        joint = model.joint(name).id
+        actuated = (model.actuator_trntype == mujoco.mjtTrn.mjTRN_JOINT) & (model.actuator_trnid[:, 0] == joint)
+        dof = model.jnt_dofadr[joint]
+        if actuated.any() or model.jnt_stiffness[joint] or model.dof_frictionloss[dof] <= 0:
+            raise ValueError(f"Expected an unactuated, spring-free dry-friction axis: {name}")
+        view, slot = env._joint_view[joint]
+        drive = cls(env, view, np.array([slot]), np.array([joint]), passive=True)
+        # Keep viscous loss independent of the force-limited dry row.
+        friction = view.get_dof_friction_properties().copy()
+        friction[0, slot, 2] = model.dof_damping[dof]
+        view.set_dof_friction_properties(friction, env._idx)
+        np.testing.assert_allclose(view.get_dof_friction_properties()[0, slot, 2], friction[0, slot, 2])
+        return drive
+
+    def __init__(self, env, view, slots, joints, *, passive=False):
         m = env.model
-        if any(j not in env.author.motors.explicit for j in joints) or np.any(m.jnt_stiffness[joints]):
+        if (not passive and any(j not in env.author.motors.explicit for j in joints)) or np.any(m.jnt_stiffness[joints]):
             raise ValueError("Dry-friction axes require a separate explicit motor and no parallel joint spring")
         dofs = m.jnt_dofadr[joints]
         d0, dmax = m.dof_solimp[dofs, :2].T
@@ -66,7 +83,7 @@ class JointFrictionDrive:
         view.set_dof_friction_properties(friction, self.idx)
         view.set_dof_max_forces(limits, self.idx)
         self.rails = None
-        if env.author.force_rail_equalities:
+        if not passive and env.author.force_rail_equalities:
             from .aloha_rails import AlohaRailResponse
 
             self.rails = AlohaRailResponse(self)

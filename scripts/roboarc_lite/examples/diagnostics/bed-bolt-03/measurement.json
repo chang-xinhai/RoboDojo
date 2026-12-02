@@ -277,5 +277,212 @@
     },
     "sampling": "Every twentieth native substep, plus every substep 6240 through 6355, one row per measured contact point.",
     "source_contact_csv_gz_sha256": "f6dcf9b83c2f319e057a34d3460057a45cf00c28f48f04bc22bd20e22a8bdba6"
+  },
+  "public_port": {
+    "source_controls": 15540,
+    "verified_reporting_rows": 15541,
+    "authored_source_axes_and_units": {
+      "slide": 19,
+      "spin": 20,
+      "pitch": 0.0009071831756238035,
+      "offset": 0.0,
+      "slide_rest_m": 0.0,
+      "spindle_rest_rad": 0.0,
+      "slide_axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "spindle_axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "usd_driven_joint": "/World/MJCF/r27/j28",
+      "usd_reference_joint": "/World/MJCF/r27/j29",
+      "usd_gearing_m_per_degree": -1.583333323651459e-05,
+      "usd_natural_frequency_rad_s": 80000.0,
+      "usd_damping_ratio": 75.0
+    },
+    "passive_spindle_friction": {
+      "bolt::thr_h": {
+        "sdk_drive_damping_nms_per_rad": 1.5939632654190063,
+        "sdk_force_limit_nm": 1.0,
+        "sdk_friction_static_dynamic_viscous": [
+          0.0,
+          0.0,
+          9.999999747378752e-05
+        ],
+        "sdk_target_velocity_rad_s": 0.0,
+        "source_diagexact": true,
+        "inverse_joint_inertia": 99996.00268595066,
+        "target_velocity_over_measured_velocity": 0.005216149535436365
+      }
+    },
+    "real_first_housing_contact": [
+      {
+        "control": 158,
+        "solver_substep": 6308,
+        "time_s": 3.942499999999751,
+        "geom": 58,
+        "body": "right/right_finger_link",
+        "housing_path": "/World/MJCF/r3/b23/g58",
+        "shank_path": "/World/MJCF/r26/b26/g113_boltShank1_againstSourceHousing",
+        "normal_force_N": 13.841788643265227,
+        "position_m": [
+          0.0239450354129076,
+          -0.20502406358718872,
+          0.9441192746162415
+        ],
+        "normal": [
+          -8.940696716308594e-08,
+          0.9959732294082642,
+          -0.08965124189853668
+        ]
+      },
+      {
+        "control": 159,
+        "solver_substep": 6358,
+        "time_s": 3.973749999999745,
+        "geom": 53,
+        "body": "right/left_finger_link",
+        "housing_path": "/World/MJCF/r3/b22/g53",
+        "shank_path": "/World/MJCF/r26/b26/g113_boltShank0_againstSourceHousing",
+        "normal_force_N": 17.851756982313198,
+        "position_m": [
+          0.009566446766257286,
+          -0.21498778462409973,
+          0.9451117515563965
+        ],
+        "normal": [
+          -0.0012439186684787273,
+          -0.9962707757949829,
+          -0.08627268671989441
+        ]
+      }
+    ],
+    "full_replay_product_patch_sha256": "9fb5b246c3f63dde9ebfd612666bdf4e6dc08ae6096005e1f7ee430961113225",
+    "final_product_patch_sha256": "31b3cfeb6f043898a62f270dafa499b3c17090b5ac219d6c5f56c7e35a1f8b47",
+    "terminal_csv_byte_equal_to_paired_passive_observer": true,
+    "native_sdk": {
+      "native_mimic": {
+        "gearing_SI": -0.0009071831591427326,
+        "offset_SI": -0.0,
+        "natural_frequency_rad_s": 80000.0,
+        "damping_ratio": 75.0,
+        "axis_A": 3.0,
+        "axis_B": 0.0,
+        "joint_type_A": 1.0,
+        "joint_type_B": 3.0
+      },
+      "native_materials": {
+        "/World/MJCF/r26/b26/g113_boltShank0": {
+          "restitution_or_negative_stiffness": 0.0,
+          "damping": 0.0,
+          "static_friction": 1.0,
+          "dynamic_friction": 1.0,
+          "flags": 0.0
+        },
+        "/World/MJCF/r26/b26/g113_boltShank1": {
+          "restitution_or_negative_stiffness": 0.0,
+          "damping": 0.0,
+          "static_friction": 1.0,
+          "dynamic_friction": 1.0,
+          "flags": 0.0
+        },
+        "/World/MJCF/r26/b26/g113_boltShank0_againstSourceHousing": {
+          "restitution_or_negative_stiffness": -997229.9375,
+          "damping": 6315.78955078125,
+          "static_friction": 1.0,
+          "dynamic_friction": 1.0,
+          "flags": 16.0
+        },
+        "/World/MJCF/r26/b26/g113_boltShank1_againstSourceHousing": {
+          "restitution_or_negative_stiffness": -997229.9375,
+          "damping": 6315.78955078125,
+          "static_friction": 1.0,
+          "dynamic_friction": 1.0,
+          "flags": 16.0
+        },
+        "/World/MJCF/r31/b31/g120": {
+          "restitution_or_negative_stiffness": 0.0,
+          "damping": 0.0,
+          "static_friction": 0.10000000149011612,
+          "dynamic_friction": 0.10000000149011612,
+          "flags": 0.0
+        },
+        "/World/MJCF/r31/b31/g120_againstSourceHousing": {
+          "restitution_or_negative_stiffness": 0.0,
+          "damping": 0.0,
+          "static_friction": 0.10000000149011612,
+          "dynamic_friction": 0.10000000149011612,
+          "flags": 0.0
+        }
+      },
+      "housings": [
+        {
+          "geom_id": 23,
+          "geom_name": "",
+          "body": "left/left_finger_link",
+          "mesh": "vx300s_8_custom_finger_left",
+          "shape_paths": [
+            "/World/MJCF/r3/b12/g23",
+            "/World/MJCF/r3/b12/g23_fingerHull1",
+            "/World/MJCF/r3/b12/g23_fingerHull2"
+          ]
+        },
+        {
+          "geom_id": 28,
+          "geom_name": "",
+          "body": "left/right_finger_link",
+          "mesh": "vx300s_8_custom_finger_right",
+          "shape_paths": [
+            "/World/MJCF/r3/b13/g28",
+            "/World/MJCF/r3/b13/g28_fingerHull1",
+            "/World/MJCF/r3/b13/g28_fingerHull2"
+          ]
+        },
+        {
+          "geom_id": 53,
+          "geom_name": "",
+          "body": "right/left_finger_link",
+          "mesh": "vx300s_8_custom_finger_left",
+          "shape_paths": [
+            "/World/MJCF/r3/b22/g53",
+            "/World/MJCF/r3/b22/g53_fingerHull1",
+            "/World/MJCF/r3/b22/g53_fingerHull2"
+          ]
+        },
+        {
+          "geom_id": 58,
+          "geom_name": "",
+          "body": "right/right_finger_link",
+          "mesh": "vx300s_8_custom_finger_right",
+          "shape_paths": [
+            "/World/MJCF/r3/b23/g58",
+            "/World/MJCF/r3/b23/g58_fingerHull1",
+            "/World/MJCF/r3/b23/g58_fingerHull2"
+          ]
+        }
+      ],
+      "binary_sha256": "e87a3bfc0628b26754d07550caeedbd3a8e47c631ca92910255c946af70d6dcf"
+    },
+    "target_video_frames_per_camera": 708,
+    "comparison_hosts": [
+      "5090",
+      "L40"
+    ],
+    "two_resets": {
+      "official_controls_per_episode": 12,
+      "initial_and_subsequent_episodes_match_archived_prefix": true,
+      "sdk_registered_housing_leaves_per_episode": 12,
+      "spindle_reaction_at_home_Nm": 0
+    },
+    "product_reset_integration_test": {
+      "official_controls_per_episode": 1650,
+      "identical_full_state_boundaries": 1651,
+      "first_grasp_row": 160,
+      "both_shank_collision_routes_checked_against_source_mesh": true
+    }
   }
 }

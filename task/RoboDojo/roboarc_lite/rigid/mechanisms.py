@@ -37,6 +37,7 @@ class Mechanism:
             self.aux.update(i for i in range(m.njnt) if int(m.jnt_qposadr[i]) in addr)
         self.aux = np.array(sorted(self.aux), dtype=int)
         self.force_views = {}
+        self.helical_reaction = env._hook("bind_helical_reaction")
         self.spin_joint = None
         self.lock_force = 0.0
         if hasattr(mechanism, "spin_torque"):
@@ -53,6 +54,9 @@ class Mechanism:
 
     def spin_torque(self, data):
         """Feed the released breakaway rule the measured torque carried by its two rows."""
+        if self.helical_reaction is not None:
+            self.spin_rows.efc_force[:] = [0.0, self.helical_reaction.torque(data)]
+            return self.source_spin_torque(self.spin_rows)
         env, source = self.env, self.mechanism
         view, k = env._joint_view[self.spin_joint]
         # PhysX reports the total incoming joint wrench projected onto the spindle.
@@ -75,6 +79,8 @@ class Mechanism:
         m.geom_contype[:] = self.initial_masks[:, 0]
         m.geom_conaffinity[:] = self.initial_masks[:, 1]
         self._switches()
+        if self.helical_reaction is not None:
+            self.helical_reaction.before_substep()
         self.lock_force = 0.0
         for view, values in self.force_views.items():
             values.fill(0)
@@ -145,6 +151,8 @@ class Mechanism:
         """
         e = self.env
         m, d = e.model, e.data
+        if self.helical_reaction is not None:
+            self.helical_reaction.before_substep()
         if not len(self.eq):
             return
         self.lock_force = 0.0

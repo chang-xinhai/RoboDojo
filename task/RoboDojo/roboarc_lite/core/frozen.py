@@ -81,6 +81,10 @@ class FrozenPhysXTask(MJCFPhysX):
                 from ..rigid.workpiece_contact import WorkpieceNormalResponse
 
                 adapter = WorkpieceNormalResponse()
+            if adapter is None and (cfg["task_id"], cfg["variation_id"]) == ("bed_bolt", "bed_bolt_square"):
+                from ..rigid.bed_square import BedSquare
+
+                adapter = BedSquare()
             if adapter is None and cfg["task_id"] == "clock_assembling":
                 from ..rigid.clock_winding import WindingArm
 

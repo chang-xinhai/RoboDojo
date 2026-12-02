@@ -12,6 +12,7 @@ from scripts.roboarc_lite.catalog import reference_for
 
 PREFIXES = {
     "blanket-fold-01": 220,
+    "bed-bolt-03": 1650,
     "bed-bolt-05": 540,
     "cast-coil-05": 410,
     "fiber-bundling-09": 650,
@@ -205,7 +206,16 @@ def episode(task, actions):
     if task.instance["simulator"]["task_id"] == "bed_bolt":
         from cooked_mesh import check_cooked_mesh
 
-        check_cooked_mesh(task, "bolt::bolt_shank", task.data.qpos)
+        if task.instance["simulator"]["variation_id"] == "bed_bolt_square":
+            reaction = task.mechanism.helical_reaction
+            np.testing.assert_array_equal(reaction.previous_velocity, task.data.qvel[reaction.dofs])
+            assert reaction.torque(task.data) == 0
+            assert task.adapter.friction.view is task._joint_view[reaction.joints[1]][0]
+            routes = task.adapter.housing_routes["surfaces"]["bolt::bolt_shank"]
+            for group in ("originals", "routed"):
+                check_cooked_mesh(task, "bolt::bolt_shank", task.data.qpos, paths=routes[group])
+        else:
+            check_cooked_mesh(task, "bolt::bolt_shank", task.data.qpos)
     rope = task.instance["simulator"]["task_id"] == "rope_threading"
     if rope:
         check_rope_surfaces(task, loaded=False)
@@ -248,6 +258,10 @@ def check(app, source, instances, name):
             assert moved > 0 and speed > 0, (moved, speed)
             print(f"Before the second reset, {sheet.n} VBD positions had a peak displacement "
                   f"of {moved:.6g} m from birth and a peak speed of {speed:.6g} m/s.", flush=True)
+        if name == "bed-bolt-03":
+            reaction = task.mechanism.helical_reaction
+            previous_views = [task._joint_view[j][0] for j in reaction.joints]
+            reaction.previous_velocity[:] = [12.0, 34.0]
         grasp = next(
             (i for i, _, active, _ in first if active and (name != "blanket-fold-01" or active == {"left", "right"})),
             None,
@@ -260,6 +274,8 @@ def check(app, source, instances, name):
             differences = [k for k in before.keys() | after.keys() if before.get(k) != after.get(k)]
             if i != j or held != held_again or status != status_again or differences:
                 raise AssertionError(f"Repeat reset diverged at control {j}, fields {sorted(differences)}")
+        if name == "bed-bolt-03":
+            assert all(old is not task._joint_view[j][0] for old, j in zip(previous_views, reaction.joints))
         if name == "bed-bolt-05":
             # The published rule advances the ratchet's lower bound as the tool turns.
             joint = task.model.jnt("key::key_ratchet").id
