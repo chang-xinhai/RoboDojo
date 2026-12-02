@@ -1,0 +1,50 @@
+{
+  "official": {
+    "uncompressed_state_sha256": "58dd33993457803291118b01f5223ad42332abbe3b6be47cd69470f9236638fd",
+    "input": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62"
+  },
+  "observer": {
+    "uncompressed_state_sha256": "58dd33993457803291118b01f5223ad42332abbe3b6be47cd69470f9236638fd",
+    "input": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62"
+  },
+  "native": {
+    "steps": 9716,
+    "physics_steps": 97160,
+    "time": 242.9000000000381,
+    "reason": null,
+    "runtime_binding": {
+      "binding_id": "1ba42855cebdb9b733f1d5ca495af92a3d67b6f134dd31740460e9f0c5490564",
+      "runtime": {
+        "source": {
+          "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580",
+          "files": 455
+        },
+        "python": "3.11.15",
+        "dependencies": {
+          "torch": "2.11.0+cu128",
+          "numpy": "2.3.5",
+          "scipy": "1.17.1",
+          "mujoco": "3.14.0",
+          "newton": "1.6.1",
+          "warp-lang": "1.18.0"
+        }
+      },
+      "creation_source": {
+        "sha256": "f24ccdce296b0f60223ef27f9a278e82888b16f74b65aa35255ba8cd31ff699c",
+        "files": 443
+      },
+      "image": {
+        "reference": "eai-roboarc:0.2.1-noinst",
+        "id": "sha256:cd2ac87464fd0840be7d5a71da4311eb483a8f29075b87802333be1caa569986",
+        "repo_digests": []
+      },
+      "robot_assets": {
+        "xml/franka_emika_panda/": "vendored"
+      }
+    },
+    "episode_end": null,
+    "instance_exact": true,
+    "sha": "4848f9dde6188d9e",
+    "wrapper_exit": 1
+  }
+}
