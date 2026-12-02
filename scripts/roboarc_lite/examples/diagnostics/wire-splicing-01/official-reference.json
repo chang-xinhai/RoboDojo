@@ -1,0 +1,141 @@
+{
+  "task": "wire-splicing-01",
+  "public_commit": "f90bc9c61bb624459d1c88ca51590bc6b8848070",
+  "target_runtime_sha256": "2e060fb3512009708dada2ca622503f458df65a6657f0b66894fbc9c036e1863",
+  "seed": 0,
+  "controls": "official_reference",
+  "reference_mode": "privileged",
+  "archive_sha256": "3a547a8849503c21fdf12e6af8986342bf71410de149ab16c422daf5425dc197",
+  "rows": 14882,
+  "applied_differ_from_requested": 0,
+  "native": {
+    "grade": 1,
+    "status": {
+      "success": true,
+      "progress": 1.0,
+      "sim_steps": 14882,
+      "physics_steps": 148819,
+      "sim_time_s": 372.0474999999355,
+      "resets": 2,
+      "state_sha": "48f312d445aec62b",
+      "episode_end": "success",
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "runtime_binding": {
+        "binding_id": "1c90848fbdea22a9e52034e52b19fb790ae052d7b234f4c6212c1c22f312ef04",
+        "runtime": {
+          "source": {
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580",
+            "files": 455
+          },
+          "python": "3.11.15",
+          "dependencies": {
+            "torch": "2.11.0+cu128",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "warp-lang": "1.18.0"
+          }
+        },
+        "creation_source": {
+          "sha256": "4d2cba2157c96903532ccb44ff7ff55fd1dc657a4c17a8e8e832d537e53e56d3",
+          "files": 454
+        },
+        "image": {
+          "reference": "roboarc-w1:1.3.0-noinst",
+          "id": "sha256:4eaa08a652a96ad5608737d0af5e471ab82ecfbc963b3578114bb052946574d9",
+          "repo_digests": []
+        },
+        "robot_assets": {}
+      },
+      "review": null,
+      "forcing": null
+    },
+    "rows": 14882,
+    "terminal_time_s": 372.0474999999355
+  },
+  "isaac": {
+    "grade": 0,
+    "termination": "reference_exhausted",
+    "terminal_time_s": 372.0500000052197,
+    "metrics": {
+      "eye": false,
+      "checks": {
+        "eye": false,
+        "quiet": true,
+        "hands_off": true,
+        "held": false
+      },
+      "splice_speed_m_s": 0.0001351588943851593,
+      "evaluation_status": "available",
+      "goal_evaluation_complete": true,
+      "stable_time_s": 0.0,
+      "physical_goal_met": false,
+      "contact_review": null,
+      "forcing": null
+    }
+  },
+  "media": {
+    "file": "official-reference.mp4",
+    "sha256": "92be69fc054f1ccc64b1a771bc4b1c3a2ebe3e96b61f607970b6a2693fb65495",
+    "format": "h264",
+    "width": 858,
+    "height": 1248,
+    "camera_names": [
+      "cam_high",
+      "cam_low",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ],
+    "native_frames": 710,
+    "isaac_frames": 710,
+    "paired_frames": 709,
+    "full_timeline_frames": 711,
+    "max_clock_error_s": 5.276262982079061e-09,
+    "cells": {
+      "native": {
+        "measured": 710,
+        "ended": 1
+      },
+      "isaac": {
+        "measured": 710,
+        "not_sampled": 1
+      }
+    }
+  },
+  "earlier_snapshot_comparison": {
+    "public": "f90bc9c61bb624459d1c88ca51590bc6b8848070",
+    "earlier_snapshot": "8b8bc39af5ce6c91f844cd3b7cd255238ec2370afdee761abaf298e1b3c9a9fa",
+    "through_control": 14882,
+    "compared_boundaries": {
+      "grasp": 14883,
+      "metrics": 710,
+      "grade": 14883
+    },
+    "first_differences": {},
+    "public_only_metrics": [
+      "contact_review",
+      "forcing",
+      "physical_goal_met"
+    ],
+    "snapshot_only_metrics": []
+  },
+  "nonrendering_prefix_comparison": {
+    "compared_boundaries": {
+      "joint_positions": 1501,
+      "joint_velocities": 1501,
+      "joint_efforts": 1501,
+      "physics_step": 1501,
+      "sim_time": 1501,
+      "active_grasp_welds": 1501,
+      "requested_controls": 1500,
+      "applied_controls": 1500,
+      "body_poses_wxyz": 1501,
+      "body_twists_world": 1501,
+      "metrics": 72
+    },
+    "first_different_field_at": {}
+  }
+}

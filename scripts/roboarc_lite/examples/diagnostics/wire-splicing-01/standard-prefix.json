@@ -1,0 +1,332 @@
+{
+  "rows": 1500,
+  "official_horizon": 14882,
+  "grade_scope": "diagnostic prefix only",
+  "full_recording_runtime_sha256": "2e060fb3512009708dada2ca622503f458df65a6657f0b66894fbc9c036e1863",
+  "privileged_diagnostic_source_differences": [
+    "scripts/roboarc_lite/examples/diagnostics/stegesund/check_depth.py"
+  ],
+  "runs": {
+    "public_standard": {
+      "commit": "d3fb01c2e20ec584f53249f10b845587f0f5986d",
+      "runtime": "2e060fb3512009708dada2ca622503f458df65a6657f0b66894fbc9c036e1863",
+      "input_sha256": "17e63980c2ff3c3666606b5c46842deec014ed006f10425505839c287ae39256",
+      "applied_rows_equal_official_controls": 1500,
+      "eye_events": [
+        [
+          0,
+          false
+        ],
+        [
+          853,
+          true
+        ],
+        [
+          1350,
+          false
+        ]
+      ],
+      "eye_good_1352_through_1460": 0,
+      "window_rows": 109,
+      "weld_events": [
+        [
+          0,
+          []
+        ],
+        [
+          125,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ],
+        [
+          724,
+          [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055",
+            "grasp/right/wire_a/A_056"
+          ]
+        ],
+        [
+          863,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ],
+        [
+          1163,
+          [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055"
+          ]
+        ],
+        [
+          1302,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ],
+        [
+          1366,
+          [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_048",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055",
+            "grasp/right/wire_a/A_056"
+          ]
+        ],
+        [
+          1378,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ]
+      ]
+    },
+    "public_privileged_physics": {
+      "commit": "101fa0351da566c1d98d5c8351c090f34177adcb",
+      "runtime": "862dcc3cdae9e56362a4b96eebb5f137160fdf26ac9d3cd09371577800b6ab74",
+      "input_sha256": "3a547a8849503c21fdf12e6af8986342bf71410de149ab16c422daf5425dc197",
+      "applied_rows_equal_official_controls": 1500,
+      "eye_events": [
+        [
+          0,
+          false
+        ],
+        [
+          853,
+          true
+        ],
+        [
+          1350,
+          false
+        ],
+        [
+          1355,
+          true
+        ],
+        [
+          1356,
+          false
+        ]
+      ],
+      "eye_good_1352_through_1460": 1,
+      "window_rows": 109,
+      "weld_events": [
+        [
+          0,
+          []
+        ],
+        [
+          125,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ],
+        [
+          724,
+          [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055",
+            "grasp/right/wire_a/A_056"
+          ]
+        ],
+        [
+          863,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ],
+        [
+          1163,
+          [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055"
+          ]
+        ],
+        [
+          1302,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ],
+        [
+          1365,
+          [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_048",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055",
+            "grasp/right/wire_a/A_056"
+          ]
+        ],
+        [
+          1378,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ]
+      ]
+    },
+    "earlier_standard": {
+      "commit": "4945c7cbcae25409f45f6bceae4e7326c3bfa66b",
+      "runtime": "54ca2485a56534b740218c99bcfc7e4ffb145b35050d2230108d35b0f5ede864",
+      "input_sha256": "17e63980c2ff3c3666606b5c46842deec014ed006f10425505839c287ae39256",
+      "applied_rows_equal_official_controls": 1500,
+      "eye_events": [
+        [
+          0,
+          false
+        ]
+      ],
+      "eye_good_1352_through_1460": 0,
+      "window_rows": 109,
+      "weld_events": [
+        [
+          0,
+          []
+        ],
+        [
+          143,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ],
+        [
+          391,
+          []
+        ]
+      ]
+    },
+    "earlier_privileged": {
+      "commit": "4945c7cbcae25409f45f6bceae4e7326c3bfa66b",
+      "runtime": "54ca2485a56534b740218c99bcfc7e4ffb145b35050d2230108d35b0f5ede864",
+      "input_sha256": "3a547a8849503c21fdf12e6af8986342bf71410de149ab16c422daf5425dc197",
+      "applied_rows_equal_official_controls": 1500,
+      "eye_events": [
+        [
+          0,
+          false
+        ]
+      ],
+      "eye_good_1352_through_1460": 0,
+      "window_rows": 109,
+      "weld_events": [
+        [
+          0,
+          []
+        ],
+        [
+          143,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ],
+        [
+          388,
+          []
+        ]
+      ]
+    },
+    "native_standard": {
+      "eye_events": [
+        [
+          0,
+          false
+        ],
+        [
+          853,
+          true
+        ]
+      ],
+      "eye_good_1352_through_1460": 109,
+      "window_rows": 109,
+      "weld_events": [
+        [
+          0,
+          []
+        ],
+        [
+          125,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ],
+        [
+          724,
+          [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055",
+            "grasp/right/wire_a/A_056"
+          ]
+        ],
+        [
+          863,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ],
+        [
+          1163,
+          [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055"
+          ]
+        ],
+        [
+          1302,
+          [
+            "grasp/left/wire_a/A_014"
+          ]
+        ]
+      ]
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Follow-up validation
 
-Wire Splicing 01 now applies the released wire contact impedance to its 160 plastic segments. A 1,500-control official replay grasped wire A with the left hand at 125 and the right hand at 724 and formed the eye at 853, matching the native event times. The eye opened again at 1,350. A same-object reset restored the loaded materials and reproduced all 124 controls of the reset test. [Paired physical measurements and original predicates](examples/diagnostics/wire-splicing-01/README.md)
+Wire Splicing 01 now applies the released wire contact impedance to its 160 plastic segments. A 1,500-control official replay grasped wire A with the left hand at 125 and the right hand at 724 and formed the eye at 853, matching the native event times. The eye opened again at 1,350. The full 14,882-row public replay scored 0 on Isaac and 1 on RoboARC. Both panels identify their official input and final score. [Complete four-camera replay](examples/diagnostics/wire-splicing-01/official-reference.mp4) A same-object reset restored the loaded materials and reproduced all 124 controls of the reset test. [Paired physical measurements and original predicates](examples/diagnostics/wire-splicing-01/README.md)
 
 Restoring a sensor grasp from the released weld data now recovers the hand-frame drive axes used during normal acquisition. In a Fiber Bundling 09 test the restored joint matched the six SDK drive readings, the tip radius at each of 13 controls and each strand's integrated normal impulse over that window. The sample includes a separate non-sensor joint regression and the grades of the full official replays. [Fiber grasp recovery evidence](examples/diagnostics/fiber-bundling-09/README.md)
 
