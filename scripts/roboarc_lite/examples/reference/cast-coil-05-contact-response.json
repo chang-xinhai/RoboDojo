@@ -124,5 +124,75 @@
       "agent_replays": 0,
       "agent_cost_self_reported": 1
     }
+  },
+  "public_rechecks": {
+    "RTX 5090": {
+      "grade": 0.0,
+      "terminal": "reference_exhausted",
+      "controls": 8832,
+      "verified_control_boundaries": 8833,
+      "first_different_state_from_recorded_l40": {
+        "step": 375,
+        "fields": [
+          "body_poses_wxyz",
+          "body_twists_world",
+          "joint_efforts",
+          "joint_positions",
+          "joint_velocities"
+        ]
+      },
+      "relative_position_error_m": 0.0007426656639288247,
+      "relative_rotation_error_rad": 0.005467127121076385,
+      "stable_time_s": 0.4975000000000004,
+      "physical_goal_met": false,
+      "forcing": null,
+      "contact_review": null,
+      "result_sha256": "ee51bcabbcb05422591d6096890a0eb6babe8fc2c29cbac03f9ae535343b0326",
+      "public_commit": "8b8afa45cc556b3cb00c2fa102f072c9041032a1",
+      "runtime_sha256": "d0d3beea64067b1f2d246a6cad264b2faf867ec5d253380d9bbc829cde2dc0af"
+    },
+    "L40": {
+      "grade": 1.0,
+      "terminal": "success",
+      "controls": 8832,
+      "verified_control_boundaries": 8833,
+      "first_different_state_from_recorded_l40": null,
+      "relative_position_error_m": 0.0008200080882752098,
+      "relative_rotation_error_rad": 0.005120241749041512,
+      "stable_time_s": 0.5000000000000003,
+      "physical_goal_met": true,
+      "forcing": null,
+      "contact_review": null,
+      "result_sha256": "55db66b6840850017f43ec520e6164ff29f2d0154421e0892eb80c3fea6e278d",
+      "public_commit": "8b8afa45cc556b3cb00c2fa102f072c9041032a1",
+      "runtime_sha256": "d0d3beea64067b1f2d246a6cad264b2faf867ec5d253380d9bbc829cde2dc0af"
+    }
+  },
+  "cross_host_release_clearance": {
+    "method": "Original conservative clearance evaluation at recorded action boundary 8812, corresponding to scoring tick 88120. These values were reconstructed from the saved poses. Continuous clock durations are directly reported by the original grader.",
+    "compared_runs": [
+      "RTX 5090 public checkout",
+      "recorded L40 candidate"
+    ],
+    "frozen_state_tick": 88120,
+    "threshold_mm": 5,
+    "silver_clearance_mm": {
+      "5090_arm_5090_parts": 4.934792033526536,
+      "5090_arm_l40_parts": 5.049563009386027,
+      "l40_arm_5090_parts": 4.934657801116099,
+      "l40_arm_l40_parts": 5.0494287769755895,
+      "5090_arm_only_l40_silver": 5.049563009386027,
+      "5090_arm_only_l40_gold": 4.934792033526536
+    },
+    "silver_pose_terms_mm": {
+      "original_5090": 4.934792033526536,
+      "only_translation_from_l40": 5.054403654429551,
+      "only_rotation_from_l40": 4.929951388483012,
+      "l40_translation_and_rotation": 5.049563009386027
+    },
+    "first_different_control_boundary": 375,
+    "grasp_events": "Left silver and right gold grasp were recorded at the same control on both machines.",
+    "first_different_bodies": "Only the left arm and silver workpiece differed at control 375; right arm and gold first differed at 498.",
+    "raw_comparison_sha256": "ec1a8932cd1a96b7f304e104aaa8160549e5a15042894ed3f4b858b271ee5e2a"
   }
 }
