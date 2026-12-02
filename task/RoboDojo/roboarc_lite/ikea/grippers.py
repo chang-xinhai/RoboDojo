@@ -66,6 +66,15 @@ class IkeaAdapter:
             install_cells(author, geom, _bisect(points, axis=axis),
                           suffix="threadCore", preserve_visual=True)
         elif self.name == "stegesund":
+            # The full-length struts can select a face normal despite separation
+            # along an edge pair. Four exact longitudinal cells retain their union.
+            for name in ("half_A/g028", "half_B/g028"):
+                geom = int(author.m.geom(name).id)
+                mesh = UsdGeom.Mesh.Get(author.stage, author.shapes[geom])
+                points = np.asarray(mesh.GetPointsAttr().Get(), dtype=np.float64)
+                axis = int(np.argmax(np.ptp(points, axis=0)))
+                cells = [quarter for half in _bisect(points, axis) for quarter in _bisect(half, axis)]
+                install_cells(author, geom, cells, suffix="strutCell", preserve_visual=True)
             for name in ("half_A/g062", "half_B/g062", "rod/g000"):
                 geom = int(author.m.geom(name).id)
                 mesh = UsdGeom.Mesh.Get(author.stage, author.shapes[geom])

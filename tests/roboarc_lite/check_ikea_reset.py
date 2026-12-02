@@ -37,10 +37,16 @@ def run(app, task_class, name, scenes, roboarc):
                 yield read_state(task)
 
     try:
-        if name == "ikea365":
-            from cooked_mesh import check_cooked_mesh
+        from cooked_mesh import check_cooked_mesh
 
+        if name == "ikea365":
             check_cooked_mesh(task.engine, "same_screw_thr_core", task.release.home["qpos"])
+        elif name == "stegesund":
+            for geom_name in ("half_A/g028", "half_B/g028"):
+                geom = task.model.geom(geom_name).id
+                if len(task.engine.author.collider_paths(geom)) != 4:
+                    raise AssertionError(f"{geom_name} needs four registered longitudinal cells")
+                check_cooked_mesh(task.engine, geom_name, task.release.home["qpos"])
         fresh = list(episode())
         if not task.engine.contacts:
             raise AssertionError("The released trajectory prefix never exercised the expected support contact")
