@@ -1,0 +1,2597 @@
+{
+  "comparison": {
+    "control_boundaries": 15541,
+    "unequal_boundaries": 0,
+    "first_difference": null,
+    "runtime_sha256": "5cff98818b2fbc5ec7c317cbab5bc3f4604411657e034eac3640a55ec71ee003",
+    "last_held_key_control_boundary": 15519
+  },
+  "observed_substeps": 880,
+  "properties": {
+    "origin": [
+      -0.38666136377248705,
+      -0.19980029401057317,
+      0.9735995423052858
+    ],
+    "body_mass_sdk_kg": [
+      0.10490245372056961,
+      0.01597663015127182
+    ],
+    "max_mass_difference_to_source_kg": 1.877687144657969e-09,
+    "max_com_difference_to_source_m": 8.608675300392221e-10,
+    "max_inertia_difference_to_source_kg_m2": 2.009585412573317e-11,
+    "unexpected_shape_count": 0,
+    "internal_contact_count": 0,
+    "maximum_contact_impulse_off_normal_Ns": 3.781757212538821e-11,
+    "angular_balance_residual_Nms": {
+      "rms": 0.00011232440255774069,
+      "peak": 0.0005330592954341482,
+      "median": 2.218899416603601e-11
+    },
+    "angular_momentum_change_Nms": {
+      "rms": 9.748243919181032e-06,
+      "peak": 0.00020656921771621312,
+      "median": 1.8610749019697659e-06
+    },
+    "linear_balance_residual_Ns": {
+      "rms": 0.0010729727484563543,
+      "peak": 0.0050495188042711855,
+      "median": 6.225147684079132e-11
+    },
+    "linear_momentum_change_Ns": {
+      "rms": 0.00020168162265917086,
+      "peak": 0.005270207992655414,
+      "median": 3.343733586913128e-05
+    },
+    "contact_wrench_pairs": [
+      "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor",
+      "/World/MJCF/r3/b12/g23/key::key_long/normal_contact",
+      "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor",
+      "/World/MJCF/r3/b13/g28/key::key_long/normal_contact",
+      "bed_frame::key_rest/key::key_long/friction_anchor",
+      "bed_frame::key_rest/key::key_long/normal_contact",
+      "bed_frame::stand_base/key::key_short_tip/friction_anchor",
+      "bed_frame::stand_base/key::key_short_tip/normal_contact"
+    ],
+    "child_angular_balance_residual_Nms": {
+      "rms": 9.53766176548096e-10,
+      "peak": 2.7230167343523205e-08,
+      "median": 2.4418241265539327e-11
+    },
+    "child_linear_balance_residual_Ns": {
+      "rms": 1.8909238092199424e-08,
+      "peak": 5.499017478320143e-07,
+      "median": 1.0992018595519363e-10
+    },
+    "child_required_angular_impulse_Nms": {
+      "rms": 1.2847243143225945e-05,
+      "peak": 0.00011153158206236482,
+      "median": 1.2337362236087142e-05
+    },
+    "joint_axis_sdk_wrench_vs_dof_max_abs_Nm": 0.0,
+    "released_window": {
+      "first_substep": 620801,
+      "substeps": 800,
+      "combined_angular_balance_residual_Nms": {
+        "rms": 2.8139975588265827e-11,
+        "peak": 9.642601548754431e-11,
+        "median": 2.0628236012960512e-11
+      },
+      "combined_angular_momentum_change_Nms": {
+        "rms": 2.3518959404259762e-06,
+        "peak": 7.283651244990715e-06,
+        "median": 1.7510731761863241e-06
+      },
+      "combined_linear_balance_residual_Ns": {
+        "rms": 8.512158947879288e-11,
+        "peak": 2.9755797365772133e-10,
+        "median": 5.769584078389263e-11
+      },
+      "combined_linear_momentum_change_Ns": {
+        "rms": 4.7837394961873465e-05,
+        "peak": 0.00019466625787258523,
+        "median": 3.1652421652047575e-05
+      },
+      "intrinsic_root_angular_momentum_change_Nms": {
+        "rms": 1.9620414276105897e-06,
+        "peak": 6.055019286468849e-06,
+        "median": 1.522310268762489e-06
+      },
+      "child_angular_balance_residual_Nms": {
+        "rms": 3.202086362725658e-11,
+        "peak": 1.1717639320395325e-10,
+        "median": 2.2817313444721085e-11
+      },
+      "root_spin_balance_residual_Nms": {
+        "rms": 3.1027677988950365e-11,
+        "peak": 1.037816865435875e-10,
+        "median": 2.293674259262571e-11
+      },
+      "ratchet_distance_from_lower_limit_rad_range": [
+        -1.52587890625e-05,
+        2.288818359375e-05
+      ],
+      "ratchet_within_20_urad_of_lower_limit": 797
+    }
+  },
+  "measured_vs_original_scoring_key_angular_max_error_rad_s": 1.3877787807814457e-17,
+  "measured_vs_original_scoring_support_normal_load_max_error_N": 0.0004997123054482078,
+  "observed_angular_spike_positive_wrench_leaders": {
+    "bed_frame::stand_base/key::key_short_tip/friction_anchor": 1,
+    "bed_frame::key_rest/key::key_long/normal_contact": 4,
+    "bed_frame::stand_base/key::key_short_tip/normal_contact": 4,
+    "bed_frame::key_rest/key::key_long/friction_anchor": 1
+  },
+  "spikes": [
+    {
+      "grade_tick": 155206,
+      "grade_substep": 620824,
+      "score_key_linear": 0.0007111376739828638,
+      "score_key_angular": 0.03484566888617459,
+      "measured_grade_angular": 0.03484566888617458,
+      "previous_and_crossing_angular": [
+        0.008445216720977842,
+        0.03484566888617458
+      ],
+      "impulse_step": 620824,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        -0.3712901770993804,
+        -1.745568156289052,
+        -0.681774166717546
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.020815911025448344,
+        0.05588114393837154,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        4.7061873828367957e-05,
+        -8.1710181150854e-05,
+        2.0164394135741736e-05
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -1.2100079875987517,
+          25.585521149547223,
+          -0.021118171888064873
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          0.8817821122413435,
+          -14.860394638640221,
+          -0.9991689007096983
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.011355181606477137,
+          -13.391447401328627,
+          0.025674453011838846
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.033650634196829426,
+          0.8649533003753531,
+          0.3128182884742426
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": -23.135098179436422,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": 13.76332353759304,
+        "bed_frame::key_rest/key::key_long/normal_contact": 12.224558275654749,
+        "bed_frame::key_rest/key::key_long/friction_anchor": -0.8954145345683341
+      },
+      "ratchet_distance_from_lower_limit_rad": 0.0,
+      "ratchet_angular_velocity_rad_s": -0.005038358271121979,
+      "ratchet_total_projected_wrench": 0.0009623467922210693,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.46752601861953735,
+          -0.583781361579895,
+          0.14116036891937256,
+          0.0009623467922210693,
+          -0.0039281537756323814,
+          -0.0259571336209774
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          -0.33526696369427,
+          -0.7541347977601255,
+          -4.608688580506093
+        ],
+        "angular_impulse_residual_uNms": [
+          8.978768291597705e-05,
+          -4.5274959407656335e-05,
+          3.1839840514375105e-05
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -4.1920932426686806,
+            88.63575733472526,
+            -0.07270134845786655
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            4.052550092464231,
+            -27.74607876785479,
+            -5.83819935618755
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.053872129709055035,
+            -63.52988680453788,
+            0.1214156286172808
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.16676503066847312,
+            1.6627991224402143,
+            1.180764655681528
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        0.10297714679761505,
+        -4.495510846123365,
+        1.576519513401789
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          -0.08628404681135471,
+          -1.425993443878852,
+          -1.4338620784454825
+        ],
+        "angular_impulse_residual_uNms": [
+          -2.104294108873391e-05,
+          -1.650269206142661e-05,
+          9.279702430352366e-05
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": 6.858952919154966,
+          "bed_frame::key_rest/key::key_long/friction_anchor": -1.5848002747906165
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": -3.2500286064106287,
+        "internal_joint_couple_projected_on_delta_H_uNms": 11.1561246480614,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": -0.4253611488092346,
+        "internal_joint_angular_impulse_vector_uNms": [
+          -0.020975303769978096,
+          6.521411896558465,
+          -1.8965510966448234
+        ]
+      }
+    },
+    {
+      "grade_tick": 155265,
+      "grade_substep": 621060,
+      "score_key_linear": 0.0006629039131544433,
+      "score_key_angular": 0.02264782021278253,
+      "measured_grade_angular": 0.02264782021278252,
+      "previous_and_crossing_angular": [
+        0.005334304125087232,
+        0.02380840059977616
+      ],
+      "impulse_step": 621059,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        0.13309419033630915,
+        -1.9548552411374567,
+        1.0795516122942004
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.026360024488780723,
+        0.05702080360898346,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        1.2405801691829887e-05,
+        -1.9818264454377673e-05,
+        4.949933040943372e-06
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -0.626140853678559,
+          13.324241782165755,
+          -0.017838016287265866
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          0.8459792512206252,
+          5.189415521359058,
+          -1.4587523041096921
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.017149932849807054,
+          -20.183926178492857,
+          0.04904923524772094
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.0775465213684752,
+          -0.3415873515139397,
+          2.5070877475103965
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": -11.689055958631755,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": -5.188312152829592,
+        "bed_frame::key_rest/key::key_long/normal_contact": 17.662122211591637,
+        "bed_frame::key_rest/key::key_long/friction_anchor": 1.5037179241112795
+      },
+      "ratchet_distance_from_lower_limit_rad": 0.0,
+      "ratchet_angular_velocity_rad_s": 0.015643589198589325,
+      "ratchet_total_projected_wrench": 4.3338630348443985e-05,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.17495238780975342,
+          0.21773141622543335,
+          -0.0002967715263366699,
+          4.3338630348443985e-05,
+          0.000934357987716794,
+          0.007984494790434837
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          0.08269172788095815,
+          -1.476795431499962,
+          -0.14125825482548732
+        ],
+        "angular_impulse_residual_uNms": [
+          -1.9763327347195058e-06,
+          -5.2867344960548144e-05,
+          6.137487375564208e-05
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.229228360426739,
+            68.71841131807481,
+            -0.09203949598262832
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            3.569482211547281,
+            4.815592656824608,
+            -6.278457321617388
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.0636280363980541,
+            -74.90049485026024,
+            0.18203359161740376
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.21580797277418723,
+            -0.3383101699263544,
+            6.0471435962833695
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        -0.14971301403648724,
+        -12.282288650119014,
+        1.3714441201481202
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          0.047118754749685576,
+          -1.5981300409897843,
+          1.2737549026180468
+        ],
+        "angular_impulse_residual_uNms": [
+          2.238826155509507e-06,
+          -2.470090024718225e-05,
+          -2.582656119393066e-06
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": 11.516421372661847,
+          "bed_frame::key_rest/key::key_long/friction_anchor": 2.3220914067713267
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": -11.794345766911741,
+        "internal_joint_couple_projected_on_delta_H_uNms": -3.9004089698702153,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": 0.016903296348285593,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.20494830548556411,
+          13.823298817944988,
+          -1.5921820893874696
+        ]
+      }
+    },
+    {
+      "grade_tick": 155275,
+      "grade_substep": 621100,
+      "score_key_linear": 0.0011306679865968068,
+      "score_key_angular": 0.006403505269002028,
+      "measured_grade_angular": 0.006403505269002029,
+      "previous_and_crossing_angular": [
+        0.005540326042485748,
+        0.006403505269002029
+      ],
+      "impulse_step": 621100,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        0.11812206391500618,
+        -0.7093967611564655,
+        -3.3710454676596626
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.027475097219738818,
+        0.057301473819820335,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        2.7146476704535486e-05,
+        -5.221046865345666e-05,
+        7.584492353764801e-06
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -1.0838290147046263,
+          23.094070901912332,
+          -0.033323673167465075
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          1.3951296394887427,
+          -9.769537502782551,
+          -2.024839392313408
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.01274115503994773,
+          -15.042570428633812,
+          0.03812154929733795
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.17847176516602367,
+          0.9513910049964006,
+          -1.3510115359684816
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": -4.757472128526266,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": 4.038726143803276,
+        "bed_frame::key_rest/key::key_long/normal_contact": 3.0590198137282596,
+        "bed_frame::key_rest/key::key_long/friction_anchor": 1.1193600576312044
+      },
+      "ratchet_distance_from_lower_limit_rad": 0.0,
+      "ratchet_angular_velocity_rad_s": -0.019199654459953308,
+      "ratchet_total_projected_wrench": 0.0007505770772695541,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.4028876721858978,
+          -0.4118838310241699,
+          0.11776971817016602,
+          0.0007505770772695541,
+          -0.0032612690702080727,
+          -0.01798073947429657
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          0.04092624994099171,
+          -1.5759692242041587,
+          -1.1842086284838522
+        ],
+        "angular_impulse_residual_uNms": [
+          0.00011566908064554655,
+          -0.00010881411632071005,
+          -1.1026267802569724e-05
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.7565802728248823,
+            80.03657584832075,
+            -0.1147896319358624
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            4.195541367337691,
+            -14.885271785591414,
+            -5.803937567553752
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.05785180783918964,
+            -68.24466584919232,
+            0.17237783312810295
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.3464138376070324,
+            1.2884738156528581,
+            4.562151764145461
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        -0.24260314794223342,
+        -6.478954884015706,
+        1.8393753078058306
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          -0.042940186113125,
+          -0.576747558388462,
+          -2.7823437981398955
+        ],
+        "angular_impulse_residual_uNms": [
+          9.183631539625073e-06,
+          -5.775967719520367e-05,
+          1.7699462214802275e-05
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": 2.196491500587113,
+          "bed_frame::key_rest/key::key_long/friction_anchor": 0.21653137004163706
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": 0.4287989520647458,
+        "internal_joint_couple_projected_on_delta_H_uNms": 1.8657044125135678,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": -0.4591896813233866,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.32929383238193155,
+          8.38697507546885,
+          -2.1815690409718433
+        ]
+      }
+    },
+    {
+      "grade_tick": 155290,
+      "grade_substep": 621160,
+      "score_key_linear": 0.0007593297469535731,
+      "score_key_angular": 0.02478293184881665,
+      "measured_grade_angular": 0.02478293184881666,
+      "previous_and_crossing_angular": [
+        0.015128278356632953,
+        0.02478293184881666
+      ],
+      "impulse_step": 621160,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        -0.3820447493461931,
+        -3.176708072070415,
+        0.7095685843292386
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.028792620016653638,
+        0.05752000042563956,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        1.0783332546795619e-05,
+        -1.4759756613731668e-05,
+        5.001833121737412e-06
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -0.94205686330411,
+          20.105227206220558,
+          -0.03162814376960135
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          0.6291683212047948,
+          -6.776033118573404,
+          -0.7488849529416312
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.014385634428415756,
+          -17.042328845009983,
+          0.04540491699742801
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.05476000499118679,
+          0.47892144462338676,
+          1.4446717622099217
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": -19.384953352407745,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": 6.332501259184284,
+        "bed_frame::key_rest/key::key_long/normal_contact": 16.527220305285294,
+        "bed_frame::key_rest/key::key_long/friction_anchor": -0.14505055322726992
+      },
+      "ratchet_distance_from_lower_limit_rad": 0.0,
+      "ratchet_angular_velocity_rad_s": -0.003734644502401352,
+      "ratchet_total_projected_wrench": 0.0006136228330433369,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.3379826843738556,
+          -0.26680269837379456,
+          0.08787799626588821,
+          0.0006136228330433369,
+          -0.0019483878277242184,
+          -0.012373892590403557
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          -0.06759807147772813,
+          -3.9754713187957442,
+          -0.29087121711270975
+        ],
+        "angular_impulse_residual_uNms": [
+          3.269325869107091e-05,
+          -3.939361373218842e-05,
+          -7.5614373406913894e-06
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.4737983304270896,
+            74.13480907625123,
+            -0.11634715229482856
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            3.7127134159139397,
+            -8.04201785183237,
+            -5.799866786237018
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.05982989744072032,
+            -70.84582677406252,
+            0.18845911266955787
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.25133639253907114,
+            0.5475220024606663,
+            5.436891170186919
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        0.02489787508678307,
+        -7.082626903925355,
+        1.602931092511843
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          -0.06200289899269663,
+          -2.5932300475838295,
+          -0.20236830723343485
+        ],
+        "angular_impulse_residual_uNms": [
+          -2.68713834938288e-05,
+          -9.727964393835904e-06,
+          3.255973430477279e-05
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": 12.369753817358433,
+          "bed_frame::key_rest/key::key_long/friction_anchor": -1.1188065677624959
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": -8.649101988397897,
+        "internal_joint_couple_projected_on_delta_H_uNms": 7.7736390653001495,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": -0.029462480007981694,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.0497482864186409,
+          8.824915266397474,
+          -1.899642601776416
+        ]
+      }
+    },
+    {
+      "grade_tick": 155291,
+      "grade_substep": 621164,
+      "score_key_linear": 0.001132544906711095,
+      "score_key_angular": 0.01182310169341925,
+      "measured_grade_angular": 0.011823101693419248,
+      "previous_and_crossing_angular": [
+        0.026963950493025964,
+        0.011823101693419248
+      ],
+      "impulse_step": 621164,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        0.23347990961992007,
+        -0.7656689934098592,
+        -2.5649725690972294
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.0289549416290032,
+        0.057557980268925044,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        2.2366102263031528e-05,
+        -5.653239876837599e-05,
+        -1.0146536371502247e-05
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -1.0679612936769356,
+          22.79721162034032,
+          -0.03619024081651306
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          1.4074776869141425,
+          -9.456819677535725,
+          -2.0694215424424276
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.012771376928946143,
+          -15.154169882298559,
+          0.04059298092452564
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.08987528501949274,
+          0.9906074982139484,
+          -0.4999436202264433
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": -6.554443034508329,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": 4.792530855804432,
+        "bed_frame::key_rest/key::key_long/normal_contact": 4.280624424336322,
+        "bed_frame::key_rest/key::key_long/friction_anchor": 0.18715460763338276
+      },
+      "ratchet_distance_from_lower_limit_rad": 1.52587890625e-05,
+      "ratchet_angular_velocity_rad_s": -0.012882538139820099,
+      "ratchet_total_projected_wrench": 0.0007127225399017334,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.39629340171813965,
+          -0.4053739905357361,
+          0.10622060298919678,
+          0.0007127225399017334,
+          -0.0029677911661565304,
+          -0.017571531236171722
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          0.17170443377130634,
+          1.8732044263855951,
+          -1.556136262215169
+        ],
+        "angular_impulse_residual_uNms": [
+          7.230717074863127e-05,
+          -8.939269073150686e-05,
+          -7.411400068198839e-05
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.436058031006992,
+            73.3428415304901,
+            -0.11612680829994433
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            3.950185345042021,
+            1.3886276377462317,
+            -6.464156979345725
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.06174919749126253,
+            -73.24824973111768,
+            0.1959496853700001
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.2886421294225784,
+            0.16000039829102392,
+            4.828271954061182
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        -0.11390967162896905,
+        -6.464462861881881,
+        1.4146870007216021
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          -0.0043905880957924555,
+          -0.6225373836606518,
+          -1.8009943983506644
+        ],
+        "angular_impulse_residual_uNms": [
+          -3.349214106793326e-06,
+          -1.552073825567663e-05,
+          5.675961930365049e-06
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": 3.578186914730349,
+          "bed_frame::key_rest/key::key_long/friction_anchor": -0.5416298448438424
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": -1.1309983630839309,
+        "internal_joint_couple_projected_on_delta_H_uNms": 3.227044366910693,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": -0.4208705118679098,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.1817537191870664,
+          8.343451062082064,
+          -1.6878035539489435
+        ]
+      }
+    },
+    {
+      "grade_tick": 155292,
+      "grade_substep": 621168,
+      "score_key_linear": 0.0003597933812439207,
+      "score_key_angular": 0.02547488990445142,
+      "measured_grade_angular": 0.025474889904451414,
+      "previous_and_crossing_angular": [
+        0.002984416855392,
+        0.025474889904451414
+      ],
+      "impulse_step": 621168,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        0.2210521593265947,
+        2.263465761182583,
+        0.7398278922595006
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.029159992340040426,
+        0.05756892897050497,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        1.714906744751696e-05,
+        4.7269486434342416e-07,
+        -9.783629757791363e-06
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -0.6937455748473906,
+          14.812363430650137,
+          -0.023803070708625876
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          1.0141745564801614,
+          8.47465656104024,
+          -1.9974068043567206
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.01728931597259401,
+          -20.51179067674111,
+          0.055341009342198384
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.08752329500617712,
+          -0.5693329554320524,
+          2.7057065416124066
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": 13.947601180259468,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": 7.496636915971465,
+        "bed_frame::key_rest/key::key_long/normal_contact": -19.39456491626578,
+        "bed_frame::key_rest/key::key_long/friction_anchor": 0.29008208320982115
+      },
+      "ratchet_distance_from_lower_limit_rad": 7.62939453125e-06,
+      "ratchet_angular_velocity_rad_s": -0.0025692470371723175,
+      "ratchet_total_projected_wrench": -0.0003609838895499706,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.18989363312721252,
+          0.34852689504623413,
+          -0.018176496028900146,
+          -0.0003609838895499706,
+          0.0017075254581868649,
+          0.013293251395225525
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          0.2936399034284957,
+          3.289420744102928,
+          1.3443941711346503
+        ],
+        "angular_impulse_residual_uNms": [
+          9.089142296580853e-05,
+          4.5278251644304294e-05,
+          -2.7674432763969686e-05
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.5215331981102147,
+            75.18275205817926,
+            -0.12024367579216079
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            4.143294667858585,
+            0.649677315137087,
+            -6.930422854158088
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.061001815155103285,
+            -72.3628641128909,
+            0.1946788041170979
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.2728538495612163,
+            -0.41044037506765235,
+            8.200409571400566
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        -0.1797861871909267,
+        -16.109854504394697,
+        1.7198723215896548
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          0.058363578514716505,
+          1.8482422429696326,
+          1.1535800325244467
+        ],
+        "angular_impulse_residual_uNms": [
+          -2.5303685298136243e-06,
+          -4.511415047621175e-05,
+          -3.39147791864465e-05
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": -12.648517399540282,
+          "bed_frame::key_rest/key::key_long/friction_anchor": 0.6074844841536221
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": 14.220573668973245,
+        "internal_joint_couple_projected_on_delta_H_uNms": 6.991743962267755,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": -0.11923884722993912,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.2386591030846991,
+          17.984865450832995,
+          -1.9598098302602167
+        ]
+      }
+    },
+    {
+      "grade_tick": 155307,
+      "grade_substep": 621228,
+      "score_key_linear": 0.0006360503799215159,
+      "score_key_angular": 0.028958741014215843,
+      "measured_grade_angular": 0.028958741014215836,
+      "previous_and_crossing_angular": [
+        0.010540230094266115,
+        0.028958741014215836
+      ],
+      "impulse_step": 621228,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        0.4080823078365177,
+        4.442367954795591,
+        -1.7055181218235353
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.029993450895991,
+        0.05776414141521041,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        -9.16062264982498e-07,
+        7.915539341471272e-07,
+        -1.5177330406691868e-05
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -1.0498206117119158,
+          22.436864446646616,
+          -0.03783466591458334
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          1.5678191501941268,
+          -1.7830409124379611,
+          -2.8345702985612165
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.013774043764528341,
+          -16.32825652831834,
+          0.04535459225307998
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.09369590745196553,
+          0.05903601593613351,
+          1.1215474277295914
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": 20.79342554798336,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": -0.5122959226936705,
+        "bed_frame::key_rest/key::key_long/normal_contact": -15.202723073024881,
+        "bed_frame::key_rest/key::key_long/friction_anchor": -0.35360207977831243
+      },
+      "ratchet_distance_from_lower_limit_rad": 7.62939453125e-06,
+      "ratchet_angular_velocity_rad_s": 0.02084651216864586,
+      "ratchet_total_projected_wrench": -8.630636148154736e-05,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.36458951234817505,
+          -0.06441174447536469,
+          0.053473398089408875,
+          -8.630636148154736e-05,
+          -0.0009931223466992378,
+          -0.0041845375671982765
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          0.3483147760706874,
+          2.0246000338380923,
+          1.289052812532574
+        ],
+        "angular_impulse_residual_uNms": [
+          3.490862664790199e-05,
+          1.1208158072440952e-05,
+          1.49259333522052e-05
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.3726150532530323,
+            72.07799476943498,
+            -0.12135804343060483
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            4.110524286249672,
+            3.00785654605982,
+            -7.447684323741155
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.06156251789156336,
+            -72.96468991422572,
+            0.20239737889548265
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.33127431806469554,
+            -0.3276779259099221,
+            8.655682874875499
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        -0.174069074117502,
+        -13.115597097294442,
+        1.8970254973215968
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          0.048035902878938455,
+          3.6273107059926746,
+          -0.6385665422819371
+        ],
+        "angular_impulse_residual_uNms": [
+          1.0831746198765313e-05,
+          1.0327892973347255e-05,
+          -2.059067415092106e-05
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": -11.71790316026697,
+          "bed_frame::key_rest/key::key_long/friction_anchor": -0.14458150586633267
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": 15.545873781103232,
+        "internal_joint_couple_projected_on_delta_H_uNms": -2.626155763442384,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": 0.00939667169749527,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.24245767736762697,
+          15.399673354531101,
+          -2.1778018036836113
+        ]
+      }
+    },
+    {
+      "grade_tick": 155329,
+      "grade_substep": 621316,
+      "score_key_linear": 0.000814133610683096,
+      "score_key_angular": 0.02627249990111534,
+      "measured_grade_angular": 0.026272499901115333,
+      "previous_and_crossing_angular": [
+        0.009357648161676835,
+        0.02768897334631467
+      ],
+      "impulse_step": 621315,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        -0.2217430679096833,
+        -3.2326496074891904,
+        1.2274608046068691
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.03161476154021821,
+        0.05821358688835765,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        3.183217441819812e-05,
+        -6.0230887109625326e-06,
+        1.7945369774965698e-05
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -0.9180279664425278,
+          19.656853988135705,
+          -0.036057483147166496
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          0.7548528878081692,
+          -6.984467047236933,
+          -0.8455508813202237
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.013858851921902346,
+          -16.470186552531164,
+          0.048177599047473714
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.040843911831426986,
+          0.5069424403435573,
+          2.0608736246570105
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": -18.293043229798563,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": 6.168369804363327,
+        "bed_frame::key_rest/key::key_long/normal_contact": 15.382173076812725,
+        "bed_frame::key_rest/key::key_long/friction_anchor": 0.259724413946751
+      },
+      "ratchet_distance_from_lower_limit_rad": 0.0,
+      "ratchet_angular_velocity_rad_s": -0.04061465710401535,
+      "ratchet_total_projected_wrench": 0.0008064541034400463,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.33192604780197144,
+          -0.2766149044036865,
+          0.08653835952281952,
+          0.0008064541034400463,
+          -0.002024177461862564,
+          -0.012709826231002808
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          0.4064751804302135,
+          -2.4541655149295476,
+          -2.291271940483573
+        ],
+        "angular_impulse_residual_uNms": [
+          0.0001366154204972573,
+          -1.227606206555406e-05,
+          -5.151862496388883e-05
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.737104496370913,
+            80.0146755438308,
+            -0.14641184861736767
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            4.562402749383513,
+            -16.157839114060167,
+            -6.7527499978219385
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.05692339755147949,
+            -67.65026426868583,
+            0.19776306952965053
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.349565397538567,
+            1.1065012280027733,
+            4.4101783550510465
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        0.005829622540981427,
+        -6.618316798534366,
+        1.3632613551328812
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          -0.020498511283082776,
+          -2.6406368668796456,
+          0.6165428856084758
+        ],
+        "angular_impulse_residual_uNms": [
+          -1.9137126504399492e-05,
+          1.5633201378123084e-05,
+          5.4480945273577966e-05
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": 11.689948325078472,
+          "bed_frame::key_rest/key::key_long/friction_anchor": -0.5186100127169712
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": -8.459600312394942,
+        "internal_joint_couple_projected_on_delta_H_uNms": 7.94620645517762,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": 0.11493647755104035,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.0632570385586923,
+          8.30378047864619,
+          -1.64081257296019
+        ]
+      }
+    },
+    {
+      "grade_tick": 155339,
+      "grade_substep": 621356,
+      "score_key_linear": 0.0007434008444669412,
+      "score_key_angular": 0.024559395814331655,
+      "measured_grade_angular": 0.024559395814331655,
+      "previous_and_crossing_angular": [
+        0.004720627285260764,
+        0.024559395814331655
+      ],
+      "impulse_step": 621356,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        0.22478752125736232,
+        -2.148070437379756,
+        0.5409235799153198
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.03310603933276526,
+        0.05832854771480543,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        1.1008764352593988e-05,
+        -6.6761798200892135e-06,
+        -3.998822546174942e-06
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -0.5882251576529065,
+          12.617072279755897,
+          -0.024840116280366323
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          0.9098069002497838,
+          6.4349651436424375,
+          -1.7065900736574477
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.01758514520879205,
+          -20.849341732607325,
+          0.06378722272063715
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.08128433597989451,
+          -0.4090879997057474,
+          2.208570545955043
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": -12.238012136964375,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": -6.531027568289143,
+        "bed_frame::key_rest/key::key_long/normal_contact": 20.13212055273306,
+        "bed_frame::key_rest/key::key_long/friction_anchor": 0.9230358705790387
+      },
+      "ratchet_distance_from_lower_limit_rad": 0.0,
+      "ratchet_angular_velocity_rad_s": -0.021795019507408142,
+      "ratchet_total_projected_wrench": -0.0001800544559955597,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.15720558166503906,
+          0.26688864827156067,
+          -0.010687008500099182,
+          -0.0001800544559955597,
+          0.0012338720262050629,
+          0.010084476321935654
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          0.16844075299277272,
+          -3.0277603972579836,
+          -1.0380255806102352
+        ],
+        "angular_impulse_residual_uNms": [
+          4.103219240794494e-06,
+          -3.71841300815973e-05,
+          -2.394357812977074e-06
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.736887426474735,
+            80.1536832675966,
+            -0.15778086185013498
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            4.272249560162719,
+            -16.605269801265568,
+            -6.90535833531154
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.05723003373728235,
+            -67.841315643852,
+            0.20754644634075417
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.29176814028942155,
+            1.0318927147662744,
+            5.817569564568498
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        -0.1730620586882266,
+        -12.778577341808239,
+        1.3981537957166126
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          0.054202800618251924,
+          -1.7551648309890835,
+          0.9908966351801557
+        ],
+        "angular_impulse_residual_uNms": [
+          -1.290393004170661e-06,
+          -2.073003759854575e-05,
+          -1.369960046042149e-05
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": 13.242321937789528,
+          "bed_frame::key_rest/key::key_long/friction_anchor": 1.9970969277347272
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": -13.22314205177315,
+        "internal_joint_couple_projected_on_delta_H_uNms": -5.572728808769365,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": -0.05535987374668408,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.22327420608478074,
+          14.291485160202642,
+          -1.6044597894997004
+        ]
+      }
+    },
+    {
+      "grade_tick": 155355,
+      "grade_substep": 621420,
+      "score_key_linear": 0.0001482962740085451,
+      "score_key_angular": 0.02666262879782321,
+      "measured_grade_angular": 0.026662628797823204,
+      "previous_and_crossing_angular": [
+        0.003352369880399532,
+        0.026662628797823204
+      ],
+      "impulse_step": 621420,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        -0.2759370627374803,
+        -0.15998662678821207,
+        1.5725563591952882
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.034773524491408365,
+        0.058593650718523016,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        2.863112871757971e-05,
+        -6.904149430644684e-06,
+        -1.3384826655721624e-05
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -0.6210068232942397,
+          13.345970269127003,
+          -0.028277484876425823
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          0.46928256686183323,
+          7.7642668297954875,
+          -1.0650566719558934
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.01757770894021627,
+          -20.84181003094949,
+          0.06688549727844116
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.10704562188259932,
+          -0.48700044133030923,
+          2.599018403575822
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": -1.2515975742642922,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": -1.8986506094435471,
+        "bed_frame::key_rest/key::key_long/normal_contact": 2.1405888674011466,
+        "bed_frame::key_rest/key::key_long/friction_anchor": 2.614116851351068
+      },
+      "ratchet_distance_from_lower_limit_rad": 7.62939453125e-06,
+      "ratchet_angular_velocity_rad_s": 0.0017532343044877052,
+      "ratchet_total_projected_wrench": -0.0004026847891509533,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.16574838757514954,
+          0.31992411613464355,
+          -0.007912963628768921,
+          -0.0004026847891509533,
+          0.0016071619465947151,
+          0.012182870879769325
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          -0.27763122822218256,
+          3.584152634606856,
+          0.6886933565270439
+        ],
+        "angular_impulse_residual_uNms": [
+          0.00012829202072900717,
+          -6.464236507593103e-05,
+          -1.2400553146907567e-05
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.6587844360947157,
+            78.61750575857019,
+            -0.1654829030130059
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            3.6973157576997617,
+            -4.787332941488127,
+            -5.95010555150215
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.059581276872391196,
+            -70.68495488437584,
+            0.22606357284815928
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.2372769180398572,
+            0.20461699701406896,
+            6.578230638747188
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        -0.13134237338850346,
+        -14.411856534433205,
+        2.0039166587611668
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          -0.02363375737361674,
+          -0.1306683027997812,
+          0.8113970582912006
+        ],
+        "angular_impulse_residual_uNms": [
+          1.5940202327966565e-06,
+          -2.399951865386142e-05,
+          -2.580017140981457e-05
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": 2.4606197378696786,
+          "bed_frame::key_rest/key::key_long/friction_anchor": 3.1760261058112
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": -4.814433207997516,
+        "internal_joint_couple_projected_on_delta_H_uNms": -1.4705740176734963,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": -0.24839031266804285,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.20058563017636688,
+          16.073887020436327,
+          -2.2840793293796335
+        ]
+      }
+    },
+    {
+      "grade_tick": 155368,
+      "grade_substep": 621472,
+      "score_key_linear": 0.00048149289483785543,
+      "score_key_angular": 0.022639842923210217,
+      "measured_grade_angular": 0.022639842923210227,
+      "previous_and_crossing_angular": [
+        0.01660549463920904,
+        0.022639842923210227
+      ],
+      "impulse_step": 621472,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        0.09887775244493073,
+        7.09159472901801,
+        0.03980071486837089
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.03626812592853322,
+        0.05899041456100172,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        -2.003319546879742e-05,
+        -3.983687664276371e-06,
+        4.560091868963578e-05
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -0.9454477979538204,
+          20.355914612640095,
+          -0.04607472866822725
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          1.1706383289653417,
+          5.712107342614862,
+          -2.123817125243691
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.015652372783799964,
+          -18.618489021329914,
+          0.062442182746550244
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.10567699222638838,
+          -0.4169246357803755,
+          2.1472047851150493
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": 20.3401763516839,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": 5.715864244978243,
+        "bed_frame::key_rest/key::key_long/normal_contact": -18.615817750691782,
+        "bed_frame::key_rest/key::key_long/friction_anchor": -0.40630126844399317
+      },
+      "ratchet_distance_from_lower_limit_rad": 0.0,
+      "ratchet_angular_velocity_rad_s": 0.001972936326637864,
+      "ratchet_total_projected_wrench": -0.00010747648775577545,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.2996300756931305,
+          0.23650366067886353,
+          0.010931432247161865,
+          -0.00010747648775577545,
+          0.0009487306233495474,
+          0.008315812796354294
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          0.36897753401584593,
+          4.524526421114424,
+          -0.2564203499068024
+        ],
+        "angular_impulse_residual_uNms": [
+          -8.481671809617392e-06,
+          -2.3797464173875324e-05,
+          5.1479506288608097e-05
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.4463902062130387,
+            74.20047689745961,
+            -0.16783254007320958
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            4.207871598742041,
+            3.041350764578621,
+            -7.366224365489279
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.061199981812292394,
+            -72.78267513080648,
+            0.24399537182352232
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.3086309170320436,
+            -0.1705307667979529,
+            7.033589704325875
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        -0.16883948886347697,
+        -17.834858908240857,
+        2.0762813470791706
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          0.022640844099823608,
+          5.793109540147515,
+          0.24079448644938908
+        ],
+        "angular_impulse_residual_uNms": [
+          7.452747474739245e-07,
+          -4.4446737065703896e-05,
+          5.1690752801478016e-05
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": -13.547241853641385,
+          "bed_frame::key_rest/key::key_long/friction_anchor": -0.7692005671401646
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": 20.114640656496597,
+        "internal_joint_couple_projected_on_delta_H_uNms": 5.220390611637765,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": -0.0027710724676350664,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.24482941614949696,
+          20.230682250086183,
+          -2.3932339433417322
+        ]
+      }
+    },
+    {
+      "grade_tick": 155372,
+      "grade_substep": 621488,
+      "score_key_linear": 0.0010560649805241953,
+      "score_key_angular": 0.014382231612738404,
+      "measured_grade_angular": 0.014382231612738395,
+      "previous_and_crossing_angular": [
+        0.0013921337477454583,
+        0.014382231612738395
+      ],
+      "impulse_step": 621488,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        -0.07532198807708929,
+        -6.778702906038329,
+        0.3257699042415107
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.03671013521214454,
+        0.05910127350708967,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        1.0170902852646136e-05,
+        -3.623356653506115e-06,
+        -3.4245566818381993e-06
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -0.44308283391780795,
+          9.544010748349883,
+          -0.021928962902038475
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          0.41997012100293957,
+          4.977799842919947,
+          -0.8554471673425459
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.017676671344150092,
+          -20.99895039232182,
+          0.07114043253088541
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.03318598219707906,
+          -0.3606607551367747,
+          1.1320090265118914
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": -9.528556702539031,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": -5.017477208245125,
+        "bed_frame::key_rest/key::key_long/normal_contact": 20.9766699650884,
+        "bed_frame::key_rest/key::key_long/friction_anchor": 0.4149269690945755
+      },
+      "ratchet_distance_from_lower_limit_rad": 0.0,
+      "ratchet_angular_velocity_rad_s": 0.03311379253864288,
+      "ratchet_total_projected_wrench": -0.00019371509552001953,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.10798905044794083,
+          0.2143610566854477,
+          -0.011568143963813782,
+          -0.00019371509552001953,
+          0.0011674128472805023,
+          0.007983613759279251
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          -0.012367927724884433,
+          -5.439212140457378,
+          -0.40469249077550884
+        ],
+        "angular_impulse_residual_uNms": [
+          1.5200911182482634e-05,
+          -2.7642110317680586e-05,
+          -5.722785460432464e-06
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -2.8153860380851228,
+            60.64397065005856,
+            -0.13936604912430253
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            3.1233901125488166,
+            12.115920382647685,
+            -5.534634403870922
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.06526733945275592,
+            -77.55597782045648,
+            0.2627913973850093
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.2388689536256774,
+            -0.8795077170700545,
+            5.006522287620166
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        -0.023673858401527404,
+        -9.420662715015506,
+        1.0302391433632538
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          -0.01056474177870543,
+          -5.539378221103806,
+          0.1485551321018076
+        ],
+        "angular_impulse_residual_uNms": [
+          -8.60557874305004e-08,
+          -1.572189863478866e-05,
+          -1.7888959886837294e-05
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": 15.290566853694136,
+          "bed_frame::key_rest/key::key_long/friction_anchor": 0.7943585886530727
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": -10.5435607682075,
+        "internal_joint_couple_projected_on_delta_H_uNms": -5.044130500281012,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": -0.0032743570970111017,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.05903161067115582,
+          10.515676199836838,
+          -1.1776399311998755
+        ]
+      }
+    },
+    {
+      "grade_tick": 155376,
+      "grade_substep": 621504,
+      "score_key_linear": 0.00018008820123889072,
+      "score_key_angular": 0.029701497420978887,
+      "measured_grade_angular": 0.029701497420978887,
+      "previous_and_crossing_angular": [
+        0.006932057175591163,
+        0.029701497420978887
+      ],
+      "impulse_step": 621504,
+      "impulse_reference": "fixed initial key-assembly COM",
+      "angular_momentum_change_uNms": [
+        0.21292106715180936,
+        1.5641603565574869,
+        0.3386438725789622
+      ],
+      "gravity_angular_impulse_uNms": [
+        -0.03695316999592122,
+        0.059064003057682904,
+        0.0
+      ],
+      "angular_impulse_residual_uNms": [
+        -1.0375153401632436e-05,
+        -5.494171193641388e-06,
+        1.5935282624289547e-06
+      ],
+      "contact_angular_impulse_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+          -0.7457849837787025,
+          16.069659014853748,
+          -0.03737223105072482
+        ],
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+          1.0902015600484205,
+          5.679364390161435,
+          -2.0078827619399204
+        ],
+        "bed_frame::key_rest/key::key_long/normal_contact": [
+          0.016701772234358425,
+          -19.850563682578777,
+          0.06781315176768278
+        ],
+        "bed_frame::key_rest/key::key_long/friction_anchor": [
+          -0.1112337362029443,
+          -0.39335787476540807,
+          2.3160841202736626
+        ]
+      },
+      "contact_impulse_projected_on_delta_H_uNms": {
+        "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+        "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+        "bed_frame::stand_base/key::key_short_tip/normal_contact": 15.462411120322155,
+        "bed_frame::stand_base/key::key_short_tip/friction_anchor": 5.2249008312943355,
+        "bed_frame::key_rest/key::key_long/normal_contact": -19.215193356183967,
+        "bed_frame::key_rest/key::key_long/friction_anchor": 0.09003953462003479
+      },
+      "ratchet_distance_from_lower_limit_rad": 0.0,
+      "ratchet_angular_velocity_rad_s": 0.006571399979293346,
+      "ratchet_total_projected_wrench": -0.00014929519966244698,
+      "raw_incoming_joint_wrench_sdk": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.22215068340301514,
+          0.23728156089782715,
+          0.003345489501953125,
+          -0.00014929519966244698,
+          0.0009236810728907585,
+          0.008614473044872284
+        ]
+      ],
+      "full_scoring_interval": {
+        "angular_momentum_change_uNms": [
+          0.2989921506684366,
+          0.048040579412787617,
+          1.0729878457585142
+        ],
+        "angular_impulse_residual_uNms": [
+          -1.0020779159278537e-05,
+          4.0207656831542284e-05,
+          3.952897830931704e-06
+        ],
+        "contact_angular_impulse_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": [
+            -3.0212639845251563,
+            65.0984753654362,
+            -0.15124310882139466
+          ],
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": [
+            3.7182327863131825,
+            13.019464557308046,
+            -6.549924692837233
+          ],
+          "bed_frame::key_rest/key::key_long/normal_contact": [
+            0.06518201348020455,
+            -77.45090479232752,
+            0.26440482901202933
+          ],
+          "bed_frame::key_rest/key::key_long/friction_anchor": [
+            -0.315354035462945,
+            -0.8552919569463934,
+            7.509746865507281
+          ]
+        }
+      },
+      "sdk_ratchet_angular_impulse_uNms": [
+        -0.21836607043653167,
+        -14.677504754794793,
+        1.786420000371786
+      ],
+      "root_spin_about_root_com": {
+        "angular_momentum_change_uNms": [
+          0.04899539804092133,
+          1.2776776185556586,
+          0.7743195219375747
+        ],
+        "angular_impulse_residual_uNms": [
+          4.062759401953768e-06,
+          -1.691273705285712e-05,
+          8.696413461549977e-06
+        ],
+        "contact_impulse_projected_on_delta_H_uNms": {
+          "/World/MJCF/r3/b12/g23/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b12/g23/key::key_long/friction_anchor": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/normal_contact": 0.0,
+          "/World/MJCF/r3/b13/g28/key::key_long/friction_anchor": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/normal_contact": 0.0,
+          "bed_frame::stand_base/key::key_short_tip/friction_anchor": 0.0,
+          "bed_frame::key_rest/key::key_long/normal_contact": -12.33260330280048,
+          "bed_frame::key_rest/key::key_long/friction_anchor": 0.7245218133806115
+        },
+        "internal_joint_impulse_projected_on_delta_H_uNms": 13.1028927552558,
+        "internal_joint_couple_projected_on_delta_H_uNms": 4.583877332065368,
+        "internal_joint_axial_couple_projected_on_delta_H_uNms": -0.04831802230176217,
+        "internal_joint_angular_impulse_vector_uNms": [
+          0.283173755679498,
+          16.564118463136126,
+          -2.0550361157811805
+        ]
+      }
+    }
+  ]
+}

@@ -87,6 +87,8 @@ Rope Threading 06 的标准官轨说明，应保存每次孔序变化。Isaac �
 
 布料的候选证据、抓取判定和约束生效各有时钟。对齐物理 tick 后再对照两端的节点编号。Fold 04 的首抓在 Isaac 比原生晚一 tick，旧版证据又比自身判定早记一 tick。校正记录后，可以分别读出两种偏差。[首抓的三个时刻和实际节点](examples/diagnostics/blanket-fold-04/README.md)
 
+Bed Bolt 03 的钥匙静置在两处支承上，两处载荷的转矩会抵消。核算超速时，把接触点和摩擦锚对实际质心的角冲量与两根刚体的角动量变化比较，并另列内部棘轮反力。Bed Bolt 05 还需把关节位置差分与求解后的角速度分开采样。[03 的连续子步与动量闭合](examples/diagnostics/bed-bolt-03/final-key-momentum.json) · [05 的带载与隔离夹具实测](examples/diagnostics/bed-bolt-05/README.md)
+
 ### Cast Coil 05 的单步净空差
 
 若连续计时仅差一个评分步，先取最后一个未合格时刻的实测碰撞盒。Cast Coil 05 的两端同跑 8,832 行官方动作，在第 88,120 个评分步只有机器人净空条件不同。用同一评分函数交叉代入两端的机械臂和工件，再逐关节交换，能把这一步的差距具体定位到左侧指垫、银件和左肘。保留直接写盘的子步区间，并在波形上注明由终态时钟推算的尾段。[诊断、完整双引擎影片与实测数值](examples/diagnostics/cast-coil-05/README.md)
