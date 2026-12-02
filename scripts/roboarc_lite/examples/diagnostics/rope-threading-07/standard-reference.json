@@ -63,6 +63,103 @@
       "samples": 4092,
       "first_sample": 0,
       "last_sample": 4091,
+      "observed_transitions": [
+        {
+          "observed_step": 0,
+          "prior_sample": null,
+          "sequence": []
+        },
+        {
+          "observed_step": 254,
+          "prior_sample": 253,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ]
+          ]
+        },
+        {
+          "observed_step": 1108,
+          "prior_sample": 1107,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ]
+          ]
+        },
+        {
+          "observed_step": 2090,
+          "prior_sample": 2089,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              "G2",
+              1
+            ]
+          ]
+        },
+        {
+          "observed_step": 3103,
+          "prior_sample": 3102,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              "G2",
+              1
+            ],
+            [
+              "T",
+              -1
+            ]
+          ]
+        },
+        {
+          "observed_step": 3980,
+          "prior_sample": 3979,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              "G2",
+              1
+            ],
+            [
+              "T",
+              -1
+            ],
+            [
+              "G3",
+              -1
+            ]
+          ]
+        }
+      ],
       "maximum_sample_stride": 1,
       "consecutive_required_prefix": [
         {
@@ -193,6 +290,77 @@
       "samples": 683,
       "first_sample": 0,
       "last_sample": 4091,
+      "observed_transitions": [
+        {
+          "observed_step": 0,
+          "prior_sample": null,
+          "sequence": []
+        },
+        {
+          "observed_step": 258,
+          "prior_sample": 252,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ]
+          ]
+        },
+        {
+          "observed_step": 1110,
+          "prior_sample": 1104,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ]
+          ]
+        },
+        {
+          "observed_step": 2100,
+          "prior_sample": 2094,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              "G2",
+              1
+            ]
+          ]
+        },
+        {
+          "observed_step": 3090,
+          "prior_sample": 3084,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              "G2",
+              1
+            ],
+            [
+              "T",
+              -1
+            ]
+          ]
+        }
+      ],
       "maximum_sample_stride": 6,
       "consecutive_required_prefix": [
         {

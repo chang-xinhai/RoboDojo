@@ -81,6 +81,8 @@ bash scripts/robodojo.sh roboarc-lite replay --task horseshoe-ring-01 \
 
 07 在第 2,443 行通过，第四个目标是 T−。重放 07 的模型动作时，两引擎在第 272 行都过了 G1。随后 Isaac 在第 374 行接入左手，原生左手未能接住，并在第 392 行丢失 G1。遇到终局少孔，先核对第一次交接时两端实际抓住的绳段，再追后续孔序。[07 的双引擎完整影片](examples/rope-threading-07-astra.mp4) · [07 的模型动作与两次复验](examples/rope-threading-07-astra.json)
 
+Rope Threading 06 的标准官轨说明，应保存每次孔序变化。Isaac 第 2,736 行首次记录 G2+，第 3,016 行又失去这次穿越，之后未记录 B−。只看首次通过孔口会漏掉导致终局零分的退回。[06 的标准官轨录像和孔序变化](examples/diagnostics/rope-threading-06/README.md)
+
 在 Rope Threading 07 的标准官轨中，两端都按顺序通过前四个孔。原生第 3,980 行通过最后的 G3−，Isaac 的 683 个评分采样都没有记录这个穿越，终点时绳体已静止。诊断绳索回放时，把孔序、净空和静止时间分别记录，并注明每端的采样间隔。[四视角标准官轨与穿孔时刻](examples/diagnostics/rope-threading-07/README.md)
 
 ### Cast Coil 05 的单步净空差

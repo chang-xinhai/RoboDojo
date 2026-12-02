@@ -1,0 +1,427 @@
+{
+  "task": "rope-threading-06-i01",
+  "seed": 0,
+  "home_state_sha": "ce38cdd61b21d9f7",
+  "instance_sha256": "7a370f86feebe2801a17875b89a5fafca5f25841eb1dc1385683515e2cd5452c",
+  "input_mode": "official_standard",
+  "input_sha256": "7bca31bd030b448a4978d499299234cddfb34d8729389852d8e8bd4fbad3aa33",
+  "source_rows": 5230,
+  "target_code": "4945c7cbcae25409f45f6bceae4e7326c3bfa66b",
+  "target_input_cli_source": "specified_trajectory",
+  "target_runtime_sha256": "54ca2485a56534b740218c99bcfc7e4ffb145b35050d2230108d35b0f5ede864",
+  "native": {
+    "live_grade": true,
+    "recorded_grade": true,
+    "grade": 1,
+    "live_state_sha": "3fbfb5c096cd678e",
+    "live_matches_replay": 1,
+    "action_check": {
+      "rows": 5230,
+      "rows_compared": 5230,
+      "post_archive_rows": 0,
+      "values": 73220,
+      "exact": true,
+      "maximum_abs_error": 0.0,
+      "first_different_control_step": null
+    },
+    "terminal": {
+      "crossing_sequence": [
+        [
+          "G1",
+          -1
+        ],
+        [
+          "A",
+          1
+        ],
+        [
+          "G2",
+          1
+        ],
+        [
+          "B",
+          -1
+        ],
+        [
+          "G3",
+          -1
+        ]
+      ],
+      "ambiguous": false,
+      "thickness_clear": true,
+      "aperture_contact_allowance_m": 0.001,
+      "aperture_check_profile": "round_ring",
+      "quiet": true,
+      "maximum_speed_m_s": 0.005848801352878001,
+      "p99_speed_m_s": 0.00526948819883184,
+      "evaluation_status": "available",
+      "thresholds_calibrated": false,
+      "goal_evaluation_complete": true,
+      "stable_time_s": 0.5199999999999999
+    },
+    "stages": {
+      "samples": 5231,
+      "first_sample": 0,
+      "last_sample": 5230,
+      "observed_transitions": [
+        {
+          "observed_step": 0,
+          "prior_sample": null,
+          "sequence": []
+        },
+        {
+          "observed_step": 324,
+          "prior_sample": 323,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ]
+          ]
+        },
+        {
+          "observed_step": 1458,
+          "prior_sample": 1457,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ]
+          ]
+        },
+        {
+          "observed_step": 2731,
+          "prior_sample": 2730,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              "G2",
+              1
+            ]
+          ]
+        },
+        {
+          "observed_step": 3937,
+          "prior_sample": 3936,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              "G2",
+              1
+            ],
+            [
+              "B",
+              -1
+            ]
+          ]
+        },
+        {
+          "observed_step": 5162,
+          "prior_sample": 5161,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              "G2",
+              1
+            ],
+            [
+              "B",
+              -1
+            ],
+            [
+              "G3",
+              -1
+            ]
+          ]
+        }
+      ],
+      "maximum_sample_stride": 1,
+      "consecutive_required_prefix": [
+        {
+          "crossing": [
+            "G1",
+            -1
+          ],
+          "first_observed": 324,
+          "prior_sample": 323
+        },
+        {
+          "crossing": [
+            "A",
+            1
+          ],
+          "first_observed": 1458,
+          "prior_sample": 1457
+        },
+        {
+          "crossing": [
+            "G2",
+            1
+          ],
+          "first_observed": 2731,
+          "prior_sample": 2730
+        },
+        {
+          "crossing": [
+            "B",
+            -1
+          ],
+          "first_observed": 3937,
+          "prior_sample": 3936
+        },
+        {
+          "crossing": [
+            "G3",
+            -1
+          ],
+          "first_observed": 5162,
+          "prior_sample": 5161
+        }
+      ],
+      "last_sample_sequence": [
+        [
+          "G1",
+          -1
+        ],
+        [
+          "A",
+          1
+        ],
+        [
+          "G2",
+          1
+        ],
+        [
+          "B",
+          -1
+        ],
+        [
+          "G3",
+          -1
+        ]
+      ],
+      "stream_sha256": "d101f006e79dc805a75e0f4de5d8b08e95aaaa687fb9e1015d4f2dfb933493c6"
+    }
+  },
+  "target": {
+    "executed_rows": 5230,
+    "grade": 0.0,
+    "status": "running",
+    "termination": "trajectory_exhausted",
+    "infra_error": false,
+    "requested": {
+      "rows": 5230,
+      "rows_compared": 5230,
+      "post_archive_rows": 0,
+      "values": 73220,
+      "exact": true,
+      "maximum_abs_error": 0.0,
+      "first_different_control_step": null
+    },
+    "applied": {
+      "rows": 5230,
+      "rows_compared": 5230,
+      "post_archive_rows": 0,
+      "values": 73220,
+      "exact": true,
+      "maximum_abs_error": 0.0,
+      "first_different_control_step": null
+    },
+    "terminal": {
+      "crossing_sequence": [
+        [
+          "G1",
+          -1
+        ],
+        [
+          "A",
+          1
+        ]
+      ],
+      "ambiguous": false,
+      "thickness_clear": true,
+      "aperture_contact_allowance_m": 0.001,
+      "aperture_check_profile": "round_ring",
+      "quiet": true,
+      "maximum_speed_m_s": 0.005612485998325574,
+      "p99_speed_m_s": 0.003601352903588082,
+      "evaluation_status": "available",
+      "thresholds_calibrated": false,
+      "goal_evaluation_complete": true,
+      "stable_time_s": 0.0,
+      "physical_goal_met": false,
+      "contact_review": null,
+      "forcing": null
+    },
+    "stages": {
+      "samples": 655,
+      "first_sample": 0,
+      "last_sample": 5230,
+      "observed_transitions": [
+        {
+          "observed_step": 0,
+          "prior_sample": null,
+          "sequence": []
+        },
+        {
+          "observed_step": 328,
+          "prior_sample": 320,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ]
+          ]
+        },
+        {
+          "observed_step": 1464,
+          "prior_sample": 1456,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ]
+          ]
+        },
+        {
+          "observed_step": 2736,
+          "prior_sample": 2728,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              "G2",
+              1
+            ]
+          ]
+        },
+        {
+          "observed_step": 3016,
+          "prior_sample": 3008,
+          "sequence": [
+            [
+              "G1",
+              -1
+            ],
+            [
+              "A",
+              1
+            ]
+          ]
+        }
+      ],
+      "maximum_sample_stride": 8,
+      "consecutive_required_prefix": [
+        {
+          "crossing": [
+            "G1",
+            -1
+          ],
+          "first_observed": 328,
+          "prior_sample": 320
+        },
+        {
+          "crossing": [
+            "A",
+            1
+          ],
+          "first_observed": 1464,
+          "prior_sample": 1456
+        },
+        {
+          "crossing": [
+            "G2",
+            1
+          ],
+          "first_observed": 2736,
+          "prior_sample": 2728
+        },
+        {
+          "crossing": [
+            "B",
+            -1
+          ],
+          "first_observed": null,
+          "prior_sample": null
+        },
+        {
+          "crossing": [
+            "G3",
+            -1
+          ],
+          "first_observed": null,
+          "prior_sample": null
+        }
+      ],
+      "last_sample_sequence": [
+        [
+          "G1",
+          -1
+        ],
+        [
+          "A",
+          1
+        ]
+      ],
+      "stream_sha256": "887f93ba9087f3ac70983935b3fc7f5a04678c1720ca1efc51ac7d9f1fa1d341"
+    }
+  },
+  "movie": {
+    "frames": 655,
+    "exact_control_step_frames": 393,
+    "maximum_simulated_time_difference_s": 0.03999999999999593,
+    "last_shared_target_sim_time_s": 209.20000000166507,
+    "native_ending_s": 209.20000000000002,
+    "target_ending_s": 209.20000000166507,
+    "cameras": [
+      "cam_high",
+      "cam_low",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ],
+    "fps": 12,
+    "video": "standard-reference.mp4",
+    "reference_mode": "standard",
+    "action_sha256": "7bca31bd030b448a4978d499299234cddfb34d8729389852d8e8bd4fbad3aa33",
+    "native_grade": 1,
+    "target_grade": 0,
+    "video_sha256": "96f51bf9a9388af82baf2646f7d232fc868b845e818ca6f40cd8c1f8565defd2",
+    "alignment_sha256": "561e9ba892ca613116e9e9832bc1d0b64c0339dee4ed2d9d86c7722dcbc4b9c9",
+    "alignment": "alignment.csv"
+  }
+}
