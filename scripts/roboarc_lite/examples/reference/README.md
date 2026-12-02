@@ -16,6 +16,8 @@ Both panels follow the same released seed-zero controls. The upper panel runs re
 | [orbits-01](orbits-01.mp4) | 3,330 | 83.2375 | 417 / 419 | [Both scores, original metrics and checksums](orbits-01.json) |
 | [slotted-post-ring-02](slotted-post-ring-02.mp4) | 969 | 24.2075 | 122 / 124 | [Both scores, original metrics and checksums](slotted-post-ring-02.json) |
 
+The additional Cast Coil 06 recording uses the 3.14.0 compiler. RoboARC and the recorded 5090 port each passed. The public L40 port independently passed after all 8,688 controls. The original 3.12.0 recording remains in the table above. [3.14.0 paired movie](cast-coil-06-contact-response.mp4) · [3.14.0 runs and material readback](cast-coil-06-contact-response.json)
+
 The full movie includes both measured endpoints when the two engines finish at different times. Records report the number of paired samples separately from the number of frames in the complete timeline.
 
 To recover the exact recorded port source and inputs for a case, run the following from the repository root using Python 3.9 or later. The command verifies every file against its recorded SHA-256 before publishing the destination directory.

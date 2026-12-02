@@ -1,0 +1,267 @@
+{
+  "before_material_change": {
+    "Accepted L40": {
+      "compiled": "3.12.0",
+      "error_mm": 0.1870244984825832,
+      "grade": 1.0,
+      "rotation_deg": 0.041636610213866006,
+      "runtime": "113536798f1b81889b7990b89d8f5f43de8122424f57f00c3bcd21e1e77fe96d",
+      "simulated_s": 217.19750000183964,
+      "stable_s": 0.5000000000000003
+    },
+    "Integrated L40": {
+      "compiled": "3.14.0",
+      "error_mm": 0.18812845838684178,
+      "grade": 0.0,
+      "rotation_deg": 0.05674866622924162,
+      "runtime": "9c38ca3e0ac1e38b4e47dd6d0fee79747e3faee84502fa023a994f1703508be5",
+      "simulated_s": 217.2000000018397,
+      "stable_s": 0.08750000000000004
+    },
+    "Integrated PRO": {
+      "compiled": "3.14.0",
+      "error_mm": 0.18812845838684178,
+      "grade": 0.0,
+      "rotation_deg": 0.05674866622924162,
+      "runtime": "c58440f12ac65e58d35660e9c7a4a88c9cf3453e47715c4658c588ca57455b03",
+      "simulated_s": 217.2000000018397,
+      "stable_s": 0.08750000000000004
+    }
+  },
+  "cross_host_comparison": {
+    "compared_boundaries": 8689,
+    "first_nonidentical_state_vs_5090": 445,
+    "identical_requested_controls": 8688
+  },
+  "movie": {
+    "codec": "h264",
+    "file": "cast-coil-06-contact-response.mp4",
+    "full_frames": 671,
+    "height": 1122,
+    "lower": "Recorded 5090 Isaac Sim run, same official reference",
+    "max_abs_clock_error_s": 1.8052901396004017e-09,
+    "native_frames": 670,
+    "paired_frames": 669,
+    "sha256": "8ab61b912223f86659a09d646fccf8a58a06ccb434f4ecd7d6dfea1cbe0b4aec",
+    "target_frames": 670,
+    "upper": "Released RoboARC, official seed-zero reference",
+    "width": 858
+  },
+  "native": {
+    "grade": 1,
+    "image": "ghcr.io/mll-lab-nu/roboarc:2.2.0@sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057",
+    "last_status": {
+      "episode_end": "success",
+      "forcing": null,
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "physics_steps": 86878,
+      "progress": 1.0,
+      "resets": 2,
+      "review": null,
+      "runtime_binding": {
+        "binding_id": "96f48ab14852b478d982e1d156ac452ab50cf24322fce8d72f47df8664350b13",
+        "creation_source": {
+          "files": 437,
+          "sha256": "d1eb6f13b637abfdee0d4bb3aaa675b3ff352d6f02a76f856eb9e42b0e8c2d1b"
+        },
+        "image": {
+          "id": "sha256:cd2ac87464fd0840be7d5a71da4311eb483a8f29075b87802333be1caa569986",
+          "reference": "eai-roboarc:0.2.1-noinst",
+          "repo_digests": []
+        },
+        "robot_assets": {},
+        "runtime": {
+          "dependencies": {
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "torch": "2.11.0+cu128",
+            "warp-lang": "1.18.0"
+          },
+          "python": "3.11.15",
+          "source": {
+            "files": 455,
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+          }
+        }
+      },
+      "sim_steps": 8688,
+      "sim_time_s": 217.19500000003225,
+      "state_sha": "cde69cc7ecd0a7fc",
+      "success": true
+    },
+    "official_reward": {
+      "agent_cost_self_reported": 1,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_resets": 0,
+      "agent_sessions": 0,
+      "agent_sim_steps": 0,
+      "all_success": 1,
+      "assets_exact": 1,
+      "deterministic": 1,
+      "final_reward": 1.0,
+      "forcing_events": 0,
+      "gpu_backend": 1,
+      "grader_error": 0,
+      "infra_error": 0,
+      "initial_state_generated": 0,
+      "instance_exact": 1,
+      "instance_ok": 1,
+      "instance_realized": 0,
+      "n_actions": 8688,
+      "physics_steps": 86878,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "replay_wall_s": 634.9,
+      "replays": 2,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "runtime_binding_ok": 1,
+      "sim_steps": 8688,
+      "sim_time_s": 217.19500000003225,
+      "simulator_instability": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 8688,
+      "strict_replay_required": 1,
+      "submitted_actions": 8688,
+      "success": 1,
+      "success_in_hold_only": 0,
+      "success_pending_review": 0,
+      "video_rendered": 1
+    }
+  },
+  "public_l40": {
+    "compiler": {
+      "packaged_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+      "python_version": "3.14.0",
+      "runtime_version": "3.14.0"
+    },
+    "executed_rows": 8688,
+    "from_home": true,
+    "grade": 1,
+    "host": "NVIDIA L40",
+    "input_rows": 8688,
+    "metrics": {
+      "conservative_separation_m": -0.10336737229563314,
+      "contact_review": null,
+      "evaluation_status": "available",
+      "final_settling": {
+        "assist_released": true,
+        "clearance_lower_bound_m": 0.03016369240050381,
+        "clearance_method": "conservative_collision_bounds",
+        "coarse_clearance_lower_bound_m": 0.03016369240050381,
+        "drift_bounded": true,
+        "evaluation_status": "available",
+        "maximum_angular_speed_rad_s": 0.004258809532403711,
+        "maximum_drift_m": 5.712589040113679e-06,
+        "maximum_rotation_drift_rad": 1.2113935085154226e-05,
+        "maximum_speed_m_s": 0.0005795793230472005,
+        "missing_evidence": [],
+        "quiet": true,
+        "refined_fem_targets": [],
+        "robot_clear": true,
+        "sampling_scope": "physics_tick_end"
+      },
+      "forcing": null,
+      "goal_evaluation_complete": true,
+      "minimum_table_gap_m": -2.2523805642826744e-07,
+      "near_table": true,
+      "physical_goal_met": true,
+      "quiet": true,
+      "relative_position_error_m": 0.00010452070458488867,
+      "relative_rotation_error_rad": 0.0008725869417444812,
+      "released": true,
+      "stable_time_s": 0.5000000000000003
+    },
+    "runtime": "b723965c2597a9ecdd459b1dda73f153aa5fad51078813b5cbaf12c65ee55405",
+    "seed": 0,
+    "source": "official_reference"
+  },
+  "recorded_5090": {
+    "compiler": {
+      "packaged_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+      "python_version": "3.14.0",
+      "runtime_version": "3.14.0"
+    },
+    "executed_rows": 8688,
+    "from_home": true,
+    "grade": 1,
+    "host": "NVIDIA GeForce RTX 5090",
+    "input_rows": 8688,
+    "metrics": {
+      "conservative_separation_m": -0.10335073746118646,
+      "contact_review": null,
+      "evaluation_status": "available",
+      "final_settling": {
+        "assist_released": true,
+        "clearance_lower_bound_m": 0.030150841500603723,
+        "clearance_method": "conservative_collision_bounds",
+        "coarse_clearance_lower_bound_m": 0.030150841500603723,
+        "drift_bounded": true,
+        "evaluation_status": "available",
+        "maximum_angular_speed_rad_s": 0.0036957000028103675,
+        "maximum_drift_m": 4.727708956392998e-06,
+        "maximum_rotation_drift_rad": 1.5567263368194293e-05,
+        "maximum_speed_m_s": 0.0005873578854276389,
+        "missing_evidence": [],
+        "quiet": true,
+        "refined_fem_targets": [],
+        "robot_clear": true,
+        "sampling_scope": "physics_tick_end"
+      },
+      "forcing": null,
+      "goal_evaluation_complete": true,
+      "minimum_table_gap_m": -1.076720591464131e-06,
+      "near_table": true,
+      "physical_goal_met": true,
+      "quiet": true,
+      "relative_position_error_m": 0.00011160567057364967,
+      "relative_rotation_error_rad": 0.0008295715475239293,
+      "released": true,
+      "stable_time_s": 0.5000000000000003
+    },
+    "runtime": "b0a35935fc73b7a11fa3b56a811524a647a5c1bb932e3c37990c3de4eaebd633",
+    "seed": 0,
+    "source": "official_reference"
+  },
+  "shared_adapter_regression": {
+    "gpu": 0,
+    "grade": 1.0,
+    "host": "l40",
+    "input_sha": "583c6aefeb947bf17afa298a9d82ca9e8ad2a6a802a9ae66cf977781cd1d10cd",
+    "product": "b723965c2597a9ecdd459b1dda73f153aa5fad51078813b5cbaf12c65ee55405",
+    "result_sha256": "ac3f2949eb78074bdd1569b542c98edf057c7124bf3db60362d691b7ea64379c",
+    "rows": 1619,
+    "source_model": "0379be6251239de9a1fd3caa7fae163b42df2cb150068e81e66d40e68bb521dd",
+    "task": "interlocked-claws-10",
+    "time": 40.464999999972264
+  },
+  "source_reference_sha256": "124f8aa7612977210298d20fc5a2aa017acca0650a38f454eadbc9e030587105",
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "task": "cast-coil-06",
+  "workpiece_collision_geometries": 37,
+  "workpiece_contact_material": {
+    "/World/MJCF/materials/m1_partNormal0": {
+      "bound": "lower",
+      "damping_actual": 14545.4541015625,
+      "solimp": [
+        0.9,
+        0.99,
+        0.001,
+        0.5,
+        2.0
+      ],
+      "solref": [
+        0.00125,
+        2.0
+      ],
+      "source_priority": 0,
+      "source_solmix": 1.0,
+      "stiffness_actual": 1322314.0
+    }
+  }
+}
