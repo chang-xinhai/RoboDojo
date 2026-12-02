@@ -1,4 +1,5 @@
 """Recompute each pair's maximum SDK penetration and verify the measured collision envelopes."""
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -42,3 +43,16 @@ with np.load(archive, allow_pickle=False) as data:
         expected = receipt["figures"][str(name)]
         assert matched == expected["agreement"] and len(rows) == expected["count"]
         print(f"{name}: {matched}/{len(rows)} decisions agree")
+
+with (root / "strut-window.csv").open(newline="") as stream:
+    samples = list(csv.DictReader(stream))
+for mode, separated_steps in (("sham", 16), ("edge", 0)):
+    rows = [row for row in samples if row["run"] == mode]
+    assert [int(row["tick"]) for row in rows] == list(range(94001, 94085))
+    count = sum(
+        float(row["native_pre_gap_mm"]) > 0.0002 and float(row["sdk_normal_impulse_Ns"]) > 1e-6
+        for row in rows
+    )
+    assert count == separated_steps
+    depth = max(-float(row["native_pre_gap_mm"]) for row in rows)
+    print(f"{mode}: {count} separated steps with measurable impulse, {depth:.6f} mm maximum pre-step overlap")
