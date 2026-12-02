@@ -12,7 +12,16 @@ from .source import ReleaseScene
 
 class IkeaTask:
     def __init__(self, name, scenes, roboarc, app, engine_factory=None, textured_floor=True):
-        release = ReleaseScene(name, scenes, roboarc)
+        self._initialize(ReleaseScene(name, scenes, roboarc), app, engine_factory, textured_floor)
+
+    @classmethod
+    def from_release(cls, release, app, *, textured_floor=True):
+        """Build the PhysX scene from an already verified, unused release instance."""
+        task = cls.__new__(cls)
+        task._initialize(release, app, None, textured_floor)
+        return task
+
+    def _initialize(self, release, app, engine_factory, textured_floor):
         from ..core.contact_window import SourceContactWindow
         from .camera import camera_description
         from .measurements import MeasuredData, MeasurementFunctions

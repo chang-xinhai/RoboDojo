@@ -52,7 +52,7 @@ def read_replay_actions(source, specified):
     return actions, trajectory, actual, label
 
 
-def run(args, app):
+def run(args, app, release=None):
     import carb
     import numpy as np
 
@@ -62,13 +62,16 @@ def run(args, app):
 
     from ..core.contact_wrenches import ContactWrenchStream
     from .camera import frame_grid
+    from .source import ReleaseScene
     from .task import IkeaTask
     out = args.out.resolve()
     out.mkdir(exist_ok=False,parents=True)
     repo = Path(__file__).resolve().parents[4]
     identity = code_identity(repo, out)
-    scene_root = args.scenes or (args.instances.parent / "ikea/scenes")
-    env = IkeaTask(args.task, scene_root, args.roboarc, app, textured_floor=args.record)
+    if release is None:
+        scene_root = args.scenes or (args.instances.parent / "ikea/scenes")
+        release = ReleaseScene(args.task, scene_root, args.roboarc)
+    env = IkeaTask.from_release(release, app, textured_floor=args.record)
     identity["model_compiler"] = model_compiler_identity()
     source = env.release
     actions, trajectory, input_sha, input_source = read_replay_actions(source, args.trajectory)
@@ -193,9 +196,10 @@ def main():
     workers = environment_integer("ROBOARC_KIT_THREADS", 16, 1)
     device = environment_integer("ROBOARC_ISAAC_GPU", None, 0)
     physics_device = environment_integer("ROBOARC_PHYSICS_GPU", device, 0)
-    from scripts.roboarc_lite.dependencies import use_ikea_compiler
+    from .source import ReleaseScene
 
-    use_ikea_compiler(a.scenes or (a.instances.parent / "ikea/scenes"))
+    # Compile and verify the bound XML before Kit starts its plugin threads.
+    release = ReleaseScene(a.task, a.scenes or (a.instances.parent / "ikea/scenes"), a.roboarc)
     from isaacsim import SimulationApp
     config=dict(headless=True,width=512,height=288,multi_gpu=False,create_new_stage=False,
                 disable_viewport_updates=True,limit_cpu_threads=workers,
@@ -212,7 +216,7 @@ def main():
     app=SimulationApp(config)
     failed=True
     try:
-        run(a,app);failed=False
+        run(a,app,release);failed=False
     except Exception:
         import traceback
         details=traceback.format_exc()
