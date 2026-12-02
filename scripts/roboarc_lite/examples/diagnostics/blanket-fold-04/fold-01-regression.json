@@ -1,0 +1,122 @@
+{
+  "task": "blanket-fold-01",
+  "seed": 0,
+  "reference_mode": "privileged",
+  "archive_rows": 884,
+  "executed_rows": 862,
+  "input_sha256": "f800c53e641eec044c1094a8cef61fba48aed9ad46fcacb591ccbd3daa7201c8",
+  "actual_requested_and_applied_rows_equal": 862,
+  "checkout": "9706ce3559f146fa0b591177e7c94fcbbb07f6ee",
+  "runtime": "eba6de77c607c4cd4bae6caab93f0ecdb380813231910c22e597d4ff884c6c9b",
+  "host": "local RTX 5090",
+  "grader": {
+    "grade": 1.0,
+    "status": "success",
+    "termination": "success",
+    "sim_time_s": 21.539999999989472,
+    "metrics": {
+      "gates": {
+        "folded": true,
+        "above_table": true,
+        "material_intact": true,
+        "settled": true
+      },
+      "fold": {
+        "named_points_mm": {
+          "LN": 15.6,
+          "LF": 45.9,
+          "RN": 42.4,
+          "RF": 40.4
+        },
+        "stacking_all": 0.91,
+        "stacking_covered": 0.813,
+        "outline_iou_fitted": 0.995,
+        "dz_max_mm": 16.9,
+        "over_target_mm": 7.4,
+        "placement": {
+          "offset_mm": 16.2,
+          "angle_deg": 1.56
+        },
+        "terms": {
+          "named_points": true,
+          "stacking_order": true,
+          "outline": true,
+          "flat": true,
+          "placement": true
+        },
+        "ok": true
+      },
+      "maximum_height_m": 0.02692557722330091,
+      "maximum_speed_m_s": 0.013375013014795156,
+      "maximum_stretch_ratio": 1.0043085511793304,
+      "final_settling": {
+        "evaluation_status": "available",
+        "missing_evidence": [],
+        "assist_released": true,
+        "robot_clear": true,
+        "clearance_lower_bound_m": 0.061619550054317074,
+        "quiet": true,
+        "drift_bounded": true,
+        "maximum_speed_m_s": 0.013375013014795156,
+        "maximum_angular_speed_rad_s": 0.0,
+        "maximum_drift_m": 0.0014220280546443664,
+        "maximum_rotation_drift_rad": 0.0,
+        "sampling_scope": "physics_tick_end",
+        "coarse_clearance_lower_bound_m": 0.061619550054317074,
+        "refined_fem_targets": [],
+        "clearance_method": "conservative_collision_bounds",
+        "robot_contact_policy": "active_parts_clearance_v1",
+        "fixed_robot_boxes_exempt": 2
+      },
+      "evaluation_status": "available",
+      "stable_time_s": 0.5000000000000003,
+      "goal_evaluation_complete": true,
+      "physical_goal_met": true,
+      "contact_review": null,
+      "forcing": null
+    }
+  },
+  "compared_to": {
+    "host": "pku-pro6000-2",
+    "runtime": "c58440f12ac65e58d35660e9c7a4a88c9cf3453e47715c4658c588ca57455b03",
+    "boundaries": 863,
+    "fields_compared": {
+      "body_twists_world": 863,
+      "joint_efforts": 863,
+      "joint_velocities": 863,
+      "active_grasp_welds": 863,
+      "body_poses_wxyz": 863,
+      "step": 863,
+      "physics_step": 863,
+      "failure": 863,
+      "grade": 863,
+      "cloth_coupling": 863,
+      "metrics": 109,
+      "joint_positions": 863,
+      "status": 863,
+      "grasp_active": 863,
+      "finger_rail_efforts_n": 863,
+      "sim_time": 863,
+      "applied_controls": 862,
+      "requested_controls": 862
+    },
+    "first_difference_per_field": {},
+    "field_present_on_one_side_only": {},
+    "earlier_states_sha256": "74569d2a3c16ef81c651cae891030977e4f01ce226a408ca3f7f7a5ada9aace7",
+    "current_states_sha256": "2314d08e2170769e09f9359effc3f875b89333f423cd48859f8a20a3e89db70a"
+  },
+  "movie": {
+    "native_grade": 1,
+    "isaac_grade": 1,
+    "frames": 113,
+    "paired_frames": 108,
+    "maximum_clock_error_s": 1.0253131677018246e-11,
+    "sha256": "6188ae27fce10f7f0646cf81f27e5196c0264e6cf6b53a45eef4641863bba931",
+    "cameras": [
+      "cam_high",
+      "cam_low",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ]
+  }
+}
