@@ -1,0 +1,153 @@
+{
+  "compiler": {
+    "mapped_library_sha256": [
+      "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d"
+    ],
+    "matches_released_library": true,
+    "packaged_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+    "python_version": "3.14.0",
+    "runtime_version": "3.14.0"
+  },
+  "host": "pku-pro6000-2",
+  "movie": {
+    "file": "lock-picking-04.mp4",
+    "full_frames": 712,
+    "isaac_frames": 711,
+    "lower": "RoboExact Isaac Sim, same official reference",
+    "matched_frames": 710,
+    "max_abs_clock_error_s": 7.706319138378603e-09,
+    "native_frames": 711,
+    "sha256": "50b5f39557acbc677128fbbe156a6be664b8af668b707c28a03941e728a25f53",
+    "upper": "Published RoboARC, official reference"
+  },
+  "native": {
+    "grade": 1,
+    "image": "ghcr.io/mll-lab-nu/roboarc:2.2.0@sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057",
+    "last_status": {
+      "episode_end": "success",
+      "forcing": null,
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "physics_steps": 191563,
+      "progress": 1.0,
+      "resets": 2,
+      "review": null,
+      "runtime_binding": {
+        "binding_id": "439b5c8832c271891eaf2532622de29ac93b6e4e9dc7bfcb7630c778a191b183",
+        "creation_source": {
+          "files": 437,
+          "sha256": "d1eb6f13b637abfdee0d4bb3aaa675b3ff352d6f02a76f856eb9e42b0e8c2d1b"
+        },
+        "image": {
+          "id": "sha256:cd2ac87464fd0840be7d5a71da4311eb483a8f29075b87802333be1caa569986",
+          "reference": "eai-roboarc:0.2.1-noinst",
+          "repo_digests": []
+        },
+        "robot_assets": {
+          "xml/franka_emika_panda/": "vendored"
+        },
+        "runtime": {
+          "dependencies": {
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "torch": "2.11.0+cu128",
+            "warp-lang": "1.18.0"
+          },
+          "python": "3.11.15",
+          "source": {
+            "files": 455,
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+          }
+        }
+      },
+      "sim_steps": 19157,
+      "sim_time_s": 478.9074999998383,
+      "state_sha": "d943a766d1a5b07b",
+      "success": true
+    },
+    "official_reward": {
+      "agent_cost_self_reported": 1,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_resets": 0,
+      "agent_sessions": 0,
+      "agent_sim_steps": 0,
+      "all_success": 1,
+      "assets_exact": 1,
+      "deterministic": 1,
+      "final_reward": 1.0,
+      "forcing_events": 0,
+      "gpu_backend": 1,
+      "grader_error": 0,
+      "infra_error": 0,
+      "initial_state_generated": 0,
+      "instance_exact": 1,
+      "instance_ok": 1,
+      "instance_realized": 0,
+      "n_actions": 19157,
+      "physics_steps": 191563,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "replay_wall_s": 1006.6,
+      "replays": 2,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "runtime_binding_ok": 1,
+      "sim_steps": 19157,
+      "sim_time_s": 478.9074999998383,
+      "simulator_instability": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 19157,
+      "strict_replay_required": 1,
+      "submitted_actions": 19185,
+      "success": 1,
+      "success_in_hold_only": 0,
+      "success_pending_review": 0,
+      "video_rendered": 1
+    }
+  },
+  "official_reference": "scripts/roboarc/oracles/lock-picking-04-i01/privileged.npz",
+  "official_sha256": "1a123aabc69151d4a87f2a1e99a027f8c13ac477c9ddca9e9360a153c191aba3",
+  "runtime_sha256": "c58440f12ac65e58d35660e9c7a4a88c9cf3453e47715c4658c588ca57455b03",
+  "seed": 0,
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "target": {
+    "backend": "Isaac Sim / PhysX",
+    "executed_rows": 19161,
+    "grade": 1.0,
+    "input_rows": 19185,
+    "metrics": {
+      "clearance_issues": [],
+      "coaxial": true,
+      "contact_review": null,
+      "disc_angles_deg": [
+        -18.84863955243867,
+        -5.792796560095942,
+        0.18516804256484562
+      ],
+      "evaluation_status": "available",
+      "forcing": null,
+      "goal_evaluation_complete": true,
+      "key_depth": 4.074282656113307,
+      "key_tilt_deg": 0.005971314247199858,
+      "leading_tab_inserted": true,
+      "physical_goal_met": true,
+      "physical_rotor_frames": true,
+      "rotor_mechanism_runtime_verified": false,
+      "shaft_bore_clear": true,
+      "shaft_bore_excess_m": -0.0008417576544585085,
+      "shaft_contact_tolerance_m": 1e-05,
+      "shaft_in_goal": true,
+      "shaft_through_all_plates": true,
+      "stable_time_s": 0.5000000000000003,
+      "thresholds_calibrated": false
+    },
+    "sim_time_s": 479.00750000755437,
+    "status": "success",
+    "termination": "success"
+  },
+  "task": "lock-picking-04"
+}

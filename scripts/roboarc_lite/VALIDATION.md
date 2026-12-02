@@ -2,6 +2,8 @@
 
 ## Follow-up validation
 
+The repository includes complete paired movies for each verified official-reference case. Each recording has its own source revision, input hash, compiler, runtime fingerprint, clock alignment and original target metrics. A 4.4 MB archive can restore the exact recorded code and controls for all eleven official cases and five independent Astra cases. [Official-reference recordings and restore command](examples/reference/README.md)
+
 Across recorded seed-zero runs, the PhysX port has passed the published controls for Cast Coil 05/06, Lock Picking 04, Slotted Post Ring 02, Clock Assembling 01, Orbits 01, Blanket Flatten 04, Blanket Fold 01, 3D Buzz Wire 02, Hedgehog in Cage 06 and Interlocked Claws 08. These eleven passes span several frozen revisions and hosts. Hedgehog 06 and Claws 08 both passed on an RTX PRO 6000. Their separate RTX 5090 reference runs exhausted the controls with insufficient continuous settling time.
 
 Horseshoe Ring 01 passed independently under GPT-6.2 Astra Extra High on the target. The target reproduced the model's 1,073 controls in two fresh runs. The native engine's single strict replay of those controls scored 0 with 0.265 s of stable time. The movie aligns all 84 frames of each recording by physical time. [Paired video](examples/horseshoe-ring-01-astra.mp4) · [Action archive](examples/horseshoe-ring-01-astra.npz) · [Results and checksums](examples/horseshoe-ring-01-astra.json) · [Reproduction and debugging guide](MIGRATION_PLAYBOOK.md)

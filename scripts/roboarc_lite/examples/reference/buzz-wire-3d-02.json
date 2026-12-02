@@ -1,0 +1,157 @@
+{
+  "compiler": {
+    "mapped_library_sha256": [
+      "bd3f702ace8a31e1046f746880387858a981d11b01772a55ebef48ffd55ea5b8"
+    ],
+    "runtime_version": "3.12.0"
+  },
+  "host": "local RTX 5090",
+  "movie": {
+    "file": "buzz-wire-3d-02.mp4",
+    "full_frames": 692,
+    "isaac_frames": 691,
+    "lower": "RoboExact Isaac Sim, same official reference",
+    "matched_frames": 690,
+    "max_abs_clock_error_s": 4.1040948417503387e-11,
+    "native_frames": 691,
+    "sha256": "523c2364b5f970637744cd185ec111707dfeee946b81d7faf5f80d2407007263",
+    "upper": "Published RoboARC, official reference"
+  },
+  "native": {
+    "grade": 1,
+    "image": "ghcr.io/mll-lab-nu/roboarc:2.2.0@sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057",
+    "last_status": {
+      "episode_end": "success",
+      "forcing": null,
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "physics_steps": 130931,
+      "progress": 1.0,
+      "resets": 2,
+      "review": null,
+      "runtime_binding": {
+        "binding_id": "aa64af62aecbb675df2af71c21f768230bb566eff97ceef1a796dd8ccc2fe07a",
+        "creation_source": {
+          "files": 437,
+          "sha256": "d1eb6f13b637abfdee0d4bb3aaa675b3ff352d6f02a76f856eb9e42b0e8c2d1b"
+        },
+        "image": {
+          "id": "sha256:cd2ac87464fd0840be7d5a71da4311eb483a8f29075b87802333be1caa569986",
+          "reference": "eai-roboarc:0.2.1-noinst",
+          "repo_digests": []
+        },
+        "robot_assets": {
+          "xml/franka_emika_panda/": "vendored"
+        },
+        "runtime": {
+          "dependencies": {
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "torch": "2.11.0+cu128",
+            "warp-lang": "1.18.0"
+          },
+          "python": "3.11.15",
+          "source": {
+            "files": 455,
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+          }
+        }
+      },
+      "sim_steps": 13094,
+      "sim_time_s": 327.32749999997617,
+      "state_sha": "b29b5bcbce01b4a7",
+      "success": true
+    },
+    "official_reward": {
+      "agent_cost_self_reported": 1,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_resets": 0,
+      "agent_sessions": 0,
+      "agent_sim_steps": 0,
+      "all_success": 1,
+      "assets_exact": 1,
+      "deterministic": 1,
+      "final_reward": 1.0,
+      "forcing_events": 0,
+      "gpu_backend": 1,
+      "grader_error": 0,
+      "infra_error": 0,
+      "initial_state_generated": 0,
+      "instance_exact": 1,
+      "instance_ok": 1,
+      "instance_realized": 0,
+      "n_actions": 13094,
+      "physics_steps": 130931,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "replay_wall_s": 770.5,
+      "replays": 2,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "runtime_binding_ok": 1,
+      "sim_steps": 13094,
+      "sim_time_s": 327.32749999997617,
+      "simulator_instability": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 13094,
+      "strict_replay_required": 1,
+      "submitted_actions": 13094,
+      "success": 1,
+      "success_in_hold_only": 0,
+      "success_pending_review": 0,
+      "video_rendered": 1
+    }
+  },
+  "official_reference": "scripts/roboarc/oracles/buzz-wire-3d-02-i01/privileged.npz",
+  "official_sha256": "909bf1b888634757c708ee3196379a57fcba4f41d7c3b4a77aaa4ae4309e8e6d",
+  "runtime_sha256": "f9f4a021adf739fe71e2cb10c5a96067c0406bc36607f40adda336d3d3136577",
+  "seed": 0,
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "target": {
+    "backend": "Isaac Sim / PhysX",
+    "executed_rows": 13094,
+    "grade": true,
+    "input_rows": 13094,
+    "metrics": {
+      "distance_to_finish_m": 0.0030734251914396405,
+      "episode_contact_coverage_complete": true,
+      "evaluation_status": "available",
+      "final_settling": {
+        "assist_released": true,
+        "clearance_lower_bound_m": 0.018101660469270052,
+        "clearance_method": "conservative_collision_bounds",
+        "coarse_clearance_lower_bound_m": 0.018101660469270052,
+        "drift_bounded": true,
+        "evaluation_status": "available",
+        "maximum_angular_speed_rad_s": 1.0231430851806268e-05,
+        "maximum_drift_m": 0.0,
+        "maximum_rotation_drift_rad": 8.539492502722712e-07,
+        "maximum_speed_m_s": 1.8444693521540732e-07,
+        "missing_evidence": [],
+        "quiet": true,
+        "refined_fem_targets": [],
+        "robot_clear": true,
+        "sampling_scope": "physics_tick_end"
+      },
+      "finish_angle_deg": 1.274351887633311,
+      "goal_evaluation_complete": true,
+      "quiet": true,
+      "released": true,
+      "route_cursor_m": 0.6457136418904141,
+      "stable_time_s": 0.9999999999999897,
+      "supported": true,
+      "thresholds_calibrated": false,
+      "touch_now": false,
+      "traversal_complete": true,
+      "traversal_tracked": false
+    },
+    "sim_time_s": 327.33,
+    "status": "success",
+    "termination": "success"
+  },
+  "task": "buzz-wire-3d-02"
+}

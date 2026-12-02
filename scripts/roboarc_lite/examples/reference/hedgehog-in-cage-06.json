@@ -1,0 +1,147 @@
+{
+  "compiler": {
+    "mapped_library_sha256": [
+      "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d"
+    ],
+    "matches_released_library": true,
+    "packaged_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+    "python_version": "3.14.0",
+    "runtime_version": "3.14.0"
+  },
+  "host": "pku-pro6000-2",
+  "movie": {
+    "file": "hedgehog-in-cage-06.mp4",
+    "full_frames": 360,
+    "isaac_frames": 359,
+    "lower": "RoboExact Isaac Sim, same official reference",
+    "matched_frames": 358,
+    "max_abs_clock_error_s": 5.498179689311655e-11,
+    "native_frames": 359,
+    "sha256": "e7696f981d234578ae71fce167c9a10fbe0da2ca9bc3b5200adab8ae5ca481f7",
+    "upper": "Published RoboARC, official reference"
+  },
+  "native": {
+    "grade": 1,
+    "image": "ghcr.io/mll-lab-nu/roboarc:2.2.0@sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057",
+    "last_status": {
+      "episode_end": "success",
+      "forcing": null,
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "physics_steps": 28638,
+      "progress": 1.0,
+      "resets": 2,
+      "review": null,
+      "runtime_binding": {
+        "binding_id": "d625b43a4b6e51454e50a819126e41dec5367e21fd24f5d28734980d60d87801",
+        "creation_source": {
+          "files": 455,
+          "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+        },
+        "image": {
+          "id": "sha256:4c0613fbbd6682e3e53275dd77cf1bc4fa7ec0df0b56e4e31b04e9e296900739",
+          "reference": "roboarc-r4:2.2.0-noinst",
+          "repo_digests": []
+        },
+        "robot_assets": {},
+        "runtime": {
+          "dependencies": {
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "torch": "2.11.0+cu128",
+            "warp-lang": "1.18.0"
+          },
+          "python": "3.11.15",
+          "source": {
+            "files": 455,
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+          }
+        }
+      },
+      "sim_steps": 2864,
+      "sim_time_s": 71.59499999999915,
+      "state_sha": "72fac357df0221a0",
+      "success": true
+    },
+    "official_reward": {
+      "agent_cost_self_reported": 1,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_resets": 0,
+      "agent_sessions": 0,
+      "agent_sim_steps": 0,
+      "all_success": 1,
+      "assets_exact": 1,
+      "deterministic": 1,
+      "final_reward": 1.0,
+      "forcing_events": 0,
+      "gpu_backend": 1,
+      "grader_error": 0,
+      "infra_error": 0,
+      "initial_state_generated": 0,
+      "instance_exact": 1,
+      "instance_ok": 1,
+      "instance_realized": 0,
+      "n_actions": 2864,
+      "physics_steps": 28638,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "replay_wall_s": 116.8,
+      "replays": 2,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "runtime_binding_ok": 1,
+      "sim_steps": 2864,
+      "sim_time_s": 71.59499999999915,
+      "simulator_instability": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 2864,
+      "strict_replay_required": 1,
+      "submitted_actions": 2864,
+      "success": 1,
+      "success_in_hold_only": 0,
+      "success_pending_review": 0,
+      "video_rendered": 1
+    }
+  },
+  "official_reference": "scripts/roboarc/oracles/hedgehog-in-cage-06-i01/privileged.npz",
+  "official_sha256": "523c1406649f6d0fd4e49ee84e9fc26f311ac8cd1b0602f8e934a1ea97627362",
+  "runtime_sha256": "57b7bfe6000fcb71aaaa8439aa797dfefcecdf6aa35f6f656b33fd858a7d499e",
+  "seed": 0,
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "target": {
+    "backend": "Isaac Sim / PhysX",
+    "executed_rows": 2864,
+    "grade": 1.0,
+    "input_rows": 2864,
+    "metrics": {
+      "all_target_inside": true,
+      "connections_intact": true,
+      "contact_review": null,
+      "evaluation_status": "available",
+      "forcing": null,
+      "goal_evaluation_complete": true,
+      "holding_allowed": true,
+      "physical_goal_met": true,
+      "quiet": true,
+      "remainder_on_side": {
+        "hedgehog_cage": true,
+        "hedgehog_mount": true
+      },
+      "remainder_on_system_side": true,
+      "stable_time_s": 1.9999999999999685,
+      "target_inside": {
+        "hedgehog_ball": true
+      },
+      "terminal_revision": "hedgehog_placement_v4_grasp_contact_2mm",
+      "thresholds_calibrated": false
+    },
+    "sim_time_s": 71.58749999994396,
+    "status": "success",
+    "termination": "success"
+  },
+  "task": "hedgehog-in-cage-06"
+}

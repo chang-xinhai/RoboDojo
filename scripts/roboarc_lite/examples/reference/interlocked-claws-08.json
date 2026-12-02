@@ -1,0 +1,180 @@
+{
+  "compiler": {
+    "mapped_library_sha256": [
+      "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d"
+    ],
+    "matches_released_library": true,
+    "packaged_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+    "python_version": "3.14.0",
+    "runtime_version": "3.14.0"
+  },
+  "host": "pku-pro6000-2",
+  "movie": {
+    "file": "interlocked-claws-08.mp4",
+    "full_frames": 537,
+    "isaac_frames": 533,
+    "lower": "RoboExact Isaac Sim, same official reference",
+    "matched_frames": 532,
+    "max_abs_clock_error_s": 9.454481642023893e-11,
+    "native_frames": 536,
+    "sha256": "dfd19eba8dfd7dcd7b8ba7e6089a31920260f9381b34082e4a5f0e58c1571d44",
+    "upper": "Published RoboARC, official reference"
+  },
+  "native": {
+    "grade": 1,
+    "image": "ghcr.io/mll-lab-nu/roboarc:2.2.0@sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057",
+    "last_status": {
+      "episode_end": "success",
+      "forcing": {
+        "count": 1,
+        "events": [
+          {
+            "arm": "left",
+            "cap_nm": 4.8,
+            "fraction": 1.0,
+            "joint": "wrist_rotate",
+            "max_force_n": 185.0,
+            "on": "the piece 0",
+            "physics_step": 39462,
+            "pressing": "the left gripper's finger",
+            "step": 3947,
+            "ticks": 711
+          }
+        ],
+        "longest_s": 1.7775
+      },
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "physics_steps": 42768,
+      "progress": 1.0,
+      "resets": 2,
+      "review": null,
+      "runtime_binding": {
+        "binding_id": "31fdeee9116ba401dc439f40d6f5af2e92165bcea676f1ac8e2ca1a8ed63c6f4",
+        "creation_source": {
+          "files": 455,
+          "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+        },
+        "image": {
+          "id": "sha256:4c0613fbbd6682e3e53275dd77cf1bc4fa7ec0df0b56e4e31b04e9e296900739",
+          "reference": "roboarc-r4:2.2.0-noinst",
+          "repo_digests": []
+        },
+        "robot_assets": {},
+        "runtime": {
+          "dependencies": {
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "torch": "2.11.0+cu128",
+            "warp-lang": "1.18.0"
+          },
+          "python": "3.11.15",
+          "source": {
+            "files": 455,
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+          }
+        }
+      },
+      "sim_steps": 4277,
+      "sim_time_s": 106.92000000000718,
+      "state_sha": "64196635f343edbf",
+      "success": true
+    },
+    "official_reward": {
+      "agent_cost_self_reported": 1,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_resets": 0,
+      "agent_sessions": 0,
+      "agent_sim_steps": 0,
+      "all_success": 1,
+      "assets_exact": 1,
+      "deterministic": 1,
+      "final_reward": 1.0,
+      "forcing_events": 1,
+      "gpu_backend": 1,
+      "grader_error": 0,
+      "infra_error": 0,
+      "initial_state_generated": 0,
+      "instance_exact": 1,
+      "instance_ok": 1,
+      "instance_realized": 0,
+      "n_actions": 4277,
+      "physics_steps": 42768,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "replay_wall_s": 220.3,
+      "replays": 2,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "runtime_binding_ok": 1,
+      "sim_steps": 4277,
+      "sim_time_s": 106.92000000000718,
+      "simulator_instability": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 4277,
+      "strict_replay_required": 1,
+      "submitted_actions": 4277,
+      "success": 1,
+      "success_in_hold_only": 0,
+      "success_pending_review": 0,
+      "video_rendered": 1
+    }
+  },
+  "official_reference": "scripts/roboarc/oracles/interlocked-claws-08-i01/privileged.npz",
+  "official_sha256": "44b93540c6469b833485bcb8e00bd3b2bfce35690c7a2709fce0151a8899e0a2",
+  "runtime_sha256": "c58440f12ac65e58d35660e9c7a4a88c9cf3453e47715c4658c588ca57455b03",
+  "seed": 0,
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "target": {
+    "backend": "Isaac Sim / PhysX",
+    "executed_rows": 4252,
+    "grade": 1.0,
+    "input_rows": 4277,
+    "metrics": {
+      "all_target_inside": true,
+      "connections_intact": true,
+      "contact_review": null,
+      "evaluation_status": "available",
+      "forcing": {
+        "count": 1,
+        "events": [
+          {
+            "arm": "left",
+            "cap_nm": 4.8,
+            "fraction": 1.0,
+            "joint": "wrist_rotate",
+            "max_force_n": 326.4,
+            "on": "the piece 0",
+            "physics_step": 39416,
+            "pressing": "the left gripper's finger",
+            "step": 3942,
+            "ticks": 363
+          }
+        ],
+        "longest_s": 0.9075
+      },
+      "goal_evaluation_complete": true,
+      "holding_allowed": true,
+      "physical_goal_met": true,
+      "quiet": true,
+      "remainder_on_side": {
+        "piece_1": true
+      },
+      "remainder_on_system_side": true,
+      "stable_time_s": 0.5000000000000003,
+      "target_inside": {
+        "piece_0": true
+      },
+      "terminal_revision": "placement_region_v3_grasp_contact_2mm",
+      "thresholds_calibrated": false
+    },
+    "sim_time_s": 106.27749999991241,
+    "status": "success",
+    "termination": "success"
+  },
+  "task": "interlocked-claws-08"
+}

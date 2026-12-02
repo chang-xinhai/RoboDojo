@@ -1,0 +1,146 @@
+{
+  "compiler": {
+    "packaged_library_sha256": "bd3f702ace8a31e1046f746880387858a981d11b01772a55ebef48ffd55ea5b8",
+    "python_version": "3.12.0",
+    "runtime_version": "3.12.0"
+  },
+  "host": "local RTX 5090",
+  "movie": {
+    "file": "orbits-01.mp4",
+    "full_frames": 419,
+    "isaac_frames": 418,
+    "lower": "RoboExact Isaac Sim, same official reference",
+    "matched_frames": 417,
+    "max_abs_clock_error_s": 6.839684374426724e-11,
+    "native_frames": 418,
+    "sha256": "1372cec75f73baaa3d581c352a566d724fcf8c5d4653eab14f2f2052d0cb2c6b",
+    "upper": "Published RoboARC, official reference"
+  },
+  "native": {
+    "grade": 1,
+    "image": "ghcr.io/mll-lab-nu/roboarc:2.2.0@sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057",
+    "last_status": {
+      "episode_end": "success",
+      "forcing": null,
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "physics_steps": 33296,
+      "progress": 1.0,
+      "resets": 2,
+      "review": null,
+      "runtime_binding": {
+        "binding_id": "8fe6b888e4664fd3a8c5a7326bdded9227ce2f76f74cd8514def8de26574dff1",
+        "creation_source": {
+          "files": 455,
+          "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+        },
+        "image": {
+          "id": "sha256:4c0613fbbd6682e3e53275dd77cf1bc4fa7ec0df0b56e4e31b04e9e296900739",
+          "reference": "roboarc-r4:2.2.0-noinst",
+          "repo_digests": []
+        },
+        "robot_assets": {},
+        "runtime": {
+          "dependencies": {
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "torch": "2.11.0+cu128",
+            "warp-lang": "1.18.0"
+          },
+          "python": "3.11.15",
+          "source": {
+            "files": 455,
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+          }
+        }
+      },
+      "sim_steps": 3330,
+      "sim_time_s": 83.2400000000018,
+      "state_sha": "27d5ce82a052442d",
+      "success": true
+    },
+    "official_reward": {
+      "agent_cost_self_reported": 1,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_resets": 0,
+      "agent_sessions": 0,
+      "agent_sim_steps": 0,
+      "all_success": 1,
+      "assets_exact": 1,
+      "deterministic": 1,
+      "final_reward": 1.0,
+      "forcing_events": 0,
+      "gpu_backend": 1,
+      "grader_error": 0,
+      "infra_error": 0,
+      "initial_state_generated": 0,
+      "instance_exact": 1,
+      "instance_ok": 1,
+      "instance_realized": 0,
+      "n_actions": 3330,
+      "physics_steps": 33296,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "replay_wall_s": 755.5,
+      "replays": 2,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "runtime_binding_ok": 1,
+      "sim_steps": 3330,
+      "sim_time_s": 83.2400000000018,
+      "simulator_instability": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 3330,
+      "strict_replay_required": 1,
+      "submitted_actions": 3330,
+      "success": 1,
+      "success_in_hold_only": 0,
+      "success_pending_review": 0,
+      "video_rendered": 1
+    }
+  },
+  "official_reference": "scripts/roboarc/oracles/orbits-01-i01/privileged.npz",
+  "official_sha256": "6465b8c802d197a9052515380dc1a91a21eaac0e9dab5da7db6ac80f6f697663",
+  "runtime_sha256": "7703d06a7296a7df50907c4416b2f76038fc1268b11350756ca67d854f3fc6c0",
+  "seed": 0,
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "target": {
+    "backend": "Isaac Sim / PhysX",
+    "executed_rows": 3330,
+    "grade": 1.0,
+    "input_rows": 3330,
+    "metrics": {
+      "all_target_inside": true,
+      "connections_intact": true,
+      "contact_review": null,
+      "evaluation_status": "available",
+      "forcing": null,
+      "goal_evaluation_complete": true,
+      "holding_allowed": true,
+      "maximum_link_speed_m_s": 0.0028146647138743482,
+      "physical_goal_met": true,
+      "quiet": true,
+      "remainder_on_side": {
+        "base": true,
+        "post_1": true,
+        "stopper_ball": true
+      },
+      "remainder_on_system_side": true,
+      "stable_time_s": 0.5000000000000003,
+      "target_inside": {
+        "cord": true
+      },
+      "terminal_revision": "placement_region_v2_default_success",
+      "thresholds_calibrated": false,
+      "tie_residual_m": 3.5903857683858124e-07
+    },
+    "sim_time_s": 83.23749999993336,
+    "status": "success",
+    "termination": "success"
+  },
+  "task": "orbits-01"
+}

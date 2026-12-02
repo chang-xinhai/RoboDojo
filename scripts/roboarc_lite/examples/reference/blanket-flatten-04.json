@@ -1,0 +1,159 @@
+{
+  "compiler": {
+    "packaged_library_sha256": "bd3f702ace8a31e1046f746880387858a981d11b01772a55ebef48ffd55ea5b8",
+    "python_version": "3.12.0",
+    "runtime_version": "3.12.0"
+  },
+  "host": "RTX PRO 6000",
+  "movie": {
+    "file": "blanket-flatten-04.mp4",
+    "full_frames": 433,
+    "isaac_frames": 281,
+    "lower": "RoboExact Isaac Sim, same official reference",
+    "matched_frames": 280,
+    "max_abs_clock_error_s": 3.958433580919518e-11,
+    "native_frames": 432,
+    "sha256": "21784df6dbca1beaae548a1da886e851b720f827d6494edc3e03f6a88991e9ef",
+    "upper": "Published RoboARC, official reference"
+  },
+  "native": {
+    "grade": 1,
+    "image": "ghcr.io/mll-lab-nu/roboarc:2.2.0@sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057",
+    "last_status": {
+      "episode_end": "success",
+      "forcing": null,
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "physics_steps": 34467,
+      "progress": 1.0,
+      "resets": 2,
+      "review": null,
+      "runtime_binding": {
+        "binding_id": "cc428af9389e0e00348e93e9b4237a42c28d211c037d8875498487e12fdb6ac5",
+        "creation_source": {
+          "files": 834,
+          "sha256": "e2e2f564aaab34ea1ac978d33deed9ff07674976364d10b5870e874b7dd2cc5d"
+        },
+        "image": {
+          "id": "sha256:ecad5301f34b9e6e19350118e27feffc1ab323d05898b1aeef93a745155ef1e6",
+          "reference": "roboarc-b1:2.1.0-noinst",
+          "repo_digests": []
+        },
+        "robot_assets": {},
+        "runtime": {
+          "dependencies": {
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "torch": "2.11.0+cu128",
+            "warp-lang": "1.18.0"
+          },
+          "python": "3.11.15",
+          "source": {
+            "files": 455,
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+          }
+        }
+      },
+      "sim_steps": 3447,
+      "sim_time_s": 86.16750000000246,
+      "state_sha": "16b47d948f2d3bef",
+      "success": true
+    },
+    "official_reward": {
+      "agent_cost_self_reported": 1,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_resets": 0,
+      "agent_sessions": 0,
+      "agent_sim_steps": 0,
+      "all_success": 1,
+      "assets_exact": 1,
+      "deterministic": 1,
+      "final_reward": 1.0,
+      "forcing_events": 0,
+      "gpu_backend": 1,
+      "grader_error": 0,
+      "infra_error": 0,
+      "initial_state_generated": 0,
+      "instance_exact": 1,
+      "instance_ok": 1,
+      "instance_realized": 0,
+      "n_actions": 3447,
+      "physics_steps": 34467,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "replay_wall_s": 2708.4,
+      "replays": 2,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "runtime_binding_ok": 1,
+      "sim_steps": 3447,
+      "sim_time_s": 86.16750000000246,
+      "simulator_instability": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 3447,
+      "strict_replay_required": 1,
+      "submitted_actions": 3447,
+      "success": 1,
+      "success_in_hold_only": 0,
+      "success_pending_review": 0,
+      "video_rendered": 1
+    }
+  },
+  "official_reference": "scripts/roboarc/oracles/blanket-flatten-04-i01/privileged.npz",
+  "official_sha256": "67f6f63fef4bd14358f2338bfe503439e0c5fc5b5614580468601c38ea446a26",
+  "runtime_sha256": "92bca9707f81267b0aefaabb06ba9a0dd6ea131eaf19dea1145fd906745da45e",
+  "seed": 0,
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "target": {
+    "backend": "Isaac Sim / PhysX",
+    "executed_rows": 2235,
+    "grade": 1.0,
+    "input_rows": 3447,
+    "metrics": {
+      "contact_review": null,
+      "coverage_ratio": 0.9577342686737637,
+      "evaluation_status": "available",
+      "final_settling": {
+        "assist_released": true,
+        "clearance_lower_bound_m": 0.06779365193939468,
+        "clearance_method": "conservative_collision_bounds",
+        "coarse_clearance_lower_bound_m": 0.06779365193939468,
+        "drift_bounded": true,
+        "evaluation_status": "available",
+        "fixed_robot_boxes_exempt": 2,
+        "maximum_angular_speed_rad_s": 0.0,
+        "maximum_drift_m": 0.0006865358222773273,
+        "maximum_rotation_drift_rad": 0.0,
+        "maximum_speed_m_s": 0.008908881263842235,
+        "missing_evidence": [],
+        "quiet": true,
+        "refined_fem_targets": [],
+        "robot_clear": true,
+        "robot_contact_policy": "active_parts_clearance_v1",
+        "sampling_scope": "physics_tick_end"
+      },
+      "forcing": null,
+      "gates": {
+        "above_table": true,
+        "covered": true,
+        "flat": true,
+        "material_intact": true,
+        "settled": true
+      },
+      "goal_evaluation_complete": true,
+      "maximum_height_m": 0.029402016103267647,
+      "maximum_speed_m_s": 0.008908881263842235,
+      "maximum_stretch_ratio": 1.0119452770139457,
+      "physical_goal_met": true,
+      "stable_time_s": 0.5000000000000003
+    },
+    "sim_time_s": 55.85249999995827,
+    "status": "success",
+    "termination": "success"
+  },
+  "task": "blanket-flatten-04"
+}

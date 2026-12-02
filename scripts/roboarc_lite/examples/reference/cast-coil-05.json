@@ -1,0 +1,153 @@
+{
+  "compiler": {
+    "packaged_library_sha256": "bd3f702ace8a31e1046f746880387858a981d11b01772a55ebef48ffd55ea5b8",
+    "python_version": "3.12.0",
+    "runtime_version": "3.12.0"
+  },
+  "host": "RTX PRO 6000",
+  "movie": {
+    "file": "cast-coil-05.mp4",
+    "full_frames": 681,
+    "isaac_frames": 681,
+    "lower": "RoboExact Isaac Sim, same official reference",
+    "matched_frames": 681,
+    "max_abs_clock_error_s": 1.885211986518698e-09,
+    "native_frames": 681,
+    "sha256": "e3b6565b2b7566d8d5cd958c84ca7a98db80dd6ff28edf13cc1de70d04680c01",
+    "upper": "Published RoboARC, official reference"
+  },
+  "native": {
+    "grade": 1,
+    "image": "ghcr.io/mll-lab-nu/roboarc:2.2.0@sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057",
+    "last_status": {
+      "episode_end": "success",
+      "forcing": null,
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "physics_steps": 88320,
+      "progress": 1.0,
+      "resets": 2,
+      "review": null,
+      "runtime_binding": {
+        "binding_id": "2de334837242d2b13b87c9329e740f194aefff879dad9e9d783aea0867f0a4e3",
+        "creation_source": {
+          "files": 437,
+          "sha256": "aae08c2e43e74bbcdf3916d72fdcdfe50280f968818f7d3f431fcd003ced13c2"
+        },
+        "image": {
+          "id": "sha256:cd2ac87464fd0840be7d5a71da4311eb483a8f29075b87802333be1caa569986",
+          "reference": "eai-roboarc:0.2.1-noinst",
+          "repo_digests": []
+        },
+        "robot_assets": {},
+        "runtime": {
+          "dependencies": {
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "torch": "2.11.0+cu128",
+            "warp-lang": "1.18.0"
+          },
+          "python": "3.11.15",
+          "source": {
+            "files": 455,
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580"
+          }
+        }
+      },
+      "sim_steps": 8832,
+      "sim_time_s": 220.80000000003307,
+      "state_sha": "169fda020892c4d7",
+      "success": true
+    },
+    "official_reward": {
+      "agent_cost_self_reported": 1,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_resets": 0,
+      "agent_sessions": 0,
+      "agent_sim_steps": 0,
+      "all_success": 1,
+      "assets_exact": 1,
+      "deterministic": 1,
+      "final_reward": 1.0,
+      "forcing_events": 0,
+      "gpu_backend": 1,
+      "grader_error": 0,
+      "infra_error": 0,
+      "initial_state_generated": 0,
+      "instance_exact": 1,
+      "instance_ok": 1,
+      "instance_realized": 0,
+      "n_actions": 8832,
+      "physics_steps": 88320,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "replay_wall_s": 504.9,
+      "replays": 2,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "runtime_binding_ok": 1,
+      "sim_steps": 8832,
+      "sim_time_s": 220.80000000003307,
+      "simulator_instability": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 8832,
+      "strict_replay_required": 1,
+      "submitted_actions": 8832,
+      "success": 1,
+      "success_in_hold_only": 0,
+      "success_pending_review": 0,
+      "video_rendered": 1
+    }
+  },
+  "official_reference": "scripts/roboarc/oracles/cast-coil-05-i01/privileged.npz",
+  "official_sha256": "fcd916a5a083fd3818f6b759421a3dcb2487f0be5e6611fc6047ffcea598b909",
+  "runtime_sha256": "73ab40106203627e1ac46630d97e0775b348fd3de0454a48cdae199141ca5991",
+  "seed": 0,
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "target": {
+    "backend": "Isaac Sim / PhysX",
+    "executed_rows": 8832,
+    "grade": 1.0,
+    "input_rows": 8832,
+    "metrics": {
+      "conservative_separation_m": -0.03637837535562154,
+      "contact_review": null,
+      "evaluation_status": "available",
+      "final_settling": {
+        "assist_released": true,
+        "clearance_lower_bound_m": 0.028737079644374053,
+        "clearance_method": "conservative_collision_bounds",
+        "coarse_clearance_lower_bound_m": 0.028737079644374053,
+        "drift_bounded": true,
+        "evaluation_status": "available",
+        "maximum_angular_speed_rad_s": 0.0006944908070364229,
+        "maximum_drift_m": 5.1753386815822884e-08,
+        "maximum_rotation_drift_rad": 1.152127234648764e-06,
+        "maximum_speed_m_s": 4.00853317463522e-05,
+        "missing_evidence": [],
+        "quiet": true,
+        "refined_fem_targets": [],
+        "robot_clear": true,
+        "sampling_scope": "physics_tick_end"
+      },
+      "forcing": null,
+      "goal_evaluation_complete": true,
+      "minimum_table_gap_m": 5.623523313680323e-09,
+      "near_table": true,
+      "physical_goal_met": true,
+      "quiet": true,
+      "relative_position_error_m": 0.0007395864093243807,
+      "relative_rotation_error_rad": 5.3276500443244586e-05,
+      "released": true,
+      "stable_time_s": 0.5000000000000003
+    },
+    "sim_time_s": 220.80000000191828,
+    "status": "success",
+    "termination": "success"
+  },
+  "task": "cast-coil-05"
+}
