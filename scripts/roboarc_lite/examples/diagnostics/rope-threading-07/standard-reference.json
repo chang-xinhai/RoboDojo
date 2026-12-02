@@ -1,0 +1,283 @@
+{
+  "task": "rope-threading-07-i01",
+  "seed": 0,
+  "home_state_sha": "12ee576e280ac540",
+  "instance_sha256": "f0e96930122144301afb6a6cfa7dc4a4fa1bd7c32e9473a93ad56ce7eac4eb34",
+  "input_mode": "official_standard",
+  "input_sha256": "c81301af0ed7ec320c135c00588065c80f4f9954c393cd424bea1eceebd0ed5c",
+  "source_rows": 4091,
+  "target_code": "4945c7cbcae25409f45f6bceae4e7326c3bfa66b",
+  "target_input_cli_source": "specified_trajectory",
+  "target_runtime_sha256": "54ca2485a56534b740218c99bcfc7e4ffb145b35050d2230108d35b0f5ede864",
+  "native": {
+    "live_grade": true,
+    "recorded_grade": true,
+    "grade": 1,
+    "live_state_sha": "390b6b10d175c98f",
+    "live_matches_replay": 1,
+    "action_check": {
+      "rows": 4091,
+      "rows_compared": 4091,
+      "post_archive_rows": 0,
+      "values": 57274,
+      "exact": true,
+      "maximum_abs_error": 0.0,
+      "first_different_control_step": null
+    },
+    "terminal": {
+      "crossing_sequence": [
+        [
+          "G1",
+          -1
+        ],
+        [
+          "A",
+          1
+        ],
+        [
+          "G2",
+          1
+        ],
+        [
+          "T",
+          -1
+        ],
+        [
+          "G3",
+          -1
+        ]
+      ],
+      "ambiguous": false,
+      "thickness_clear": true,
+      "aperture_contact_allowance_m": 0.001,
+      "aperture_check_profile": "round_ring",
+      "quiet": true,
+      "maximum_speed_m_s": 0.004586606777267552,
+      "p99_speed_m_s": 0.004164710475285867,
+      "evaluation_status": "available",
+      "thresholds_calibrated": false,
+      "goal_evaluation_complete": true,
+      "stable_time_s": 0.5199999999999999
+    },
+    "stages": {
+      "samples": 4092,
+      "first_sample": 0,
+      "last_sample": 4091,
+      "maximum_sample_stride": 1,
+      "consecutive_required_prefix": [
+        {
+          "crossing": [
+            "G1",
+            -1
+          ],
+          "first_observed": 254,
+          "prior_sample": 253
+        },
+        {
+          "crossing": [
+            "A",
+            1
+          ],
+          "first_observed": 1108,
+          "prior_sample": 1107
+        },
+        {
+          "crossing": [
+            "G2",
+            1
+          ],
+          "first_observed": 2090,
+          "prior_sample": 2089
+        },
+        {
+          "crossing": [
+            "T",
+            -1
+          ],
+          "first_observed": 3103,
+          "prior_sample": 3102
+        },
+        {
+          "crossing": [
+            "G3",
+            -1
+          ],
+          "first_observed": 3980,
+          "prior_sample": 3979
+        }
+      ],
+      "last_sample_sequence": [
+        [
+          "G1",
+          -1
+        ],
+        [
+          "A",
+          1
+        ],
+        [
+          "G2",
+          1
+        ],
+        [
+          "T",
+          -1
+        ],
+        [
+          "G3",
+          -1
+        ]
+      ],
+      "stream_sha256": "84f3e37b526010f98046689bb853fc0f61e584f5c719854396fa9e4dc2fde3ca"
+    }
+  },
+  "target": {
+    "executed_rows": 4091,
+    "grade": 0.0,
+    "status": "running",
+    "termination": "trajectory_exhausted",
+    "infra_error": false,
+    "requested": {
+      "rows": 4091,
+      "rows_compared": 4091,
+      "post_archive_rows": 0,
+      "values": 57274,
+      "exact": true,
+      "maximum_abs_error": 0.0,
+      "first_different_control_step": null
+    },
+    "applied": {
+      "rows": 4091,
+      "rows_compared": 4091,
+      "post_archive_rows": 0,
+      "values": 57274,
+      "exact": true,
+      "maximum_abs_error": 0.0,
+      "first_different_control_step": null
+    },
+    "terminal": {
+      "crossing_sequence": [
+        [
+          "G1",
+          -1
+        ],
+        [
+          "A",
+          1
+        ],
+        [
+          "G2",
+          1
+        ],
+        [
+          "T",
+          -1
+        ]
+      ],
+      "ambiguous": false,
+      "thickness_clear": true,
+      "aperture_contact_allowance_m": 0.001,
+      "aperture_check_profile": "round_ring",
+      "quiet": true,
+      "maximum_speed_m_s": 0.004538492426203159,
+      "p99_speed_m_s": 0.0036161013556680723,
+      "evaluation_status": "available",
+      "thresholds_calibrated": false,
+      "goal_evaluation_complete": true,
+      "stable_time_s": 0.0,
+      "physical_goal_met": false,
+      "contact_review": null,
+      "forcing": null
+    },
+    "stages": {
+      "samples": 683,
+      "first_sample": 0,
+      "last_sample": 4091,
+      "maximum_sample_stride": 6,
+      "consecutive_required_prefix": [
+        {
+          "crossing": [
+            "G1",
+            -1
+          ],
+          "first_observed": 258,
+          "prior_sample": 252
+        },
+        {
+          "crossing": [
+            "A",
+            1
+          ],
+          "first_observed": 1110,
+          "prior_sample": 1104
+        },
+        {
+          "crossing": [
+            "G2",
+            1
+          ],
+          "first_observed": 2100,
+          "prior_sample": 2094
+        },
+        {
+          "crossing": [
+            "T",
+            -1
+          ],
+          "first_observed": 3090,
+          "prior_sample": 3084
+        },
+        {
+          "crossing": [
+            "G3",
+            -1
+          ],
+          "first_observed": null,
+          "prior_sample": null
+        }
+      ],
+      "last_sample_sequence": [
+        [
+          "G1",
+          -1
+        ],
+        [
+          "A",
+          1
+        ],
+        [
+          "G2",
+          1
+        ],
+        [
+          "T",
+          -1
+        ]
+      ],
+      "stream_sha256": "f6bafd047b7d0f43231d9543a4cedc4e40dc5de3549acd74cc2bf18b531ebc8a"
+    }
+  },
+  "movie": {
+    "frames": 683,
+    "exact_control_step_frames": 410,
+    "maximum_simulated_time_difference_s": 0.03999999999999762,
+    "last_shared_target_sim_time_s": 163.6400000006706,
+    "native_ending_s": 163.64000000000001,
+    "target_ending_s": 163.6400000006706,
+    "cameras": [
+      "cam_high",
+      "cam_low",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ],
+    "fps": 12,
+    "video": "standard-reference.mp4",
+    "reference_mode": "standard",
+    "action_sha256": "c81301af0ed7ec320c135c00588065c80f4f9954c393cd424bea1eceebd0ed5c",
+    "native_grade": 1,
+    "target_grade": 0,
+    "video_sha256": "57ec91a9a464ec83969f7965b646526b410585772ec1e909c86e518d5fde2729",
+    "alignment_sha256": "8a667721694ed6cf888278daee16cbdae0cebc41e0c6e7ded7a05cb29e4ea702",
+    "alignment": "alignment.csv"
+  }
+}

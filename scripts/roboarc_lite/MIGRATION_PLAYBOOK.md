@@ -81,6 +81,8 @@ bash scripts/robodojo.sh roboarc-lite replay --task horseshoe-ring-01 \
 
 07 在第 2,443 行通过，第四个目标是 T−。重放 07 的模型动作时，两引擎在第 272 行都过了 G1。随后 Isaac 在第 374 行接入左手，原生左手未能接住，并在第 392 行丢失 G1。遇到终局少孔，先核对第一次交接时两端实际抓住的绳段，再追后续孔序。[07 的双引擎完整影片](examples/rope-threading-07-astra.mp4) · [07 的模型动作与两次复验](examples/rope-threading-07-astra.json)
 
+在 Rope Threading 07 的标准官轨中，两端都按顺序通过前四个孔。原生第 3,980 行通过最后的 G3−，Isaac 的 683 个评分采样都没有记录这个穿越，终点时绳体已静止。诊断绳索回放时，把孔序、净空和静止时间分别记录，并注明每端的采样间隔。[四视角标准官轨与穿孔时刻](examples/diagnostics/rope-threading-07/README.md)
+
 ### Cast Coil 05 的单步净空差
 
 若连续计时仅差一个评分步，先取最后一个未合格时刻的实测碰撞盒。Cast Coil 05 的两端同跑 8,832 行官方动作，在第 88,120 个评分步只有机器人净空条件不同。用同一评分函数交叉代入两端的机械臂和工件，再逐关节交换，能把这一步的差距具体定位到左侧指垫、银件和左肘。保留直接写盘的子步区间，并在波形上注明由终态时钟推算的尾段。[诊断、完整双引擎影片与实测数值](examples/diagnostics/cast-coil-05/README.md)
