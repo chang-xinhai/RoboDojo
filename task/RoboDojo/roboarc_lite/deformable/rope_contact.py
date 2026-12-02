@@ -6,6 +6,18 @@ import numpy as np
 from pxr import PhysxSchema, Sdf, UsdPhysics, UsdShade
 
 
+def normal_coefficients(model, geom):
+    """Convert the source low-impedance law to a mass-normalized PhysX spring."""
+    low, high = model.geom_solimp[geom, :2]
+    time_constant, damping_ratio = model.geom_solref[geom]
+    if not (model.opt.disableflags & int(mujoco.mjtDisableBit.mjDSBL_REFSAFE)):
+        time_constant = max(2 * model.opt.timestep, time_constant)
+    resistance = (1 - low) / low
+    stiffness = low / (resistance * (high * time_constant * damping_ratio) ** 2)
+    damping = 2 / (high * time_constant * resistance)
+    return float(stiffness), float(damping)
+
+
 class RopeContact:
     """Represent per-contact impedance with one PhysX acceleration spring per rope capsule."""
 
@@ -24,16 +36,7 @@ class RopeContact:
             collision.GetContactOffsetAttr().Set(margin + max(float(model.geom_gap[geom]), 1e-7))
             collision.GetRestOffsetAttr().Set(margin)
 
-            low, high = model.geom_solimp[geom, :2]
-            time_constant, damping_ratio = model.geom_solref[geom]
-            if not (model.opt.disableflags & int(mujoco.mjtDisableBit.mjDSBL_REFSAFE)):
-                time_constant = max(2 * model.opt.timestep, time_constant)
-            # The released capsules set the normal mix on contact with the table
-            # and have identical laws on self-contact. Scale acceleration by the
-            # PhysX effective normal mass in the solver.
-            resistance = (1 - low) / low
-            stiffness = low / (resistance * (high * time_constant * damping_ratio) ** 2)
-            damping = 2 / (high * time_constant * resistance)
+            stiffness, damping = normal_coefficients(model, geom)
             self.nominal[geom] = stiffness, damping
             material = UsdShade.Material.Define(env.stage, f"/World/MJCF/materials/ropeNormal{len(self.materials)}")
             base = UsdPhysics.MaterialAPI.Apply(material.GetPrim())

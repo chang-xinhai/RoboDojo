@@ -1,0 +1,712 @@
+{
+  "source_pairs": {
+    "mujoco": "3.14.0",
+    "source_geometries": 227,
+    "all_legal_pairs_with_wire": 19128,
+    "wire_segments": 160,
+    "per_class": {
+      "wire\u2013ground": 160,
+      "wire\u2013table": 160,
+      "wire\u2013robot_or_other": 6076,
+      "wire\u2013wire": 12252,
+      "wire\u2013jig": 480
+    },
+    "source_pair_normal_laws": {
+      "(0.00125, 2.0, 0.9, 0.99, 0.001, 0.5, 2.0)": 19128
+    },
+    "source_friction_vectors": {
+      "(1.0, 0.005, 0.0001)": 956,
+      "(1.0, 0.005, 0.0005)": 5760,
+      "(0.5, 0.005, 0.0001)": 12252,
+      "(0.1, 0.005, 0.0001)": 160
+    },
+    "source_condim": {
+      "3": 13368,
+      "6": 5760
+    },
+    "legal_pair_id_sha256": "5c0452b6743589d350dfecd504b3190cd2ed5826dd06f1f1eb87a4b3291b4f92"
+  },
+  "sdk": {
+    "sdk_shapes": 515,
+    "wire_shapes": 320,
+    "outside_scope_shapes": 195,
+    "friction_and_combine_unchanged": true,
+    "actual_geometry_and_world_poses_unchanged": true,
+    "collision_assets_offsets_and_routes_unchanged": true,
+    "solver": {
+      "solver": "PGS",
+      "substeps": 4,
+      "dt": 0.000625,
+      "mujoco": "3.14.0",
+      "articulation_iterations": {
+        "/World/MJCF/r3": [
+          16,
+          4
+        ],
+        "/World/MJCF/r25": [
+          16,
+          4
+        ],
+        "/World/MJCF/r89": [
+          16,
+          4
+        ]
+      }
+    },
+    "acceleration": {
+      "shapes": 320,
+      "all_acceleration": true,
+      "shape_min": [
+        1322314.0,
+        14545.4541015625
+      ],
+      "shape_max": [
+        1322314.0,
+        14545.4541015625
+      ],
+      "source_nominal": [
+        [
+          1322314.049586777,
+          14545.454545454548
+        ]
+      ]
+    }
+  },
+  "neighbors": {
+    "orbits-01": {
+      "physical_shapes": 200,
+      "material_routes_equal": true,
+      "two_control_state_hashes_equal": true,
+      "solver": "TGS",
+      "preserved_hooks": [
+        "orbits_object_contact"
+      ]
+    },
+    "rope-threading-06": {
+      "physical_shapes": 1448,
+      "material_routes_equal": true,
+      "two_control_state_hashes_equal": true,
+      "solver": "TGS",
+      "preserved_hooks": [
+        "rope_normal_contact"
+      ]
+    },
+    "fiber-bundling-09": {
+      "physical_shapes": 1075,
+      "material_routes_equal": true,
+      "two_control_state_hashes_equal": true,
+      "solver": "PGS",
+      "preserved_hooks": [
+        "fiber_contact_response"
+      ]
+    }
+  },
+  "runs": {
+    "candidate": {
+      "events": [
+        {
+          "row": 0,
+          "eye": false,
+          "welds": []
+        },
+        {
+          "row": 125,
+          "eye": false,
+          "welds": [
+            "grasp/left/wire_a/A_014"
+          ]
+        },
+        {
+          "row": 724,
+          "eye": false,
+          "welds": [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055",
+            "grasp/right/wire_a/A_056"
+          ]
+        },
+        {
+          "row": 853,
+          "eye": true,
+          "welds": [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055",
+            "grasp/right/wire_a/A_056"
+          ]
+        },
+        {
+          "row": 863,
+          "eye": true,
+          "welds": [
+            "grasp/left/wire_a/A_014"
+          ]
+        },
+        {
+          "row": 1163,
+          "eye": true,
+          "welds": [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055"
+          ]
+        },
+        {
+          "row": 1302,
+          "eye": true,
+          "welds": [
+            "grasp/left/wire_a/A_014"
+          ]
+        },
+        {
+          "row": 1350,
+          "eye": false,
+          "welds": [
+            "grasp/left/wire_a/A_014"
+          ]
+        },
+        {
+          "row": 1355,
+          "eye": true,
+          "welds": [
+            "grasp/left/wire_a/A_014"
+          ]
+        },
+        {
+          "row": 1356,
+          "eye": false,
+          "welds": [
+            "grasp/left/wire_a/A_014"
+          ]
+        },
+        {
+          "row": 1365,
+          "eye": false,
+          "welds": [
+            "grasp/left/wire_a/A_014",
+            "grasp/right/wire_a/A_048",
+            "grasp/right/wire_a/A_049",
+            "grasp/right/wire_a/A_050",
+            "grasp/right/wire_a/A_051",
+            "grasp/right/wire_a/A_052",
+            "grasp/right/wire_a/A_053",
+            "grasp/right/wire_a/A_054",
+            "grasp/right/wire_a/A_055",
+            "grasp/right/wire_a/A_056"
+          ]
+        },
+        {
+          "row": 1378,
+          "eye": false,
+          "welds": [
+            "grasp/left/wire_a/A_014"
+          ]
+        }
+      ],
+      "checkpoints": {
+        "125": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "143": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "388": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": false,
+          "held": false
+        },
+        "724": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "853": {
+          "eye": true,
+          "pierce": false,
+          "wrap": false,
+          "round_both": false,
+          "tight": false,
+          "on_bare_core": false,
+          "tail_folded": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "863": {
+          "eye": true,
+          "pierce": false,
+          "wrap": false,
+          "round_both": false,
+          "tight": false,
+          "on_bare_core": false,
+          "tail_folded": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "1163": {
+          "eye": true,
+          "pierce": false,
+          "wrap": false,
+          "round_both": false,
+          "tight": false,
+          "on_bare_core": false,
+          "tail_folded": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "1302": {
+          "eye": true,
+          "pierce": false,
+          "wrap": false,
+          "round_both": false,
+          "tight": false,
+          "on_bare_core": false,
+          "tail_folded": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "1350": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "1352": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "1365": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "1460": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": false,
+          "held": false
+        },
+        "1500": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": false,
+          "held": false
+        }
+      },
+      "eye_window_1352_1460": 1,
+      "stages": {
+        "eye": 853,
+        "pierce": null,
+        "wrap": null,
+        "round_both": null,
+        "tight": null,
+        "tail_folded": null,
+        "held": null
+      },
+      "input_sha256": "3a547a8849503c21fdf12e6af8986342bf71410de149ab16c422daf5425dc197",
+      "runtime": "862dcc3cdae9e56362a4b96eebb5f137160fdf26ac9d3cd09371577800b6ab74",
+      "end": "prefix_limit",
+      "source": "f74441ed963badb984ee49b5452a047dcaf8f848"
+    },
+    "sham": {
+      "events": [
+        {
+          "row": 0,
+          "eye": false,
+          "welds": []
+        },
+        {
+          "row": 143,
+          "eye": false,
+          "welds": [
+            "grasp/left/wire_a/A_014"
+          ]
+        },
+        {
+          "row": 388,
+          "eye": false,
+          "welds": []
+        }
+      ],
+      "checkpoints": {
+        "125": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": true,
+          "held": false
+        },
+        "143": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "388": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": true,
+          "held": false
+        },
+        "724": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "853": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "863": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1163": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1302": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": true,
+          "held": false
+        },
+        "1350": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1352": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1365": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1460": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1500": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        }
+      },
+      "eye_window_1352_1460": 0,
+      "stages": {
+        "eye": null,
+        "pierce": null,
+        "wrap": null,
+        "round_both": null,
+        "tight": null,
+        "tail_folded": null,
+        "held": null
+      },
+      "input_sha256": "3a547a8849503c21fdf12e6af8986342bf71410de149ab16c422daf5425dc197",
+      "runtime": "4cb3680d143f44e389526ce695aa9b01839fd1917062e827fac69c24cfd3a324",
+      "end": "prefix_limit",
+      "source": "f74441ed963badb984ee49b5452a047dcaf8f848"
+    },
+    "prior_4945c7c": {
+      "events": [
+        {
+          "row": 0,
+          "eye": false,
+          "welds": []
+        },
+        {
+          "row": 143,
+          "eye": false,
+          "welds": [
+            "grasp/left/wire_a/A_014"
+          ]
+        },
+        {
+          "row": 388,
+          "eye": false,
+          "welds": []
+        }
+      ],
+      "checkpoints": {
+        "125": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": true,
+          "held": false
+        },
+        "143": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": false,
+          "held": false
+        },
+        "388": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": true,
+          "held": false
+        },
+        "724": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "853": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "863": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1163": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1302": {
+          "eye": false,
+          "quiet": false,
+          "hands_off": true,
+          "held": false
+        },
+        "1350": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1352": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1365": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1460": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        },
+        "1500": {
+          "eye": false,
+          "quiet": true,
+          "hands_off": true,
+          "held": false
+        }
+      },
+      "eye_window_1352_1460": 0,
+      "stages": {
+        "eye": null,
+        "pierce": null,
+        "wrap": null,
+        "round_both": null,
+        "tight": null,
+        "tail_folded": null,
+        "held": null
+      }
+    }
+  },
+  "sham_default_fields_identical_to_4945c7c": {
+    "metrics": true,
+    "active_grasp_welds": true,
+    "joint_positions": true,
+    "joint_velocities": true,
+    "joint_efforts": true,
+    "applied_controls": true
+  },
+  "native": {
+    "events": [
+      {
+        "row": 0,
+        "eye": false,
+        "welds": []
+      },
+      {
+        "row": 125,
+        "eye": false,
+        "welds": [
+          16
+        ]
+      },
+      {
+        "row": 724,
+        "eye": false,
+        "welds": [
+          16,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218
+        ]
+      },
+      {
+        "row": 853,
+        "eye": true,
+        "welds": [
+          16,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218
+        ]
+      },
+      {
+        "row": 863,
+        "eye": true,
+        "welds": [
+          16
+        ]
+      },
+      {
+        "row": 1163,
+        "eye": true,
+        "welds": [
+          16,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217
+        ]
+      },
+      {
+        "row": 1302,
+        "eye": true,
+        "welds": [
+          16
+        ]
+      }
+    ],
+    "eye_window_1352_through_1460": 109,
+    "source_log_sha256": "3088cced8bce43d71bf041d40e5d36a497f335c659234634526e765fa0ddcfba"
+  },
+  "reset": {
+    "first_changed_control": 124,
+    "fresh_sdk": {
+      "geometry": [],
+      "min": [
+        1322314.0,
+        14545.4541015625
+      ],
+      "max": [
+        1322314.0,
+        14545.4541015625
+      ],
+      "materials": "aa87c3b204a61d5a3fe6c056c58c9da600a06da8db58b926f5781fadd4a2705e"
+    },
+    "loaded_sdk": {
+      "geometry": [
+        77,
+        78
+      ],
+      "min": [
+        1322314.0,
+        14545.4541015625
+      ],
+      "max": [
+        1423464.0,
+        15556.12890625
+      ],
+      "materials": "1efd88569a4fdf85a798991c6fe64b24e44673b137e35b31f05b6b59e33a1349"
+    },
+    "reset_sdk": {
+      "geometry": [],
+      "min": [
+        1322314.0,
+        14545.4541015625
+      ],
+      "max": [
+        1322314.0,
+        14545.4541015625
+      ],
+      "materials": "aa87c3b204a61d5a3fe6c056c58c9da600a06da8db58b926f5781fadd4a2705e"
+    },
+    "loaded_again_sdk": {
+      "geometry": [
+        77,
+        78
+      ],
+      "min": [
+        1322314.0,
+        14545.4541015625
+      ],
+      "max": [
+        1423464.0,
+        15556.12890625
+      ],
+      "materials": "1efd88569a4fdf85a798991c6fe64b24e44673b137e35b31f05b6b59e33a1349"
+    },
+    "identical_home_state": true,
+    "identical_per_control_physical_state": true
+  },
+  "prefix_rows": 1500
+}

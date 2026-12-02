@@ -28,6 +28,7 @@ class DeformableAdapter:
         self.rope_surfaces = [RopeSurface(self.scene_dir, name, r) for name, r in self.rope_records.items()]
         self.rods = []
         self.rope_contact = None
+        self.wire_contact = None
         self.usd_writeback = {}
         self.springs = None
 
@@ -71,6 +72,10 @@ class DeformableAdapter:
             c.initialize(env)
 
     def finalize_contact_shapes(self, env):
+        if self.folder.name == "wire-splicing-01-i01":
+            from .wire_contact import WireContact
+
+            self.wire_contact = WireContact(env, self.manifest["profile"]["plastic"])
         if self.folder.name == "orbits-01-i01":
             from .object_contact import apply_orbits_object_contact
 
@@ -79,6 +84,8 @@ class DeformableAdapter:
     def before_solver_restart(self, env):
         if self.rope_contact is not None:
             self.rope_contact.reset()
+        if self.wire_contact is not None:
+            self.wire_contact.reset()
         for rod in self.rods:
             if rod.guard:
                 rod.guard.restore_initial_inertias()
@@ -86,6 +93,8 @@ class DeformableAdapter:
     def before_substep(self, env):
         if self.rope_contact is not None:
             self.rope_contact.update(env.contacts)
+        if self.wire_contact is not None:
+            self.wire_contact.update(env.contacts)
         if self.usd_writeback and env.substep % env.substeps == 0:
             # Rope and wire links use native PhysX tensors for all dynamics.
             # Publishing every intermediate substep wakes unrelated USD observers.
@@ -113,6 +122,13 @@ class DeformableAdapter:
             c._publish(c.cloth.vertices())
 
     def describe(self, env, desc):
+        if self.wire_contact is not None:
+            desc["wire_normal_contact"] = {
+                "wire_geometries": len(self.wire_contact.materials),
+                "material_variants": sum(map(len, self.wire_contact.materials.values())),
+                "solver": "PhysX compliant acceleration spring",
+                "impedance": "source depth law weighted by measured normal force per material link",
+            }
         if getattr(self, "orbits_normal_response", None):
             desc["orbits_object_contact"] = self.orbits_normal_response
         if getattr(self, "priority_material", None):
