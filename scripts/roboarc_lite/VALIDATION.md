@@ -8,6 +8,16 @@ Horseshoe Ring 01 passed independently under GPT-6.2 Astra Extra High on the tar
 
 Interlocked Claws 10 passed independently under the same model on an RTX PRO 6000. Isaac Sim passed at action 1,619 in the model episode, both fresh repeats and the public product replay. Released RoboARC passed at action 1,412 while the model's recorded controls still held the target. The public product reproduced every recorded joint position, velocity and effort at 1,620 boundaries and every pose and twist at 126 object samples. [Paired video](examples/interlocked-claws-10-astra.mp4) · [Action archive](examples/interlocked-claws-10-astra.npz) · [Results and checksums](examples/interlocked-claws-10-astra.json)
 
+Three additional seed-zero tasks passed under independent GPT-6.2 Astra Extra High control in Isaac Sim.
+
+| Task | Submitted controls | Isaac time | Isaac grade | Native grade with the same controls |
+|---|---:|---:|---:|---:|
+| Interlocked Claws 12 | 1,517 | 37.915 s | 1 | 0 |
+| Rope Threading 06 | 3,438 | 137.520 s | 1 | 0 |
+| Rope Threading 07 | 2,443 | 97.720 s | 1 | 0 |
+
+The Claws 12 and Rope 07 actions also passed through the public replay entry on L40. On Rope 07 all 2,444 recorded boundaries matched the original episode in joint position, velocity, effort and grasp state. The 307 shared rope-tension samples and 63 complete grading records matched exactly. The Rope 06 and Rope 07 videos pair 431 and 307 physical times respectively. The upper row shows MuJoCo replaying the model's submitted actions. The lower row shows the original Isaac Sim execution. [Migration playbook](MIGRATION_PLAYBOOK.md)
+
 ## Initial 30-task baseline
 
 This run uses the 30 published seed-zero privileged action archives in RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. The native verifier passed both replays for all 30 tasks. Isaac Sim passed 3 of 30 using the same commands and the original terminal rules. The table counts one reference per task. Both engines replayed the published references without model inference.
