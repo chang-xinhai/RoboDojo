@@ -134,6 +134,40 @@
       "video_rendered": 1
     }
   },
+  "public_5090_repeat": {
+    "commit": "53718d2a8cfbe26d004a375e90f9508e6accbf98",
+    "comparison_to_recorded_5090": {
+      "complete": true,
+      "grade": 1.0,
+      "identical_grader_boundaries": 670,
+      "identical_state_boundaries": 8689,
+      "runtime": "b0a35935fc73b7a11fa3b56a811524a647a5c1bb932e3c37990c3de4eaebd633"
+    },
+    "continuous_settling_s": 0.5000000000000003,
+    "grade": 1,
+    "home_sim_time_s": 0,
+    "independent_recording": {
+      "isaac_frames": 670,
+      "last_isaac_time_s": 217.19750000183964,
+      "last_native_time_s": 217.19500000003225,
+      "movie_sha256": "445f8156921dcb475d56843f1f9588bd10908c3ea07d34d698a6b97182c7223b",
+      "native_frames": 670,
+      "paired": 669,
+      "timeline_frames": 671,
+      "worst_error_s": 1.8052901396004017e-09
+    },
+    "input_sha256": "124f8aa7612977210298d20fc5a2aa017acca0650a38f454eadbc9e030587105",
+    "isaacsim": "6.2.0.0",
+    "requested_and_executed_controls": 8688,
+    "result_sha256": "f2b516bc9b6419673d785341a414c1a35142f58a94813f831dafc8099e83e122",
+    "runtime": "b723965c2597a9ecdd459b1dda73f153aa5fad51078813b5cbaf12c65ee55405",
+    "seed": 0,
+    "source": "official_reference",
+    "source_compiler": "3.14.0",
+    "source_compiler_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+    "terminal_sim_time_s": 217.19750000183964,
+    "termination": "success"
+  },
   "public_l40": {
     "compiler": {
       "packaged_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
