@@ -30,6 +30,19 @@ bash scripts/robodojo.sh roboarc-lite replay --task "$task" \
 3. **操作。** 以首次抓住、失手、对孔、释放或进入目标区为界。记录触发前后两侧的物体位姿、距离正负号、姿态角、接触对与载荷。分别把两端测得的同一姿态交给源判据和目标判据，再用原动作短窗检查力和运动，能区分判据输入错误与动力学分歧。
 4. **干预与复跑。** 每次改变一个受测参数或一组有物理耦合的参数。保留旧值对照、同值重写对照和独立载荷。记录改变对首次分歧、后续原子操作和终态分别有何影响。正式成绩要重新从出生执行全程。给完全相同参数做独立复跑，可检验主机、编译库或录像条件的影响。
 
+## 用独立模型复核开环轨迹的末段
+
+Horseshoe Ring 01 的官方 11,519 行在 PGS 版本上完成抓环，但终态的环边缘仍越过目标区下界 16.05 mm。逐一检查环网格到目标区六个面的距离，能把抓取、搬运、入区和稳定保持分别定位。GPT-6.2 Astra Extra High 在同一冻结版本使用右手支撑马蹄铁、左手移环。目标端在第 1,073 行通过，耗时 26.825 s，全部永久连接完整，连续安静 0.500 s。两次从初态重放这份模型动作均在相同行通过。原生引擎执行同一批动作时，末段连续安静 0.265 s，单次严格评分为 0。视频上方是原生引擎回放，下方是目标引擎的独立模型执行。[同步四机位录像](examples/horseshoe-ring-01-astra.mp4) · [模型实际提交的动作](examples/horseshoe-ring-01-astra.npz)
+
+```bash
+bash scripts/robodojo.sh roboarc-lite replay --task horseshoe-ring-01 \
+  --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances" \
+  --trajectory scripts/roboarc_lite/examples/horseshoe-ring-01-astra.npz \
+  --out "$RUNS/debug/horseshoe-astra"
+```
+
+从 RoboExact 公共入口在 RTX 5090 上复验，此样例仍在第 1,073 行通过。动作归档 SHA-256 为 `1d9d4a69e7a7b7dcff54b48704ffb856d90386ce97b867d4a0cb768e282cf118`。启动记录和结果文件都注明 `specified_trajectory`，并保存实际评分的输入校验和。
+
 ## 已成功案例怎样指导下一项
 
 | 症状 | 用哪个成功案例对照 | 直接测什么 |

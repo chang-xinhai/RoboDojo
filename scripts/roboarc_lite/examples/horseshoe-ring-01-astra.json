@@ -1,0 +1,93 @@
+{
+  "task": "horseshoe-ring-01",
+  "seed": 0,
+  "roboarc_source_commit": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "xhigh",
+  "actions": {
+    "file": "horseshoe-ring-01-astra.npz",
+    "sha256": "1d9d4a69e7a7b7dcff54b48704ffb856d90386ce97b867d4a0cb768e282cf118",
+    "rows": 1073,
+    "layout": "joint absolute",
+    "control_hz": 40.0
+  },
+  "target_episode": {
+    "engine": "Isaac Sim / PhysX",
+    "source": "independent_controller",
+    "from_home": true,
+    "runtime_sha256": "3a93218f43d9342c671cc43d7d5fe28a0cc5c25af752a8ef129d7bd56f5bd26f",
+    "grade": 1.0,
+    "sim_time_s": 26.824999999984666,
+    "stable_time_s": 0.5000000000000003,
+    "terminal_predicate": {
+      "all_target_inside": true,
+      "remainder_on_system_side": true,
+      "target_inside": {
+        "target_ring": true
+      },
+      "remainder_on_side": {
+        "horseshoe_left": true,
+        "horseshoe_right": true,
+        "chain_upper_1": true,
+        "chain_lower_1": true
+      },
+      "quiet": true,
+      "connections_intact": true,
+      "evaluation_status": "available",
+      "holding_allowed": true,
+      "terminal_revision": "placement_region_v3_grasp_contact_2mm",
+      "thresholds_calibrated": false,
+      "stable_time_s": 0.5000000000000003,
+      "goal_evaluation_complete": true,
+      "physical_goal_met": true,
+      "contact_review": null,
+      "forcing": null
+    },
+    "result_sha256": "2405ba7fe66cb1ad623fc70ba8cf8d6a33edd9a34e790745603c14ca0d806ace"
+  },
+  "target_fresh_replays": [
+    {
+      "runtime": "3a93218f43d9342c671cc43d7d5fe28a0cc5c25af752a8ef129d7bd56f5bd26f",
+      "grade": true,
+      "actions": 1073,
+      "result_sha256": "83240fb88b353e8f7b85ffbe9658e9e5e6492a8bb745fa4c6c977bffc64e1610",
+      "actions_sha256": "1d9d4a69e7a7b7dcff54b48704ffb856d90386ce97b867d4a0cb768e282cf118"
+    },
+    {
+      "runtime": "3a93218f43d9342c671cc43d7d5fe28a0cc5c25af752a8ef129d7bd56f5bd26f",
+      "grade": true,
+      "actions": 1073,
+      "result_sha256": "83240fb88b353e8f7b85ffbe9658e9e5e6492a8bb745fa4c6c977bffc64e1610",
+      "actions_sha256": "1d9d4a69e7a7b7dcff54b48704ffb856d90386ce97b867d4a0cb768e282cf118"
+    }
+  ],
+  "public_entry_replay": {
+    "gpu": "RTX 5090",
+    "grade": 1.0,
+    "rows": 1073,
+    "runtime_sha256": "2e4223f7e262453231c0a3f9a142b50a9c22364c9bba75d041ebce784a570069",
+    "result_sha256": "b973eab73d8b7611bcb6e882df5c48f0567cda8f1acf2ca7570937ef57b44c51"
+  },
+  "native_cross_replay": {
+    "engine": "Released RoboARC",
+    "source": "native_replay_of_model_actions",
+    "grading_scope": "single strict run over submitted controls",
+    "grade": 0,
+    "rows": 1073,
+    "stable_time_s": 0.2650000000000002
+  },
+  "movie": {
+    "file": "horseshoe-ring-01-astra.mp4",
+    "sha256": "0171e86656586a78510b6ec19dd638573f82db51e461fecad9afae2dbf5c9576",
+    "upper": "Released RoboARC replay of the submitted model actions",
+    "lower": "Isaac Sim actual independent controller episode",
+    "views": [
+      "cam_high",
+      "cam_low",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ],
+    "frames": 84,
+    "maximum_time_error_s": 1.4878764886816498e-11
+  }
+}

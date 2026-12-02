@@ -1,13 +1,15 @@
-"""Replay the official seed-zero controls on a fresh PhysX task and capture the original grader's result."""
+"""Replay seed-zero controls on a fresh PhysX task and capture the original grader's result."""
 
 import argparse
 from contextlib import nullcontext
 import gzip
 import hashlib
 import importlib.metadata
+import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -15,7 +17,7 @@ import time
 import traceback
 import zipfile
 
-from scripts.roboarc_lite.catalog import file_sha256, load_catalog, puzzle_files, reference_for, verify_puzzle
+from scripts.roboarc_lite.catalog import file_sha256, load_catalog, puzzle_files, verify_puzzle
 from scripts.roboarc_lite.dependencies import MJCF_SHA256, mapped_model_compilers
 from scripts.roboarc_lite.media.capture import reference_stride
 from scripts.roboarc_lite.source_identity import source_identity
@@ -27,6 +29,7 @@ def options():
     parser.add_argument("--roboarc", required=True, type=Path)
     parser.add_argument("--instances", required=True, type=Path, help="Directory of frozen puzzle instances")
     parser.add_argument("--out", required=True, type=Path, help="Fresh output directory")
+    parser.add_argument("--trajectory", type=Path, help="Use this controller submission. Defaults to the published reference")
     parser.add_argument("--scenes", type=Path, help="IKEA scene root extracted from the published IKEA image")
     parser.add_argument("--max-steps", type=int, help="Run only a prefix for diagnosis")
     parser.add_argument("--no-video", action="store_true", help="Physics-only diagnostic")
@@ -148,6 +151,40 @@ def soft_reset_geometry(task):
     return found
 
 
+def puzzle_controls(source, alias, scene, specified):
+    """Read the exact bytes we identify with the release's submitted-trajectory loader."""
+    official = load_catalog()["reference"][alias]
+    path = specified.resolve() if specified is not None else source / official["path"]
+    tests = source / "tasks" / f"roboarc-{alias}-i01-privileged" / "tests"
+    binding = json.loads((tests / "runtime_binding.json").read_text())
+    tooling = source / "scripts/roboarc/shared/rcb_topogym.py"
+    if file_sha256(tooling) != binding["tooling_sha256"]:
+        raise ValueError(f"Puzzle action loader differs from the published binding for {alias}")
+    cap = re.search(r"^ENV RCB_MAX_STEPS=(\d+)(?:\s|$)", (tests / "Dockerfile").read_text(), re.MULTILINE)
+    if cap is None:
+        raise ValueError(f"Missing published action limit for {alias}")
+    spec = importlib.util.spec_from_file_location("roboarc_submission_reader", tooling)
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    reader.MAX_STEPS = int(cap.group(1))
+    digest = hashlib.sha256()
+    with path.open("rb") as original, tempfile.NamedTemporaryFile(suffix=".npz") as snapshot:
+        for chunk in iter(lambda: original.read(1024 * 1024), b""):
+            digest.update(chunk)
+            snapshot.write(chunk)
+        snapshot.flush()
+        checksum = digest.hexdigest()
+        official_input = checksum == official["sha256"]
+        if specified is None and not official_input:
+            raise ValueError(f"Official reference hash differs for {alias}: {checksum}")
+        actions, _ = reader.load_trajectory(
+            snapshot.name, scene["task"], scene["action_dim"], layout=scene["action_layout"]
+        )
+    if official_input and list(actions.shape) != official["shape"]:
+        raise ValueError(f"Official action shape differs for {alias}")
+    return actions, path, checksum, "official_reference" if official_input else "specified_trajectory"
+
+
 def execute(args, checkout=None):
     import numpy as np
 
@@ -156,7 +193,6 @@ def execute(args, checkout=None):
     studio = args.instances.resolve().parent / "studio"
     if studio.is_dir():
         os.environ.setdefault("TOPOGYM_VISUAL_ASSET_ROOT", str(studio))
-    archive, reference = reference_for(args.task, source)
     if args.task.startswith("ikea-"):
         scene_root = args.scenes or args.instances.resolve().parent / "ikea/scenes"
         cmd = [
@@ -174,6 +210,8 @@ def execute(args, checkout=None):
             "--out",
             str(args.out.resolve()),
         ]
+        if args.trajectory is not None:
+            cmd += ["--trajectory", str(args.trajectory.resolve())]
         if args.max_steps:
             cmd += ["--max-rows", str(args.max_steps)]
         if args.no_video:
@@ -191,16 +229,8 @@ def execute(args, checkout=None):
     expected_files = puzzle_files(pins, instance.name)
     bound_digest = pins["instances"][instance.name]["instance_sha256"]
     data = verify_puzzle(instance, instance.name, expected_files, bound_digest)
-    with np.load(archive, allow_pickle=False) as saved:
-        actions = saved["actions"]
-        if saved["action_layout"].tolist() != data["action_layout"]:
-            raise ValueError(f"Official action layout differs from the frozen scene: {args.task}")
-    if (
-        list(actions.shape) != reference["shape"]
-        or actions.shape[1] != data["action_dim"]
-        or not np.isfinite(actions).all()
-    ):
-        raise ValueError("Official action archive and instance disagree")
+    actions, archive, input_sha, input_source = puzzle_controls(source, args.task, data, args.trajectory)
+    official_input = input_source == "official_reference"
     control_hz = float(data["control_hz"])
     stride = reference_stride(control_hz, len(actions))
     cap = min(args.max_steps or len(actions), len(actions))
@@ -211,7 +241,9 @@ def execute(args, checkout=None):
         "mode": "privileged",
         "seed": data["seed"],
         "backend": "Isaac Sim / PhysX",
-        "reference": reference,
+        "source": input_source,
+        "input_trajectory": str(archive),
+        "input_sha256": input_sha,
         "requested_rows": cap,
         "control_hz": control_hz,
         "capture_stride": stride,
@@ -225,6 +257,8 @@ def execute(args, checkout=None):
         ).strip(),
         "runtime_source": "isolated_snapshot" if checkout is not None else "caller",
     }
+    if official_input:
+        launch["reference"] = load_catalog()["reference"][args.task]
     identity = code_identity(root, out)
     dump(out / "code_identity.json", identity)
     started = time.monotonic()
@@ -348,7 +382,8 @@ def execute(args, checkout=None):
                 states.write(json.dumps(row, default=jsonable, separators=(",", ":"), allow_nan=False) + "\n")
                 if terminal or i == cap:
                     break
-            end = obs["status"] if terminal else ("prefix_limit" if cap < len(actions) else "reference_exhausted")
+            exhausted = "reference_exhausted" if official_input else "trajectory_exhausted"
+            end = obs["status"] if terminal else ("prefix_limit" if cap < len(actions) else exhausted)
         if recorder:
             recorder.close()
             recorder = None
@@ -359,11 +394,11 @@ def execute(args, checkout=None):
         result = dict(
             task=args.task,
             backend=launch["backend"],
-            source="official_reference",
-            reference_sha256=reference["sha256"],
+            source=input_source,
+            input_sha256=input_sha,
             input_rows=len(actions),
             executed_rows=i,
-            complete_reference_or_terminal=(terminal or i == len(actions)),
+            complete_input_or_terminal=(terminal or i == len(actions)),
             status=obs["status"],
             grade=obs["grade"],
             failure=obs["failure"],
@@ -373,6 +408,8 @@ def execute(args, checkout=None):
             metrics=obs["metrics"],
             wall_time_s=time.monotonic() - started,
         )
+        if official_input:
+            result.update(reference_sha256=input_sha, complete_reference_or_terminal=result["complete_input_or_terminal"])
         dump(out / "result.json", result)
         print(json.dumps({k: v for k, v in result.items() if k != "metrics"}, default=jsonable), flush=True)
     except BaseException:
@@ -409,6 +446,8 @@ def main():
         ]
         if args.scenes:
             params += ["--scenes", str(args.scenes.resolve())]
+        if args.trajectory is not None:
+            params += ["--trajectory", str(args.trajectory.resolve())]
         if args.max_steps:
             params += ["--max-steps", str(args.max_steps)]
         if args.no_video:
