@@ -1,0 +1,1195 @@
+{
+  "original_controls_sha256": "fcd916a5a083fd3818f6b759421a3dcb2487f0be5e6611fc6047ffcea598b909",
+  "model_library": {
+    "runtime_version": "3.14.0",
+    "packaged_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+    "matches_released_library": true
+  },
+  "runtime_sha256": "9aecdff9b909389a69040efb965245c776b57c5a6955a000692c4d869401a293",
+  "actual_solver": "PGS",
+  "physical_state_trace_equals_archived_video_all_rows": true,
+  "version_matched_native": {
+    "version": "3.14.0",
+    "sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d"
+  },
+  "native_equals_archived_terminal_metrics": true,
+  "probe_capture": {
+    "complete_gzip_member": false,
+    "first_tick": 87491,
+    "last_tick": 88225,
+    "recorded_ticks": 735
+  },
+  "native": {
+    "final_tick": 88320,
+    "final_terminated": true,
+    "qualifying_ticks": 201,
+    "directly_observed_qualifying_ticks": 201,
+    "last_direct_probe_tick": 88320,
+    "last_blocked": {
+      "row": 8812,
+      "tick": 88119,
+      "ticks_to_natural_end": 201,
+      "stable_s": 0.0,
+      "failed": [
+        "robot_clear"
+      ],
+      "position_error_mm": 0.17999124237834532,
+      "rotation_error_rad": 8.13478731983686e-06,
+      "body_speed": {
+        "coil_gold": {
+          "linear_mm_s": 6.223068863439964e-10,
+          "angular_rad_s": 2.9893784964432173e-12
+        },
+        "coil_silver": {
+          "linear_mm_s": 2.8238699139693293e-10,
+          "angular_rad_s": 5.872893943261494e-12
+        }
+      },
+      "robot_clearance_mm": 4.914359906401378,
+      "clearance_by_object": null
+    },
+    "first_qualifying": {
+      "row": 8812,
+      "tick": 88120,
+      "ticks_to_natural_end": 200,
+      "stable_s": 0.0,
+      "failed": [],
+      "position_error_mm": 0.17999124237826705,
+      "rotation_error_rad": 8.134787285180967e-06,
+      "body_speed": {
+        "coil_gold": {
+          "linear_mm_s": 1.9126608126542888e-10,
+          "angular_rad_s": 2.5094456442276076e-12
+        },
+        "coil_silver": {
+          "linear_mm_s": 1.912437597495418e-10,
+          "angular_rad_s": 3.922790783266535e-12
+        }
+      },
+      "robot_clearance_mm": 5.015055627575843,
+      "clearance_by_object": null
+    },
+    "transition": [
+      {
+        "row": 8812,
+        "tick": 88116,
+        "ticks_to_natural_end": 204,
+        "stable_s": 0.0,
+        "failed": [
+          "robot_clear"
+        ],
+        "position_error_mm": 0.1799912423718618,
+        "rotation_error_rad": 8.13478733234183e-06,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 9.411039494152478e-10,
+            "angular_rad_s": 1.7577744559717e-11
+          },
+          "coil_silver": {
+            "linear_mm_s": 8.515271670885183e-10,
+            "angular_rad_s": 4.148508715303264e-11
+          }
+        },
+        "robot_clearance_mm": 4.602896469816292,
+        "clearance_by_object": null
+      },
+      {
+        "row": 8812,
+        "tick": 88117,
+        "ticks_to_natural_end": 203,
+        "stable_s": 0.0,
+        "failed": [
+          "robot_clear"
+        ],
+        "position_error_mm": 0.17999124237332517,
+        "rotation_error_rad": 8.134787378714733e-06,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 1.2005137434896681e-10,
+            "angular_rad_s": 1.984489921254162e-12
+          },
+          "coil_silver": {
+            "linear_mm_s": 5.918506363542844e-10,
+            "angular_rad_s": 1.5835772767689643e-11
+          }
+        },
+        "robot_clearance_mm": 4.70800842836816,
+        "clearance_by_object": null
+      },
+      {
+        "row": 8812,
+        "tick": 88118,
+        "ticks_to_natural_end": 202,
+        "stable_s": 0.0,
+        "failed": [
+          "robot_clear"
+        ],
+        "position_error_mm": 0.17999124237794836,
+        "rotation_error_rad": 8.134787394375947e-06,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 3.9589215512373835e-09,
+            "angular_rad_s": 1.4656278383954155e-10
+          },
+          "coil_silver": {
+            "linear_mm_s": 6.689323896833084e-10,
+            "angular_rad_s": 1.412365219229401e-11
+          }
+        },
+        "robot_clearance_mm": 4.811930768494594,
+        "clearance_by_object": null
+      },
+      {
+        "row": 8812,
+        "tick": 88119,
+        "ticks_to_natural_end": 201,
+        "stable_s": 0.0,
+        "failed": [
+          "robot_clear"
+        ],
+        "position_error_mm": 0.17999124237834532,
+        "rotation_error_rad": 8.13478731983686e-06,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 6.223068863439964e-10,
+            "angular_rad_s": 2.9893784964432173e-12
+          },
+          "coil_silver": {
+            "linear_mm_s": 2.8238699139693293e-10,
+            "angular_rad_s": 5.872893943261494e-12
+          }
+        },
+        "robot_clearance_mm": 4.914359906401378,
+        "clearance_by_object": null
+      },
+      {
+        "row": 8812,
+        "tick": 88120,
+        "ticks_to_natural_end": 200,
+        "stable_s": 0.0,
+        "failed": [],
+        "position_error_mm": 0.17999124237826705,
+        "rotation_error_rad": 8.134787285180967e-06,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 1.9126608126542888e-10,
+            "angular_rad_s": 2.5094456442276076e-12
+          },
+          "coil_silver": {
+            "linear_mm_s": 1.912437597495418e-10,
+            "angular_rad_s": 3.922790783266535e-12
+          }
+        },
+        "robot_clearance_mm": 5.015055627575843,
+        "clearance_by_object": null
+      },
+      {
+        "row": 8813,
+        "tick": 88121,
+        "ticks_to_natural_end": 199,
+        "stable_s": 0.0025,
+        "failed": [],
+        "position_error_mm": 0.17999124238671776,
+        "rotation_error_rad": 8.134787255891869e-06,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 1.6442427106490195e-09,
+            "angular_rad_s": 3.0706488879852164e-11
+          },
+          "coil_silver": {
+            "linear_mm_s": 9.812061244919916e-09,
+            "angular_rad_s": 3.3187114717032536e-10
+          }
+        },
+        "robot_clearance_mm": 5.117488724689368,
+        "clearance_by_object": null
+      },
+      {
+        "row": 8813,
+        "tick": 88122,
+        "ticks_to_natural_end": 198,
+        "stable_s": 0.005,
+        "failed": [],
+        "position_error_mm": 0.1799912423895225,
+        "rotation_error_rad": 8.134787231869154e-06,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 1.5272650583987642e-09,
+            "angular_rad_s": 2.8563987774934053e-11
+          },
+          "coil_silver": {
+            "linear_mm_s": 1.0559690677302584e-09,
+            "angular_rad_s": 1.1144623749929938e-11
+          }
+        },
+        "robot_clearance_mm": 5.222857929920332,
+        "clearance_by_object": null
+      },
+      {
+        "row": 8813,
+        "tick": 88123,
+        "ticks_to_natural_end": 197,
+        "stable_s": 0.0075,
+        "failed": [],
+        "position_error_mm": 0.1799912423863983,
+        "rotation_error_rad": 8.134787215074386e-06,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 3.513764006282145e-10,
+            "angular_rad_s": 6.49305839159584e-12
+          },
+          "coil_silver": {
+            "linear_mm_s": 2.1715300324272822e-10,
+            "angular_rad_s": 2.574806971190869e-12
+          }
+        },
+        "robot_clearance_mm": 5.330078504089952,
+        "clearance_by_object": null
+      }
+    ],
+    "final": {
+      "row": 8832,
+      "tick": 88320,
+      "ticks_to_natural_end": 0,
+      "stable_s": 0.5000000000000003,
+      "failed": [],
+      "position_error_mm": 0.1799912422925655,
+      "rotation_error_rad": 8.134786730057906e-06,
+      "body_speed": {
+        "coil_gold": {
+          "linear_mm_s": 2.960652610365687e-10,
+          "angular_rad_s": 5.511359460827684e-12
+        },
+        "coil_silver": {
+          "linear_mm_s": 2.6570514935871046e-10,
+          "angular_rad_s": 5.275935819959575e-12
+        }
+      },
+      "robot_clearance_mm": 28.67947006025129,
+      "clearance_by_object": null
+    }
+  },
+  "physx": {
+    "final_tick": 88320,
+    "final_terminated": false,
+    "qualifying_ticks": 200,
+    "directly_observed_qualifying_ticks": 105,
+    "last_direct_probe_tick": 88225,
+    "last_blocked": {
+      "row": 8812,
+      "tick": 88120,
+      "ticks_to_natural_end": 200,
+      "stable_s": 0.0,
+      "failed": [
+        "robot_clear"
+      ],
+      "position_error_mm": 0.7765956151619533,
+      "rotation_error_rad": 0.007103592121538299,
+      "body_speed": {
+        "coil_gold": {
+          "linear_mm_s": 0.03800186659611555,
+          "angular_rad_s": 0.0005651886680965718
+        },
+        "coil_silver": {
+          "linear_mm_s": 0.012733513614310162,
+          "angular_rad_s": 0.00023501650518308544
+        }
+      },
+      "robot_clearance_mm": 4.966169877955506,
+      "clearance_by_object": {
+        "coil_gold": {
+          "lower_bound_m": 0.008087859801775676,
+          "target_box": 1,
+          "robot_geom": 53,
+          "robot_link": "right/left_finger_link"
+        },
+        "coil_silver": {
+          "lower_bound_m": 0.004966169877955506,
+          "target_box": 14,
+          "robot_geom": 28,
+          "robot_link": "left/right_finger_link"
+        }
+      }
+    },
+    "first_qualifying": {
+      "row": 8813,
+      "tick": 88121,
+      "ticks_to_natural_end": 199,
+      "stable_s": 0.0,
+      "failed": [],
+      "position_error_mm": 0.7766026932465965,
+      "rotation_error_rad": 0.007103414463331676,
+      "body_speed": {
+        "coil_gold": {
+          "linear_mm_s": 0.03499765579135199,
+          "angular_rad_s": 0.0004852207045013041
+        },
+        "coil_silver": {
+          "linear_mm_s": 0.0059928137041471465,
+          "angular_rad_s": 0.00012130046688500863
+        }
+      },
+      "robot_clearance_mm": 5.06861503908565,
+      "clearance_by_object": {
+        "coil_gold": {
+          "lower_bound_m": 0.008190737208322946,
+          "target_box": 1,
+          "robot_geom": 53,
+          "robot_link": "right/left_finger_link"
+        },
+        "coil_silver": {
+          "lower_bound_m": 0.00506861503908565,
+          "target_box": 14,
+          "robot_geom": 28,
+          "robot_link": "left/right_finger_link"
+        }
+      }
+    },
+    "transition": [
+      {
+        "row": 8812,
+        "tick": 88117,
+        "ticks_to_natural_end": 203,
+        "stable_s": 0.0,
+        "failed": [
+          "robot_clear"
+        ],
+        "position_error_mm": 0.7765963994784271,
+        "rotation_error_rad": 0.00710339073457375,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 0.034958415853154415,
+            "angular_rad_s": 0.000499445513320514
+          },
+          "coil_silver": {
+            "linear_mm_s": 0.014566604978136265,
+            "angular_rad_s": 0.00029489335300823463
+          }
+        },
+        "robot_clearance_mm": 4.659160853110328,
+        "clearance_by_object": {
+          "coil_gold": {
+            "lower_bound_m": 0.007779050884061528,
+            "target_box": 1,
+            "robot_geom": 53,
+            "robot_link": "right/left_finger_link"
+          },
+          "coil_silver": {
+            "lower_bound_m": 0.004659160853110328,
+            "target_box": 14,
+            "robot_geom": 28,
+            "robot_link": "left/right_finger_link"
+          }
+        }
+      },
+      {
+        "row": 8812,
+        "tick": 88118,
+        "ticks_to_natural_end": 202,
+        "stable_s": 0.0,
+        "failed": [
+          "robot_clear"
+        ],
+        "position_error_mm": 0.7766417008460711,
+        "rotation_error_rad": 0.007103793564775663,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 0.030806952351318043,
+            "angular_rad_s": 0.0005726452427605753
+          },
+          "coil_silver": {
+            "linear_mm_s": 0.043027829128632546,
+            "angular_rad_s": 0.0009282147910406699
+          }
+        },
+        "robot_clearance_mm": 4.762972517616704,
+        "clearance_by_object": {
+          "coil_gold": {
+            "lower_bound_m": 0.007883769341837807,
+            "target_box": 1,
+            "robot_geom": 53,
+            "robot_link": "right/left_finger_link"
+          },
+          "coil_silver": {
+            "lower_bound_m": 0.004762972517616704,
+            "target_box": 14,
+            "robot_geom": 28,
+            "robot_link": "left/right_finger_link"
+          }
+        }
+      },
+      {
+        "row": 8812,
+        "tick": 88119,
+        "ticks_to_natural_end": 201,
+        "stable_s": 0.0,
+        "failed": [
+          "robot_clear"
+        ],
+        "position_error_mm": 0.7765895282717588,
+        "rotation_error_rad": 0.007103495618817969,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 0.024999309314311602,
+            "angular_rad_s": 0.00047618559648998166
+          },
+          "coil_silver": {
+            "linear_mm_s": 0.021887668800389944,
+            "angular_rad_s": 0.0003937477411776291
+          }
+        },
+        "robot_clearance_mm": 4.865409909363821,
+        "clearance_by_object": {
+          "coil_gold": {
+            "lower_bound_m": 0.007986820072801742,
+            "target_box": 1,
+            "robot_geom": 53,
+            "robot_link": "right/left_finger_link"
+          },
+          "coil_silver": {
+            "lower_bound_m": 0.0048654099093638215,
+            "target_box": 14,
+            "robot_geom": 28,
+            "robot_link": "left/right_finger_link"
+          }
+        }
+      },
+      {
+        "row": 8812,
+        "tick": 88120,
+        "ticks_to_natural_end": 200,
+        "stable_s": 0.0,
+        "failed": [
+          "robot_clear"
+        ],
+        "position_error_mm": 0.7765956151619533,
+        "rotation_error_rad": 0.007103592121538299,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 0.03800186659611555,
+            "angular_rad_s": 0.0005651886680965718
+          },
+          "coil_silver": {
+            "linear_mm_s": 0.012733513614310162,
+            "angular_rad_s": 0.00023501650518308544
+          }
+        },
+        "robot_clearance_mm": 4.966169877955506,
+        "clearance_by_object": {
+          "coil_gold": {
+            "lower_bound_m": 0.008087859801775676,
+            "target_box": 1,
+            "robot_geom": 53,
+            "robot_link": "right/left_finger_link"
+          },
+          "coil_silver": {
+            "lower_bound_m": 0.004966169877955506,
+            "target_box": 14,
+            "robot_geom": 28,
+            "robot_link": "left/right_finger_link"
+          }
+        }
+      },
+      {
+        "row": 8813,
+        "tick": 88121,
+        "ticks_to_natural_end": 199,
+        "stable_s": 0.0,
+        "failed": [],
+        "position_error_mm": 0.7766026932465965,
+        "rotation_error_rad": 0.007103414463331676,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 0.03499765579135199,
+            "angular_rad_s": 0.0004852207045013041
+          },
+          "coil_silver": {
+            "linear_mm_s": 0.0059928137041471465,
+            "angular_rad_s": 0.00012130046688500863
+          }
+        },
+        "robot_clearance_mm": 5.06861503908565,
+        "clearance_by_object": {
+          "coil_gold": {
+            "lower_bound_m": 0.008190737208322946,
+            "target_box": 1,
+            "robot_geom": 53,
+            "robot_link": "right/left_finger_link"
+          },
+          "coil_silver": {
+            "lower_bound_m": 0.00506861503908565,
+            "target_box": 14,
+            "robot_geom": 28,
+            "robot_link": "left/right_finger_link"
+          }
+        }
+      },
+      {
+        "row": 8813,
+        "tick": 88122,
+        "ticks_to_natural_end": 198,
+        "stable_s": 0.0025,
+        "failed": [],
+        "position_error_mm": 0.7765975490704755,
+        "rotation_error_rad": 0.007103567757855713,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 0.01636563392711936,
+            "angular_rad_s": 0.0003102546432711667
+          },
+          "coil_silver": {
+            "linear_mm_s": 0.013057666821595556,
+            "angular_rad_s": 0.00026441423582963445
+          }
+        },
+        "robot_clearance_mm": 5.173913544192526,
+        "clearance_by_object": {
+          "coil_gold": {
+            "lower_bound_m": 0.008296827245596314,
+            "target_box": 1,
+            "robot_geom": 53,
+            "robot_link": "right/left_finger_link"
+          },
+          "coil_silver": {
+            "lower_bound_m": 0.005173913544192527,
+            "target_box": 14,
+            "robot_geom": 28,
+            "robot_link": "left/right_finger_link"
+          }
+        }
+      },
+      {
+        "row": 8813,
+        "tick": 88123,
+        "ticks_to_natural_end": 197,
+        "stable_s": 0.005,
+        "failed": [],
+        "position_error_mm": 0.776582593168386,
+        "rotation_error_rad": 0.00710334401542967,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 0.06686572692622994,
+            "angular_rad_s": 0.0009051807982681523
+          },
+          "coil_silver": {
+            "linear_mm_s": 0.008419295430000922,
+            "angular_rad_s": 0.0001578829041752532
+          }
+        },
+        "robot_clearance_mm": 5.281117974884064,
+        "clearance_by_object": {
+          "coil_gold": {
+            "lower_bound_m": 0.00840484184663362,
+            "target_box": 1,
+            "robot_geom": 53,
+            "robot_link": "right/left_finger_link"
+          },
+          "coil_silver": {
+            "lower_bound_m": 0.005281117974884064,
+            "target_box": 14,
+            "robot_geom": 28,
+            "robot_link": "left/right_finger_link"
+          }
+        }
+      },
+      {
+        "row": 8813,
+        "tick": 88124,
+        "ticks_to_natural_end": 196,
+        "stable_s": 0.0075,
+        "failed": [],
+        "position_error_mm": 0.7765852413173601,
+        "rotation_error_rad": 0.00710375640759203,
+        "body_speed": {
+          "coil_gold": {
+            "linear_mm_s": 0.00909747510026399,
+            "angular_rad_s": 0.0001675393588006901
+          },
+          "coil_silver": {
+            "linear_mm_s": 0.007765389373604232,
+            "angular_rad_s": 0.00014359889654099605
+          }
+        },
+        "robot_clearance_mm": 5.389345500989323,
+        "clearance_by_object": {
+          "coil_gold": {
+            "lower_bound_m": 0.008513792301729675,
+            "target_box": 1,
+            "robot_geom": 53,
+            "robot_link": "right/left_finger_link"
+          },
+          "coil_silver": {
+            "lower_bound_m": 0.005389345500989323,
+            "target_box": 14,
+            "robot_geom": 28,
+            "robot_link": "left/right_finger_link"
+          }
+        }
+      }
+    ],
+    "final": {
+      "row": 8832,
+      "tick": 88320,
+      "ticks_to_natural_end": 0,
+      "stable_s": 0.4975000000000004,
+      "failed": [],
+      "position_error_mm": 0.7765935560213894,
+      "rotation_error_rad": 0.007103627964080236,
+      "body_speed": {
+        "coil_gold": {
+          "linear_mm_s": 0.006812602471444396,
+          "angular_rad_s": 0.0001258782943548582
+        },
+        "coil_silver": {
+          "linear_mm_s": 0.005602922357718678,
+          "angular_rad_s": 0.00011328471903232586
+        }
+      },
+      "robot_clearance_mm": 28.627135066425087,
+      "clearance_by_object": null
+    }
+  },
+  "actions_and_results": {
+    "native": {
+      "executed": 8832,
+      "grade": 1.0,
+      "termination": "Goal stable",
+      "stable_time_s": 0.5000000000000003
+    },
+    "physx": {
+      "executed": 8832,
+      "grade": 0.0,
+      "termination": "reference_exhausted",
+      "stable_time_s": 0.4975000000000004
+    }
+  },
+  "threshold_margins_at_physx_blocked_tick": {
+    "robot_clearance_mm_measured_minus_required": -0.03383012204449365,
+    "alignment_position_mm_limit_minus_measured": 0.2234043848380467,
+    "alignment_rotation_rad_limit_minus_measured": 0.012896407878461701
+  },
+  "cross_geometry": {
+    "row": 8812,
+    "tick": 88120,
+    "checks": {
+      "8801": {
+        "native": {
+          "grade_mm": 0.0,
+          "predicted": {
+            "coil_gold": {
+              "mm": 0.0,
+              "robot_geom": 53,
+              "robot_link": "right/left_finger_link",
+              "object_geom": 63
+            },
+            "coil_silver": {
+              "mm": 0.0,
+              "robot_geom": 28,
+              "robot_link": "left/right_finger_link",
+              "object_geom": 94
+            }
+          },
+          "residual_mm": 0.0
+        },
+        "pgs": {
+          "grade_mm": 0.0,
+          "predicted": {
+            "coil_gold": {
+              "mm": 0.0,
+              "robot_geom": 53,
+              "robot_link": "right/left_finger_link",
+              "object_geom": 63
+            },
+            "coil_silver": {
+              "mm": 0.0,
+              "robot_geom": 28,
+              "robot_link": "left/right_finger_link",
+              "object_geom": 94
+            }
+          },
+          "residual_mm": 0.0
+        }
+      },
+      "8814": {
+        "native": {
+          "grade_mm": 7.155580204311368,
+          "predicted": {
+            "coil_gold": {
+              "mm": 11.131569353375948,
+              "robot_geom": 53,
+              "robot_link": "right/left_finger_link",
+              "object_geom": 63
+            },
+            "coil_silver": {
+              "mm": 7.155580204311368,
+              "robot_geom": 28,
+              "robot_link": "left/right_finger_link",
+              "object_geom": 99
+            }
+          },
+          "residual_mm": 0.0
+        },
+        "pgs": {
+          "grade_mm": 7.106239458953195,
+          "predicted": {
+            "coil_gold": {
+              "mm": 10.240603980137847,
+              "robot_geom": 53,
+              "robot_link": "right/left_finger_link",
+              "object_geom": 63
+            },
+            "coil_silver": {
+              "mm": 7.106239458953195,
+              "robot_geom": 28,
+              "robot_link": "left/right_finger_link",
+              "object_geom": 99
+            }
+          },
+          "residual_mm": 0.0
+        }
+      },
+      "8827": {
+        "native": {
+          "grade_mm": 22.50214525268354,
+          "predicted": {
+            "coil_gold": {
+              "mm": 26.357207250537627,
+              "robot_geom": 53,
+              "robot_link": "right/left_finger_link",
+              "object_geom": 63
+            },
+            "coil_silver": {
+              "mm": 22.50214525268354,
+              "robot_geom": 28,
+              "robot_link": "left/right_finger_link",
+              "object_geom": 99
+            }
+          },
+          "residual_mm": 0.0
+        },
+        "pgs": {
+          "grade_mm": 22.449978780412465,
+          "predicted": {
+            "coil_gold": {
+              "mm": 25.512442211861497,
+              "robot_geom": 53,
+              "robot_link": "right/left_finger_link",
+              "object_geom": 63
+            },
+            "coil_silver": {
+              "mm": 22.449978780412465,
+              "robot_geom": 28,
+              "robot_link": "left/right_finger_link",
+              "object_geom": 99
+            }
+          },
+          "residual_mm": 0.0
+        }
+      },
+      "8832": {
+        "native": {
+          "grade_mm": 28.67947006025129,
+          "predicted": {
+            "coil_gold": {
+              "mm": 32.423066529122856,
+              "robot_geom": 53,
+              "robot_link": "right/left_finger_link",
+              "object_geom": 63
+            },
+            "coil_silver": {
+              "mm": 28.67947006025129,
+              "robot_geom": 28,
+              "robot_link": "left/right_finger_link",
+              "object_geom": 99
+            }
+          },
+          "residual_mm": 0.0
+        },
+        "pgs": {
+          "grade_mm": 28.627135066425087,
+          "predicted": {
+            "coil_gold": {
+              "mm": 31.57245509807298,
+              "robot_geom": 53,
+              "robot_link": "right/left_finger_link",
+              "object_geom": 63
+            },
+            "coil_silver": {
+              "mm": 28.627135066425087,
+              "robot_geom": 28,
+              "robot_link": "left/right_finger_link",
+              "object_geom": 99
+            }
+          },
+          "residual_mm": 0.0
+        }
+      }
+    },
+    "exchanges": {
+      "pgs_arms_pgs_parts": {
+        "coil_gold": {
+          "mm": 8.087859801775677,
+          "robot_geom": 53,
+          "robot_link": "right/left_finger_link",
+          "object_geom": 63
+        },
+        "coil_silver": {
+          "mm": 4.966169877955506,
+          "robot_geom": 28,
+          "robot_link": "left/right_finger_link",
+          "object_geom": 99
+        }
+      },
+      "pgs_arms_native_parts": {
+        "coil_gold": {
+          "mm": 9.134756316803868,
+          "robot_geom": 53,
+          "robot_link": "right/left_finger_link",
+          "object_geom": 63
+        },
+        "coil_silver": {
+          "mm": 4.987892509628472,
+          "robot_geom": 28,
+          "robot_link": "left/right_finger_link",
+          "object_geom": 99
+        }
+      },
+      "pgs_arms_native_gold_only": {
+        "coil_gold": {
+          "mm": 9.134756316803868,
+          "robot_geom": 53,
+          "robot_link": "right/left_finger_link",
+          "object_geom": 63
+        },
+        "coil_silver": {
+          "mm": 4.966169877955506,
+          "robot_geom": 28,
+          "robot_link": "left/right_finger_link",
+          "object_geom": 99
+        }
+      },
+      "pgs_arms_native_silver_only": {
+        "coil_gold": {
+          "mm": 8.087859801775677,
+          "robot_geom": 53,
+          "robot_link": "right/left_finger_link",
+          "object_geom": 63
+        },
+        "coil_silver": {
+          "mm": 4.987892509628472,
+          "robot_geom": 28,
+          "robot_link": "left/right_finger_link",
+          "object_geom": 99
+        }
+      },
+      "native_arms_native_parts": {
+        "coil_gold": {
+          "mm": 8.990095683560808,
+          "robot_geom": 53,
+          "robot_link": "right/left_finger_link",
+          "object_geom": 63
+        },
+        "coil_silver": {
+          "mm": 5.015055627575843,
+          "robot_geom": 28,
+          "robot_link": "left/right_finger_link",
+          "object_geom": 99
+        }
+      },
+      "native_arms_pgs_parts": {
+        "coil_gold": {
+          "mm": 7.943199168532616,
+          "robot_geom": 53,
+          "robot_link": "right/left_finger_link",
+          "object_geom": 63
+        },
+        "coil_silver": {
+          "mm": 4.993332995902877,
+          "robot_geom": 28,
+          "robot_link": "left/right_finger_link",
+          "object_geom": 99
+        }
+      },
+      "native_arms_pgs_gold_only": {
+        "coil_gold": {
+          "mm": 7.943199168532616,
+          "robot_geom": 53,
+          "robot_link": "right/left_finger_link",
+          "object_geom": 63
+        },
+        "coil_silver": {
+          "mm": 5.015055627575843,
+          "robot_geom": 28,
+          "robot_link": "left/right_finger_link",
+          "object_geom": 99
+        }
+      },
+      "native_arms_pgs_silver_only": {
+        "coil_gold": {
+          "mm": 8.990095683560808,
+          "robot_geom": 53,
+          "robot_link": "right/left_finger_link",
+          "object_geom": 63
+        },
+        "coil_silver": {
+          "mm": 4.993332995902877,
+          "robot_geom": 28,
+          "robot_link": "left/right_finger_link",
+          "object_geom": 99
+        }
+      }
+    },
+    "measured_target_boxes": {
+      "robots_max_abs_m": 0.0,
+      "parts_max_abs_m": {
+        "coil_gold": 0.0,
+        "coil_silver": 0.0
+      },
+      "official_clearance_mm": 4.966169877955506
+    },
+    "positional_clearance_difference_ordered_mm": {
+      "replace_both_pieces_keeping_pgs_robot": 0.021722631672965953,
+      "remaining_arm_readout_difference_with_native_pieces": 0.027163117947370807
+    },
+    "native_full_qpos_verified": true,
+    "native_solved_substep": 352480,
+    "native_archive": "review-1130/round2/interlocking/cast-coil-05/native/controls.jsonl.gz",
+    "native_exact_official_min_mm": 5.015055627575843,
+    "scope": "Pure original collision-box metric. Target arm and both objects are measured at the same action-end tick. The unrecorded passive finger slides follow their published 1:1 equality unless the full native terminal qpos is supplied. The native robot uses its full original qpos at the decisive tick."
+  },
+  "joint_attribution": {
+    "row": 8812,
+    "tick": 88120,
+    "baseline_parts_are_native": true,
+    "pgs_arm_mm": 4.987892509628472,
+    "native_arm_mm": 5.015055627575843,
+    "arm_difference_um": 27.163117947370807,
+    "linearized_sum_um": 27.162648503264705,
+    "linearization_residual_um": 0.0004694441061019461,
+    "inferred_rail_offsets_from_actual_pgs_boxes": {
+      "left": {
+        "offset_m": 0.0,
+        "max_nonrail_box_residual_m": 0.0
+      },
+      "right": {
+        "offset_m": 0.0,
+        "max_nonrail_box_residual_m": 0.0
+      }
+    },
+    "passive_left_hand_right_rail_motion_um_to_cover_gap": {
+      "pgs_box_deficit_before_silver_swap": 547.4869693396254,
+      "remaining_deficit_after_silver_swap": 195.94056447973446
+    },
+    "geometry_readback": {
+      "robots_max_abs_m": 0.0,
+      "parts_max_abs_m": {
+        "coil_gold": 0.0,
+        "coil_silver": 0.0
+      },
+      "official_clearance_mm": 4.966169877955506
+    },
+    "joint_contributions": {
+      "left/waist": {
+        "delta": 3.655021069237652e-05,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 121.04413957381155,
+        "linearized_clearance_change_um": 4.424188804500242,
+        "one_joint_exact_clearance_change_um": 4.424473959346642
+      },
+      "left/shoulder": {
+        "delta": -3.1856327930679385e-05,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 59.97379787459067,
+        "linearized_clearance_change_um": -1.9105449723412427,
+        "one_joint_exact_clearance_change_um": -1.910343987887586
+      },
+      "left/elbow": {
+        "delta": 8.512080470879368e-05,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 293.7234737387939,
+        "linearized_clearance_change_um": 25.001978446508367,
+        "one_joint_exact_clearance_change_um": 25.002876965412923
+      },
+      "left/forearm_roll": {
+        "delta": 4.249268189998601e-05,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": -20.678814074415186,
+        "linearized_clearance_change_um": -0.8786982685330781,
+        "one_joint_exact_clearance_change_um": -0.8785118632559374
+      },
+      "left/wrist_angle": {
+        "delta": 1.672589463175278e-05,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 33.61612863184149,
+        "linearized_clearance_change_um": 0.5622598254236285,
+        "one_joint_exact_clearance_change_um": 0.5622907479354566
+      },
+      "left/wrist_rotate": {
+        "delta": -4.612053187358356e-06,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 1.4301299033903092,
+        "linearized_clearance_change_um": -0.006595835179267773,
+        "one_joint_exact_clearance_change_um": -0.006595806262943427
+      },
+      "left/left_finger": {
+        "delta": 4.666753889159825e-07,
+        "delta_unit": "m",
+        "derivative_mm_per_unit": 0.0,
+        "linearized_clearance_change_um": 0.0,
+        "one_joint_exact_clearance_change_um": 0.0
+      },
+      "left/right_finger": {
+        "delta": 4.845233640277113e-07,
+        "delta_unit": "m",
+        "derivative_mm_per_unit": -61.79164790953706,
+        "linearized_clearance_change_um": -0.029939497113944794,
+        "one_joint_exact_clearance_change_um": -0.029939497048658836
+      },
+      "right/waist": {
+        "delta": -2.8292064210955203e-05,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 0.0,
+        "linearized_clearance_change_um": -0.0,
+        "one_joint_exact_clearance_change_um": 0.0
+      },
+      "right/shoulder": {
+        "delta": -0.0027898219003738567,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 0.0,
+        "linearized_clearance_change_um": -0.0,
+        "one_joint_exact_clearance_change_um": 0.0
+      },
+      "right/elbow": {
+        "delta": 7.923748451621471e-05,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 0.0,
+        "linearized_clearance_change_um": 0.0,
+        "one_joint_exact_clearance_change_um": 0.0
+      },
+      "right/forearm_roll": {
+        "delta": -2.674218098386305e-05,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 0.0,
+        "linearized_clearance_change_um": -0.0,
+        "one_joint_exact_clearance_change_um": 0.0
+      },
+      "right/wrist_angle": {
+        "delta": 1.7991435248276844e-05,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 0.0,
+        "linearized_clearance_change_um": 0.0,
+        "one_joint_exact_clearance_change_um": 0.0
+      },
+      "right/wrist_rotate": {
+        "delta": -4.1965052329784314e-05,
+        "delta_unit": "rad",
+        "derivative_mm_per_unit": 0.0,
+        "linearized_clearance_change_um": -0.0,
+        "one_joint_exact_clearance_change_um": 0.0
+      },
+      "right/left_finger": {
+        "delta": 1.5539055911242827e-06,
+        "delta_unit": "m",
+        "derivative_mm_per_unit": 0.0,
+        "linearized_clearance_change_um": 0.0,
+        "one_joint_exact_clearance_change_um": 0.0
+      },
+      "right/right_finger": {
+        "delta": 1.5393796539628357e-06,
+        "delta_unit": "m",
+        "derivative_mm_per_unit": 0.0,
+        "linearized_clearance_change_um": 0.0,
+        "one_joint_exact_clearance_change_um": 0.0
+      }
+    },
+    "group_contributions": {
+      "left_proximal": {
+        "linearized_um": 27.51562227866737,
+        "simultaneous_group_only_um": 27.515937034788607
+      },
+      "left_wrist_and_forearm": {
+        "linearized_um": -0.32303427828871734,
+        "simultaneous_group_only_um": -0.32280607784063164
+      },
+      "left_actuated_left_rail": {
+        "linearized_um": 0.0,
+        "simultaneous_group_only_um": 0.0
+      },
+      "left_passive_right_rail": {
+        "linearized_um": -0.029939497113944794,
+        "simultaneous_group_only_um": -0.029939497048658836
+      },
+      "right_proximal": {
+        "linearized_um": 0.0,
+        "simultaneous_group_only_um": 0.0
+      },
+      "right_wrist_and_forearm": {
+        "linearized_um": 0.0,
+        "simultaneous_group_only_um": 0.0
+      },
+      "right_actuated_left_rail": {
+        "linearized_um": 0.0,
+        "simultaneous_group_only_um": 0.0
+      },
+      "right_passive_right_rail": {
+        "linearized_um": 0.0,
+        "simultaneous_group_only_um": 0.0
+      }
+    },
+    "scope": "Clearance of the same geom 28/99 pair using released boxes at observed poses. The left-hand passive right rail is inferred via the original 1:1 constraint until direct target boxes are collected. Joint substitutions are geometry diagnostics, not a dynamics or parameter intervention."
+  },
+  "unrecorded_tail": {
+    "first_unrecorded_tick": 88226,
+    "last_unrecorded_observer_tick": 88320,
+    "unrecorded_tick_count": 95,
+    "end_metrics_source": "complete official no-video row, verified against its original video archive",
+    "qualification_source": "final stable duration and the released rule that counts one interval per consecutive qualified tick",
+    "detail": "Intermediate SDK motions and per-object clearance were not recovered for this tail."
+  },
+  "paired_recording": {
+    "paired_frames": 681,
+    "full_timeline_frames": 681,
+    "max_abs_clock_error_s": 1.885211986518698e-09,
+    "file": "official-reference.mp4",
+    "upper": "Released MuJoCo, official reference",
+    "lower": "Isaac Sim PhysX PGS, same official reference",
+    "sha256": "9b6d0099305683276a24736890510abe59e1da171f9900fb5279ab0745895894"
+  },
+  "physx_final_metrics": {
+    "relative_position_error_m": 0.0007765935560213893,
+    "relative_rotation_error_rad": 0.007103627964080236,
+    "conservative_separation_m": -0.03694185930166241,
+    "released": true,
+    "quiet": true,
+    "near_table": true,
+    "minimum_table_gap_m": -0.000253741570123478,
+    "final_settling": {
+      "evaluation_status": "available",
+      "missing_evidence": [],
+      "assist_released": true,
+      "robot_clear": true,
+      "clearance_lower_bound_m": 0.028627135066425086,
+      "quiet": true,
+      "drift_bounded": true,
+      "maximum_speed_m_s": 6.812602471444396e-06,
+      "maximum_angular_speed_rad_s": 0.0001258782943548582,
+      "maximum_drift_m": 6.322027276634104e-08,
+      "maximum_rotation_drift_rad": 5.925075690306925e-07,
+      "sampling_scope": "physics_tick_end",
+      "coarse_clearance_lower_bound_m": 0.028627135066425086,
+      "refined_fem_targets": [],
+      "clearance_method": "conservative_collision_bounds"
+    },
+    "evaluation_status": "available",
+    "stable_time_s": 0.4975000000000004,
+    "goal_evaluation_complete": true,
+    "physical_goal_met": false,
+    "contact_review": null,
+    "forcing": null
+  },
+  "results_sha256": {
+    "target": "742881abb2cb59f706c1e6e4946ef944459c4b6820a3293d427f8d32afca263b",
+    "fresh_target": "000a27b1a573618e59100d8c6f0ec2dd0f3a2ecb2195acfc5de9b4ff2f5220a6"
+  },
+  "figure_sha256": "e9a4ba49d4db57710f891d0566782317458ec79eefbd7be298e99fd070579f24"
+}

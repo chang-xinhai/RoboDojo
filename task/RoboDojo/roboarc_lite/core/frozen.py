@@ -64,12 +64,15 @@ class FrozenPhysXTask(MJCFPhysX):
             from ..deformable import make_adapter
 
             adapter = make_adapter(self.instance_dir)
-            if adapter is None and cfg["task_id"] == "horseshoe_ring" and cfg["variation_id"] == "horseshoe_ring_very_easy":
-                class HorseshoeSolver:
+            if adapter is None and (cfg["task_id"], cfg["variation_id"]) in {
+                ("horseshoe_ring", "horseshoe_ring_very_easy"),
+                ("cast_coil", "cast_coil_hard"),
+            }:
+                class ProjectedGaussSeidel:
                     def author(self, env):
                         env.sim.get_physics_context().set_solver_type("PGS")
 
-                adapter = HorseshoeSolver()
+                adapter = ProjectedGaussSeidel()
             if adapter is None and (cfg["task_id"], cfg["variation_id"]) == ("interlocked_claws", "interlocked_claws_rd_easy"):
                 from ..rigid.clock_arm_response import ClockArm
 
