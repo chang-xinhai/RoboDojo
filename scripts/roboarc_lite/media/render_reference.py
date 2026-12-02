@@ -111,8 +111,16 @@ def main():
     from scripts.roboarc_lite.catalog import load_catalog
 
     instance_name = args.instance.resolve().name
-    entry = load_catalog()["reference"].get(instance_name.rsplit("-i", 1)[0])
+    catalog = load_catalog()
+    alias = instance_name.rsplit("-i", 1)[0]
+    entry = catalog["reference"].get(alias)
     official_sha = published_trajectory_hash(args.roboarc, args.instance.resolve(), entry)
+    reference_mode = "privileged"
+    standard = catalog["distinct_standard_references"].get(alias)
+    if (standard and Path(standard["path"]).parent.name == instance_name and
+            trajectory_sha == standard["sha256"] and json.loads((args.instance / "instance.json").read_text())["seed"] == 0):
+        official_sha = trajectory_sha
+        reference_mode = "standard"
     source = "official_reference" if trajectory_sha == official_sha else "specified_trajectory"
     lite_puzzle = entry is not None and Path(entry["path"]).parent.name == instance_name
     if lite_puzzle or args.task == "roboarc_lite":
@@ -189,6 +197,7 @@ def main():
                 trajectory=str(args.trajectory.resolve()),
                 trajectory_sha256=trajectory_sha,
                 source=source,
+                reference_mode=reference_mode if source == "official_reference" else None,
                 official_reference_sha256=official_sha,
                 fixture_sha256=hashlib.sha256((args.instance / "instance.json").read_bytes()).hexdigest(),
                 checkout=subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip(),

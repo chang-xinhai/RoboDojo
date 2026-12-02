@@ -21,6 +21,54 @@ from task.RoboDojo.roboarc_lite.core.motors import ScalarMotors
 
 
 class ReplayProvenanceTest(unittest.TestCase):
+    def test_distinct_and_shared_standard_archives(self):
+        from scripts.roboarc_lite.catalog import reference_entry, reference_for
+
+        self.assertEqual(reference_entry("cast-coil-05")["sha256"], reference_entry("cast-coil-05", "standard")["sha256"])
+        self.assertTrue(reference_entry("cast-coil-05", "standard")["path"].endswith("/standard.npz"))
+        self.assertEqual(reference_entry("ikea-svallet"), reference_entry("ikea-svallet", "standard"))
+        self.assertEqual(reference_entry("rope-threading-07", "standard")["shape"], [4091, 14])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            standard = reference_entry("wire-splicing-01", "standard")
+            path = root / standard["path"]
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"unpublished controls")
+            with self.assertRaisesRegex(ValueError, "Official reference hash differs"):
+                reference_for("wire-splicing-01", root, "standard")
+
+    def test_standard_puzzle_loader_identifies_the_bytes_it_executed(self):
+        from scripts.roboarc_lite.replay import puzzle_controls
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            reader = root / "scripts/roboarc/shared/rcb_topogym.py"
+            reader.parent.mkdir(parents=True)
+            reader.write_text("import numpy as np\n"
+                              "def load_trajectory(path, task, dim, layout):\n"
+                              "    with np.load(path) as data: return data['actions'], {}\n")
+            tests = root / "tasks/roboarc-example-i01-privileged/tests"
+            tests.mkdir(parents=True)
+            (tests / "Dockerfile").write_text("ENV RCB_MAX_STEPS=20\n")
+            (tests / "runtime_binding.json").write_text(json.dumps({"tooling_sha256": file_sha256(reader)}))
+            entries = {}
+            for i, mode in enumerate(("privileged", "standard")):
+                path = root / (mode + ".npz")
+                np.savez(path, actions=np.full((3, 2), i))
+                entries[mode] = dict(path=path.name, sha256=file_sha256(path), shape=[3, 2])
+            catalog = {"reference": {"example": entries["privileged"]},
+                       "distinct_standard_references": {"example": entries["standard"]}}
+            scene = dict(task="example", action_dim=2, action_layout="example")
+            with patch("scripts.roboarc_lite.catalog.load_catalog", return_value=catalog):
+                copy = root / "copied.npz"
+                copy.write_bytes((root / "standard.npz").read_bytes())
+                for path, mode in ((None, "standard"), (copy, "privileged")):
+                    actions, _, digest, label = puzzle_controls(root, "example", scene, path, mode)
+                    np.testing.assert_array_equal(actions, np.ones((3, 2)))
+                    self.assertEqual((digest, label), (entries["standard"]["sha256"], "official_reference"))
+                np.savez(copy, actions=np.full((3, 2), 7))
+                self.assertEqual(puzzle_controls(root, "example", scene, copy)[3], "specified_trajectory")
+
     def test_kyrre_tray_is_a_closed_box_with_outward_faces(self):
         from task.RoboDojo.roboarc_lite.ikea.grippers import _kyrre_tray_mesh
 

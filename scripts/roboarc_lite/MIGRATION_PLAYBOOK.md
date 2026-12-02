@@ -19,6 +19,10 @@ bash scripts/robodojo.sh roboarc-lite replay --task "$task" \
   --native "$out/native" --isaac "$out/isaac" --out "$out/paired"
 ```
 
+默认回放 `privileged` 官轨。在 `native` 和 `replay` 两条命令上同时加 `--reference-mode standard` 可以回放发布的标准动作。30 项 Lite 中，Interlocked Claws 12、Fiber Bundling 09、Rope Threading 06/07、Wire Splicing 01 的标准动作与默认官轨不同。其余 25 项两种模式的动作逐项相等。双引擎视频应比对动作文件哈希，再按物理时间配帧。报告中保留具体轨迹模式、实际执行的控制行和两端的终局判定。
+
+这两个命令都从出生状态执行动作。原生端调用发布的严格轨迹评分器，目标端使用 Isaac Sim 的任务入口。若另行启动标准交互服务执行发布的 `oracle_replay.py`，可将服务实际应用的动作和标准动作逐行比对，另外记录服务结果。
+
 这组命令已在空实验目录实测。Slotted 02 的原版两次都在第 969 行严格通过。RTX 5090 上的 PhysX 回放使用发布的 3.14.0 编译库和 `ecb8e05a` 代码快照，也在第 969 行通过。两端终止时刻为 24.2225 s 和 24.2075 s。双引擎视频包含 122 个同时刻画面和分别保留的两个终止画面。
 
 **对齐评分流程。** 26 项拼图的发布版 verifier 使用 `load_trajectory(..., trusted=False)`，每行按场景自己的控制周期执行，实际终止可发生在行内。22 个动作档另存的 `physics_steps_per_action` 记录了原运行的每行动力学步数，正式打分不读取这列。发布版要求两次从初态回放均成功，至少一次在提交的原行内严格通过，且通过所有适用的接触审查。Flatten、Knot、Rope Threading、Slotted、Orbits、Lock 的原版 verifier 允许末目标额外保持至多 2 s。两次都靠这段保持才成功时得 0 分。四项 IKEA 则在最后一行和随后 1 s 两次检查，并要求两次回放各自的末态、保持末态哈希都可重复。记录中应区分单次严格成功与完整 verifier 复验。

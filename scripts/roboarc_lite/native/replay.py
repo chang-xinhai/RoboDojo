@@ -186,8 +186,8 @@ class ReferenceMovie:
         session_class.stop_video = stop
 
 
-def preview(movie, tools, task, steps):
-    with np.load(task.reference, allow_pickle=False) as data:
+def preview(movie, tools, task, archive, steps):
+    with np.load(archive, allow_pickle=False) as data:
         actions = data["actions"][:steps]
     session = tools.Session(task.name, instance="/app/instance.json", strict=True)
     try:
@@ -203,6 +203,7 @@ def preview(movie, tools, task, steps):
         save(movie.output / "preview.json", {
             "task_id": task.id, "renderer": movie.renderer, "frames": movie.frames,
             "camera_names": movie.names, "tiles_xywh": movie.tiles,
+            "input_archive": str(archive), "input_sha256": sha256(archive),
             "steps": session.n_steps, "sim_time_s": session.sim_time_s,
         })
     finally:
@@ -213,6 +214,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task")
     parser.add_argument("--renderer", choices=["mujoco", "nyx"], required=True)
+    parser.add_argument("--reference-mode", choices=("privileged", "standard"), default="privileged")
     parser.add_argument("--preview", type=int, metavar="ACTIONS", help="short camera check before full grading")
     args = parser.parse_args()
     out = Path("/out")
@@ -223,7 +225,18 @@ def main():
     reference = reference_record(task.id)
     if not reference["sha256_ok"]:
         raise ValueError("Privileged trajectory differs from its official pin")
-    with np.load(task.reference, allow_pickle=False) as data:
+    archive = Path(task.reference)
+    if args.reference_mode == "standard":
+        archive = archive.with_name("standard.npz")
+        release = Path(os.environ["ROBOARC_REPO"]) / "scripts/roboarc/release.json"
+        published = json.loads(release.read_text())["bases"][task.base]["evidence"]["standard"]
+        actual = sha256(archive)
+        if actual != published["trajectory_sha256"]:
+            raise ValueError("Standard trajectory differs from its official pin")
+        end_hash = task.reference_end_hash if actual == reference["sha256"] else published.get("end_state")
+        reference = dict(task=task.id, reference=str(archive), sha256=actual,
+                         manifest_sha256=published["trajectory_sha256"], sha256_ok=True, end_hash=end_hash)
+    with np.load(archive, allow_pickle=False) as data:
         rows = len(data["actions"])
     (out / "grade").mkdir(exist_ok=True)
     os.environ["RCB_VERIFIER_LOG_DIR"] = str(out / "grade")
@@ -234,7 +247,7 @@ def main():
     if args.preview is not None:
         if args.preview < 1:
             parser.error("--preview requires at least one action")
-        preview(movie, tools, task, args.preview)
+        preview(movie, tools, task, archive, args.preview)
         return
     movie.install(tools.Session)
     source = tests / "grade.py"
@@ -242,12 +255,13 @@ def main():
     grade = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(grade)
     sys.argv = [str(source), "--family", task.name, "--instance", "/app/instance.json",
-                "--traj", task.reference, "--repeat", "2"]
+                "--traj", str(archive), "--repeat", "2"]
     code = grade.main()
     reward = json.loads((out / "grade/reward.json").read_text())
     result = {
         "task_id": task.id, "family": task.family, "suite": task.suite, "seed": 0, "robot": task.robot,
-        "reference": reference, "input_rows": rows, "physics": "official MuJoCo " + mujoco.__version__,
+        "reference": reference, "reference_mode": args.reference_mode, "input_rows": rows,
+        "execution_protocol": "strict trajectory verifier", "physics": "official MuJoCo " + mujoco.__version__,
         "renderer": args.renderer, "image": os.environ.get("OFFICIAL_IMAGE"),
         "source_revision": os.environ.get("SOURCE_REVISION"), "verifier_sha256": sha256(source),
         "official_reward": reward, "complete": movie.finished,
@@ -261,7 +275,7 @@ def main():
             frames=movie.frames, control_hz=movie.clock, video_fps=12, stride_control_steps=movie.stride,
             camera_names=movie.names, tiles_xywh=movie.tiles, frame_map="frames.csv", sampled_state="states.jsonl",
             action_layout=movie.layout, gl_renderer=movie.gl_renderer, final_status=movie.status,
-            final_task_predicate=movie.goal, reference_end_hash_matches=hash_matches(movie.status["state_sha"], task.reference_end_hash),
+            final_task_predicate=movie.goal, reference_end_hash_matches=hash_matches(movie.status["state_sha"], reference["end_hash"]),
             video_sha256=sha256(out / "reference.mp4"),
         )
     save(out / "manifest.json", result)

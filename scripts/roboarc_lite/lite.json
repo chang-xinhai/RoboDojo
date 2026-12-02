@@ -316,5 +316,52 @@
       ],
       "robot": "aloha-2"
     }
+  },
+  "distinct_standard_references": {
+    "interlocked-claws-12": {
+      "path": "scripts/roboarc/oracles/interlocked-claws-12-i01/standard.npz",
+      "sha256": "2e5dbc20a73f8f744033213aebbbf2dce728749044e4e9ad4f5ad6c286d1630c",
+      "shape": [
+        21120,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "fiber-bundling-09": {
+      "path": "scripts/roboarc/oracles/fiber-bundling-09-i01/standard.npz",
+      "sha256": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62",
+      "shape": [
+        14546,
+        8
+      ],
+      "robot": "franka-robotiq-2f85"
+    },
+    "rope-threading-06": {
+      "path": "scripts/roboarc/oracles/rope-threading-06-i01/standard.npz",
+      "sha256": "7bca31bd030b448a4978d499299234cddfb34d8729389852d8e8bd4fbad3aa33",
+      "shape": [
+        5230,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "rope-threading-07": {
+      "path": "scripts/roboarc/oracles/rope-threading-07-i01/standard.npz",
+      "sha256": "c81301af0ed7ec320c135c00588065c80f4f9954c393cd424bea1eceebd0ed5c",
+      "shape": [
+        4091,
+        14
+      ],
+      "robot": "aloha-2"
+    },
+    "wire-splicing-01": {
+      "path": "scripts/roboarc/oracles/wire-splicing-01-i01/standard.npz",
+      "sha256": "17e63980c2ff3c3666606b5c46842deec014ed006f10425505839c287ae39256",
+      "shape": [
+        14882,
+        14
+      ],
+      "robot": "aloha-2"
+    }
   }
 }

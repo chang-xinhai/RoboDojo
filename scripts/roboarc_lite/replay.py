@@ -17,7 +17,7 @@ import time
 import traceback
 import zipfile
 
-from scripts.roboarc_lite.catalog import file_sha256, load_catalog, puzzle_files, verify_puzzle
+from scripts.roboarc_lite.catalog import file_sha256, load_catalog, puzzle_files, reference_entry, verify_puzzle
 from scripts.roboarc_lite.dependencies import MJCF_SHA256, mapped_model_compilers
 from scripts.roboarc_lite.media.capture import reference_stride
 from scripts.roboarc_lite.source_identity import source_identity
@@ -29,7 +29,10 @@ def options():
     parser.add_argument("--roboarc", required=True, type=Path)
     parser.add_argument("--instances", required=True, type=Path, help="Directory of frozen puzzle instances")
     parser.add_argument("--out", required=True, type=Path, help="Fresh output directory")
-    parser.add_argument("--trajectory", type=Path, help="Use this controller submission. Defaults to the published reference")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--trajectory", type=Path, help="Replay a supplied controller submission")
+    inputs.add_argument("--reference-mode", choices=("privileged", "standard"), default="privileged",
+                        help="Choose the published input trajectory. IKEA shares one trajectory across modes.")
     parser.add_argument("--scenes", type=Path, help="IKEA scene root extracted from the published IKEA image")
     parser.add_argument("--max-steps", type=int, help="Run only a prefix for diagnosis")
     parser.add_argument("--no-video", action="store_true", help="Physics-only diagnostic")
@@ -151,9 +154,9 @@ def soft_reset_geometry(task):
     return found
 
 
-def puzzle_controls(source, alias, scene, specified):
+def puzzle_controls(source, alias, scene, specified, reference_mode="privileged"):
     """Read the exact bytes we identify with the release's submitted-trajectory loader."""
-    official = load_catalog()["reference"][alias]
+    official = reference_entry(alias, reference_mode)
     path = specified.resolve() if specified is not None else source / official["path"]
     tests = source / "tasks" / f"roboarc-{alias}-i01-privileged" / "tests"
     binding = json.loads((tests / "runtime_binding.json").read_text())
@@ -177,6 +180,11 @@ def puzzle_controls(source, alias, scene, specified):
         official_input = checksum == official["sha256"]
         if specified is None and not official_input:
             raise ValueError(f"Official reference hash differs for {alias}: {checksum}")
+        if specified is not None and not official_input:
+            standard = reference_entry(alias, "standard")
+            if checksum == standard["sha256"]:
+                official = standard
+                official_input = True
         actions, _ = reader.load_trajectory(
             snapshot.name, scene["task"], scene["action_dim"], layout=scene["action_layout"]
         )
@@ -229,7 +237,7 @@ def execute(args, checkout=None):
     expected_files = puzzle_files(pins, instance.name)
     bound_digest = pins["instances"][instance.name]["instance_sha256"]
     data = verify_puzzle(instance, instance.name, expected_files, bound_digest)
-    actions, archive, input_sha, input_source = puzzle_controls(source, args.task, data, args.trajectory)
+    actions, archive, input_sha, input_source = puzzle_controls(source, args.task, data, args.trajectory, args.reference_mode)
     official_input = input_source == "official_reference"
     control_hz = float(data["control_hz"])
     stride = reference_stride(control_hz, len(actions))
@@ -258,7 +266,11 @@ def execute(args, checkout=None):
         "runtime_source": "isolated_snapshot" if checkout is not None else "caller",
     }
     if official_input:
-        launch["reference"] = load_catalog()["reference"][args.task]
+        mode = args.reference_mode
+        if args.trajectory is not None and input_sha != reference_entry(args.task)["sha256"]:
+            mode = "standard"
+        launch["reference"] = reference_entry(args.task, mode)
+        launch["reference_mode"] = mode
     identity = code_identity(root, out)
     dump(out / "code_identity.json", identity)
     started = time.monotonic()
@@ -409,7 +421,8 @@ def execute(args, checkout=None):
             wall_time_s=time.monotonic() - started,
         )
         if official_input:
-            result.update(reference_sha256=input_sha, complete_reference_or_terminal=result["complete_input_or_terminal"])
+            result.update(reference_sha256=input_sha, reference_mode=launch["reference_mode"],
+                          complete_reference_or_terminal=result["complete_input_or_terminal"])
         dump(out / "result.json", result)
         print(json.dumps({k: v for k, v in result.items() if k != "metrics"}, default=jsonable), flush=True)
     except BaseException:
@@ -448,6 +461,8 @@ def main():
             params += ["--scenes", str(args.scenes.resolve())]
         if args.trajectory is not None:
             params += ["--trajectory", str(args.trajectory.resolve())]
+        else:
+            params += ["--reference-mode", args.reference_mode]
         if args.max_steps:
             params += ["--max-steps", str(args.max_steps)]
         if args.no_video:

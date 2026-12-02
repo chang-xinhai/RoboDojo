@@ -16,9 +16,21 @@ def file_sha256(path):
         return file_digest(stream, "sha256").hexdigest()
 
 
-def reference_for(task, roboarc):
+def reference_entry(task, mode="privileged"):
+    if mode not in ("privileged", "standard"):
+        raise ValueError(f"Unknown reference mode: {mode}")
     catalog = load_catalog()
     entry = catalog["reference"][task]
+    if mode == "privileged" or task.startswith("ikea-"):
+        return entry
+    alternate = catalog["distinct_standard_references"].get(task)
+    if alternate is not None:
+        return alternate
+    return {**entry, "path": str(Path(entry["path"]).with_name("standard.npz"))}
+
+
+def reference_for(task, roboarc, mode="privileged"):
+    entry = reference_entry(task, mode)
     path = roboarc / entry["path"]
     actual = file_sha256(path)
     if actual != entry["sha256"]:

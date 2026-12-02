@@ -2,7 +2,7 @@
 
 Use the same published action archive, instance and seed in the native and Isaac physics engines. Each engine owns its robot, scene, task dynamics and terminal state. Video encoding uses a preview frame rate. The simulation timestamps in the frame indices determine the physical time of every image.
 
-The standalone RTX recorder `render_reference.py` accepts an explicit trajectory. Its manifest contains the SHA-256 of the input archive and the expected privileged reference for the scene and seed. An exact match is labelled `official_reference`. A supplied prefix or policy-generated action archive is labelled `specified_trajectory`. The recorder uses the registered Lite task, source visuals and released control frequency for published puzzle instances.
+The standalone RTX recorder `render_reference.py` accepts an explicit trajectory. Its manifest records the input SHA-256. A match against the scene and seed's privileged reference, or a distinct released standard reference for a seed-zero Lite puzzle, is labelled `official_reference`. A supplied prefix or policy-generated action archive is labelled `specified_trajectory`. The recorder uses the registered Lite task, source visuals and released control frequency for published puzzle instances.
 
 ## Substep contact forces and torques
 
