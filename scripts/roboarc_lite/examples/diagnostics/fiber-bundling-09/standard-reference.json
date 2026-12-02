@@ -1,0 +1,328 @@
+{
+  "target": {
+    "task": "fiber-bundling-09",
+    "reference_mode": "standard",
+    "seed": 0,
+    "input_rows": 14546,
+    "input_sha256": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62",
+    "checkout": "239692e1dc21b55ba401d17d4b336297685972ec",
+    "runtime": "33aa10d1685da1e17d8c477959549a97d5d08ad3a86a8ca84309844927c7683f",
+    "result": {
+      "task": "fiber-bundling-09",
+      "backend": "Isaac Sim / PhysX",
+      "source": "official_reference",
+      "input_sha256": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62",
+      "input_rows": 14546,
+      "executed_rows": 9716,
+      "complete_input_or_terminal": true,
+      "status": "failure",
+      "grade": 0.0,
+      "failure": "fiber_gripper_contact",
+      "infra_error": false,
+      "termination": "failure",
+      "sim_time_s": 242.87750000240018,
+      "metrics": {
+        "contact_events": [
+          {
+            "geom_a": 73,
+            "geom_b": 199,
+            "role_a": "robot",
+            "role_b": "fiber_strand",
+            "robot_part_a": "gripper",
+            "robot_part_b": null,
+            "touching": true,
+            "substep": 1,
+            "penetration_m": 6.295453377201145e-08,
+            "force_n": 0.08535587987174834
+          },
+          {
+            "geom_a": 73,
+            "geom_b": 199,
+            "role_a": "robot",
+            "role_b": "fiber_strand",
+            "robot_part_a": "gripper",
+            "robot_part_b": null,
+            "touching": true,
+            "substep": 3,
+            "penetration_m": 2.1273483324316805e-08,
+            "force_n": 0.07939995809596793
+          }
+        ],
+        "first_touch_step": 97151,
+        "evaluation_status": "available",
+        "stable_time_s": 0.0,
+        "goal_evaluation_complete": true,
+        "physical_goal_met": false,
+        "contact_review": null,
+        "forcing": null
+      },
+      "wall_time_s": 2080.9759221891873,
+      "reference_sha256": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62",
+      "reference_mode": "standard",
+      "complete_reference_or_terminal": true
+    },
+    "requested_rows_exact": 9716,
+    "applied_rows_different": 0,
+    "first_applied_difference": null,
+    "max_absolute_applied_difference": 0.0,
+    "state_boundaries": 9717,
+    "sampled_metrics": 464,
+    "grasp_transitions": [
+      {
+        "step": 0,
+        "welds": []
+      },
+      {
+        "step": 548,
+        "welds": [
+          "grasp/arm/fiber_bundle/trunk_07"
+        ]
+      },
+      {
+        "step": 7836,
+        "welds": []
+      }
+    ],
+    "stage_changes": [
+      {
+        "step": 0,
+        "strands_complete": 0,
+        "front_sheath_clear": false,
+        "passage_reached": false
+      }
+    ],
+    "last_shape_assessment": {
+      "step": 9702,
+      "metrics": {
+        "strands_complete": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "maximum_bend_deg": 52.8090909421867,
+        "front_sheath_clear": false,
+        "thresholds_calibrated": false,
+        "episode_contact_coverage_complete": true,
+        "evaluation_status": "available",
+        "goal_evaluation_complete": true,
+        "lay": {
+          "strand": 0,
+          "angle_deg": -112.23,
+          "error_deg": 27.77,
+          "within": false
+        },
+        "routes": [
+          {
+            "name": "formboard_peg_0",
+            "side": "left",
+            "required": "left",
+            "gap_m": 0.00764,
+            "below_top": true,
+            "routed": true
+          }
+        ],
+        "passage_reached": false,
+        "stable_time_s": 0.0,
+        "physical_goal_met": false,
+        "contact_review": null,
+        "forcing": null
+      }
+    },
+    "state_stream_sha256": "f56566b2372d3ca209f5792434bb6cee7096f988caa736f139d71fb27f025ed1",
+    "camera_frames": 464,
+    "camera_names": [
+      "agentview",
+      "front_oblique",
+      "wrist"
+    ]
+  },
+  "native": {
+    "grade": {
+      "success": 1,
+      "success_pending_review": 0,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "forcing_events": 4,
+      "all_success": 1,
+      "deterministic": 1,
+      "gpu_backend": 1,
+      "infra_error": 0,
+      "simulator_instability": 0,
+      "instance_ok": 1,
+      "instance_exact": 1,
+      "initial_state_generated": 0,
+      "instance_realized": 0,
+      "assets_exact": 1,
+      "runtime_binding_ok": 1,
+      "n_actions": 14546,
+      "submitted_actions": 14546,
+      "sim_steps": 14546,
+      "physics_steps": 145453,
+      "sim_time_s": 363.63249999994315,
+      "final_reward": 1.0,
+      "replay_wall_s": 5644.3,
+      "replays": 2,
+      "grader_error": 0,
+      "video_rendered": 1,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 14546,
+      "strict_replay_required": 1,
+      "success_in_hold_only": 0,
+      "agent_sessions": 0,
+      "agent_resets": 0,
+      "agent_sim_steps": 0,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_cost_self_reported": 1
+    },
+    "terminal": {
+      "reason": "Goal stable",
+      "metrics": {
+        "strands_complete": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "maximum_bend_deg": 11.413329136275678,
+        "front_sheath_clear": true,
+        "thresholds_calibrated": false,
+        "episode_contact_coverage_complete": true,
+        "evaluation_status": "available",
+        "goal_evaluation_complete": true,
+        "lay": {
+          "strand": 0,
+          "angle_deg": -140.4,
+          "error_deg": -0.4,
+          "within": true
+        },
+        "routes": [
+          {
+            "name": "formboard_peg_0",
+            "side": "left",
+            "required": "left",
+            "gap_m": -7e-05,
+            "below_top": true,
+            "routed": true
+          }
+        ],
+        "passage_reached": true,
+        "stable_time_s": 0.5000000000000003
+      }
+    },
+    "reference": {
+      "task": "roboarc-fiber-bundling-09-i01",
+      "reference": "/src/scripts/roboarc/oracles/fiber-bundling-09-i01/standard.npz",
+      "sha256": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62",
+      "manifest_sha256": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62",
+      "sha256_ok": true,
+      "end_hash": "747d33ff0f5ba7a8"
+    },
+    "camera_names": [
+      "agentview",
+      "front_oblique",
+      "wrist"
+    ],
+    "video_sha256": "3c3b2f35327ab5f2f6ce63d006b901c6c5ec4e523642653592cce6b93ad28945",
+    "recorded_forcing": {
+      "count": 4,
+      "longest_s": 5.8725,
+      "events": [
+        {
+          "arm": "arm",
+          "joint": "joint4",
+          "step": 6851,
+          "physics_step": 68501,
+          "ticks": 985,
+          "fraction": 1.0,
+          "cap_nm": 50.0,
+          "max_force_n": 114.0,
+          "pressing": "the gripper",
+          "on": "the formboard peg 0 cap"
+        },
+        {
+          "arm": "arm",
+          "joint": "joint4",
+          "step": 6951,
+          "physics_step": 69507,
+          "ticks": 1278,
+          "fraction": 1.0,
+          "cap_nm": 50.0,
+          "max_force_n": 116.7,
+          "pressing": "the gripper",
+          "on": "the formboard peg 0 cap"
+        },
+        {
+          "arm": "arm",
+          "joint": "joint1",
+          "step": 7447,
+          "physics_step": 74463,
+          "ticks": 2349,
+          "fraction": 1.0,
+          "cap_nm": 50.0,
+          "max_force_n": 130.3,
+          "pressing": "the gripper",
+          "on": "the formboard peg 0 cap"
+        },
+        {
+          "arm": "arm",
+          "joint": "joint4",
+          "step": 7830,
+          "physics_step": 78295,
+          "ticks": 1217,
+          "fraction": 1.0,
+          "cap_nm": 50.0,
+          "max_force_n": 286.9,
+          "pressing": "the gripper",
+          "on": "the formboard peg 0 cap"
+        }
+      ]
+    },
+    "execution_protocol": "strict trajectory verifier"
+  },
+  "paired": {
+    "frames": 463,
+    "full_frames": 695,
+    "max_clock_error_s": 2.355022843403276e-09,
+    "video": {
+      "codec_name": "h264",
+      "width": 1284,
+      "height": 714,
+      "r_frame_rate": "12/1",
+      "nb_read_frames": "695",
+      "decoded_frames": 695,
+      "path": "standard-reference.mp4",
+      "sha256": "84f0f9dfb0b33d321de36f879fb34aa9128c2562a39c0f7d6fda2c5685648a8f",
+      "reused_common_video": false
+    },
+    "alignment_sha256": "6acbc4158a9ddb88d39f77f20e14f9e3f11943ab284be076aa377300330209a8",
+    "audit_sha256": "dd90c9dd07c222f1192c780f6d65fbe65b009c9ade1d83b88a39e025ea4cfd32"
+  }
+}
