@@ -1,0 +1,44 @@
+{
+  "target_transitions": [
+    {
+      "step": 0,
+      "holding": false
+    },
+    {
+      "step": 548,
+      "holding": true
+    },
+    {
+      "step": 7836,
+      "holding": false
+    }
+  ],
+  "native_observed_transitions": [
+    {
+      "step": 0,
+      "prior_sample": null,
+      "holding": false
+    },
+    {
+      "step": 567,
+      "prior_sample": 546,
+      "holding": true
+    }
+  ],
+  "native_sample_stride": 21,
+  "source_samples_after_target_loss": {
+    "count": 89,
+    "first": 7854,
+    "last": 9702,
+    "native_next_sample": 9723
+  },
+  "continuous_target_controls_equal": true,
+  "gripper_control_from_7835_through_9716": 0.7999999523162842,
+  "first_release_modes_action_difference": 7930,
+  "confirmed_target_loss_control": 7836,
+  "contact_row": 9716,
+  "control_rows_between_loss_and_contact": 1880,
+  "standard_sha256": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62",
+  "target_state_sha256": "f56566b2372d3ca209f5792434bb6cee7096f988caa736f139d71fb27f025ed1",
+  "native_observed_prefix_sha256": "86411906f6a149c2fd365201c2ed77f4ecd7693933fa662423899b1d39d0085b"
+}
