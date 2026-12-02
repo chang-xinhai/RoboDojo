@@ -6,6 +6,8 @@ Across recorded seed-zero runs, the PhysX port has passed the published controls
 
 Horseshoe Ring 01 passed independently under GPT-6.2 Astra Extra High on the target. The target reproduced the model's 1,073 controls in two fresh runs. The native engine's single strict replay of those controls scored 0 with 0.265 s of stable time. The movie aligns all 84 frames of each recording by physical time. [Paired video](examples/horseshoe-ring-01-astra.mp4) · [Action archive](examples/horseshoe-ring-01-astra.npz) · [Results and checksums](examples/horseshoe-ring-01-astra.json) · [Reproduction and debugging guide](MIGRATION_PLAYBOOK.md)
 
+Interlocked Claws 10 passed independently under the same model on an RTX PRO 6000. Isaac Sim passed at action 1,619 in the model episode, both fresh repeats and the public product replay. Released RoboARC passed at action 1,412 while the model's recorded controls still held the target. The public product reproduced every recorded joint position, velocity and effort at 1,620 boundaries and every pose and twist at 126 object samples. [Paired video](examples/interlocked-claws-10-astra.mp4) · [Action archive](examples/interlocked-claws-10-astra.npz) · [Results and checksums](examples/interlocked-claws-10-astra.json)
+
 ## Initial 30-task baseline
 
 This run uses the 30 published seed-zero privileged action archives in RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. The native verifier passed both replays for all 30 tasks. Isaac Sim passed 3 of 30 using the same commands and the original terminal rules. The table counts one reference per task. Both engines replayed the published references without model inference.

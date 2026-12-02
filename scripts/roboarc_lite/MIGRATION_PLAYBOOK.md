@@ -43,6 +43,10 @@ bash scripts/robodojo.sh roboarc-lite replay --task horseshoe-ring-01 \
 
 从 RoboExact 公共入口在 RTX 5090 上复验，此样例仍在第 1,073 行通过。动作归档 SHA-256 为 `1d9d4a69e7a7b7dcff54b48704ffb856d90386ce97b867d4a0cb768e282cf118`。启动记录和结果文件都注明 `specified_trajectory`，并保存实际评分的输入校验和。
 
+**Interlocked Claws 10 的末段要同时看放置和静止。** 官方 6,221 行结束时，目标和余件均已进入指定区域，持物角速度使稳定计时不足。在同一初态和官方前缀之后单独打开左手，62 行后通过；继续闭合 160 行仍为 0。这组追加动作定位了放手的作用。独立 Astra 执行时，左手第 128 行抓目标，第 1,596 行放手，第 1,619 行在 Isaac Sim 通过。原生引擎执行同一份提交动作，第 1,412 行仍持物时已经通过。发布规则允许持物。[双引擎录像](examples/interlocked-claws-10-astra.mp4) · [模型动作](examples/interlocked-claws-10-astra.npz)
+
+在 `interlocked_claws_rd_hard` 中，从 55 个工件几何的原始 `solimp`、`solref` 重建零穿入处的法向加速度弹簧，再读回 SDK 的刚度和阻尼。相同 RTX PRO 6000、相同 1,619 行模型动作下，修订前两件均正确放置但只稳定 0.4475 s，修订后稳定 0.5000 s 并得 1 分。公共入口实测的 1,620 个关节位置、速度、力矩边界，以及 126 个物体位姿与速度采样，均与独立运行逐值一致。复验命令沿用上面的 `replay --trajectory` 示例，将任务名和 NPZ 文件替换为本项即可。[运行版本、状态比对与成绩](examples/interlocked-claws-10-astra.json)
+
 ## 已成功案例怎样指导下一项
 
 | 症状 | 用哪个成功案例对照 | 直接测什么 |

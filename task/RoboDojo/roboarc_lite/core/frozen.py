@@ -74,6 +74,12 @@ class FrozenPhysXTask(MJCFPhysX):
                 from ..rigid.clock_arm_response import ClockArm
 
                 adapter = ClockArm()
+            if adapter is None and (cfg["task_id"], cfg["variation_id"]) == (
+                "interlocked_claws", "interlocked_claws_rd_hard"
+            ):
+                from ..rigid.claws_contact import ClawsContact
+
+                adapter = ClawsContact()
             if adapter is None and cfg["task_id"] == "clock_assembling":
                 from ..rigid.clock_winding import WindingArm
 
