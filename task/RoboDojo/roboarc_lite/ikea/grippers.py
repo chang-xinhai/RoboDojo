@@ -3,6 +3,32 @@ import mujoco
 import numpy as np
 
 
+def _kyrre_tray_mesh(half_size, max_cell_m=0.005):
+    """Subdivide both horizontal faces of the finite tray and close its four sides."""
+    nx, ny = np.ceil(2 * np.asarray(half_size[:2]) / max_cell_m).astype(int)
+    xs, ys = np.linspace(-1, 1, nx + 1), np.linspace(-1, 1, ny + 1)
+    points = [(x, y, z) for z in (-1., 1.) for y in ys for x in xs]
+    plane = (nx + 1) * (ny + 1)
+    triangles = []
+    for j in range(ny):
+        for i in range(nx):
+            sw = j * (nx + 1) + i
+            se, nw = sw + 1, sw + nx + 1
+            ne = nw + 1
+            triangles.extend(((sw, ne, se), (sw, nw, ne),
+                              (sw + plane, se + plane, ne + plane),
+                              (sw + plane, ne + plane, nw + plane)))
+    # Trace the rim counterclockwise, visiting each corner exactly once.
+    south = range(nx + 1)
+    east = range(2 * nx + 1, plane, nx + 1)
+    north = range(plane - 2, ny * (nx + 1) - 1, -1)
+    west = range((ny - 1) * (nx + 1), 0, -nx - 1)
+    rim = [*south, *east, *north, *west]
+    for a, b in zip(rim, rim[1:] + rim[:1]):
+        triangles.extend(((a, b, b + plane), (a, b + plane, a + plane)))
+    return points, triangles
+
+
 class IkeaAdapter:
     angular_contact_friction = True
 
@@ -54,6 +80,8 @@ class IkeaAdapter:
         # all world vertices with the reciprocal uniform transform.
         from pxr import Gf, PhysxSchema, UsdGeom, UsdPhysics, Vt
         model = env.model
+        if self.name == "kyrre":
+            env.sim.get_physics_context().set_solver_type("PGS")
         # These permanent, named rail equalities are part of each IKEA
         # gripper. Other named equalities in the release are event-driven welds.
         for i in np.flatnonzero(model.eq_type == int(mujoco.mjtEq.mjEQ_JOINT)):
@@ -93,11 +121,17 @@ class IkeaAdapter:
                 # coplanar shade supports and an unbalanced thread-to-tray
                 # support manifold on the horizontal KYRRE screw.
                 mesh=UsdGeom.Mesh.Define(env.stage,path)
-                mesh.CreatePointsAttr([(-1,-1,-1),(1,-1,-1),(1,1,-1),(-1,1,-1),
-                                       (-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1)])
-                mesh.CreateFaceVertexCountsAttr([3]*12)
-                mesh.CreateFaceVertexIndicesAttr([0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,
-                                                  1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7])
+                if tray_floor:
+                    points, triangles = _kyrre_tray_mesh(model.geom_size[geom_id])
+                    mesh.CreatePointsAttr(points)
+                    mesh.CreateFaceVertexCountsAttr([3] * len(triangles))
+                    mesh.CreateFaceVertexIndicesAttr(np.asarray(triangles).ravel().tolist())
+                else:
+                    mesh.CreatePointsAttr([(-1,-1,-1),(1,-1,-1),(1,1,-1),(-1,1,-1),
+                                           (-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1)])
+                    mesh.CreateFaceVertexCountsAttr([3]*12)
+                    mesh.CreateFaceVertexIndicesAttr([0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,
+                                                      1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7])
                 mesh.CreateSubdivisionSchemeAttr("none")
                 UsdPhysics.MeshCollisionAPI.Apply(mesh.GetPrim()).CreateApproximationAttr("none")
                 continue

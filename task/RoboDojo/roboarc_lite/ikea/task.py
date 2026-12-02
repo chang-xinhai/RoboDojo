@@ -112,7 +112,11 @@ class IkeaTask:
 
     def _sync_constraints(self):
         active = self.data.eq_active
-        for index in np.flatnonzero(active != self._active):
+        changed = np.flatnonzero(active != self._active)
+        if changed.size and self._usd_publication is not None:
+            # Editing a live joint can rebuild its actors from their USD transforms.
+            self.sync_render()
+        for index in changed:
             # The release writes both local anchors and relative orientation
             # before enabling a weld. A clamped board can share a bolt's anchor.
             self.engine.set_weld(int(index), bool(active[index]), preserve_pose=False)

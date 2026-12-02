@@ -21,6 +21,24 @@ from task.RoboDojo.roboarc_lite.core.motors import ScalarMotors
 
 
 class ReplayProvenanceTest(unittest.TestCase):
+    def test_kyrre_tray_is_a_closed_box_with_outward_faces(self):
+        from task.RoboDojo.roboarc_lite.ikea.grippers import _kyrre_tray_mesh
+
+        half_size = np.array([0.075, 0.105, 0.002])
+        points, triangles = _kyrre_tray_mesh(half_size)
+        vertices = np.asarray(points) * half_size
+        faces = np.asarray(triangles)
+        np.testing.assert_array_equal(vertices.min(axis=0), -half_size)
+        np.testing.assert_array_equal(vertices.max(axis=0), half_size)
+        self.assertEqual(faces.shape, (5328, 3))
+        a, b, c = vertices[faces].transpose(1, 0, 2)
+        normal = np.cross(b - a, c - a)
+        self.assertTrue(np.all(np.sum(normal * a, axis=1) > 0))
+        self.assertAlmostEqual(np.sum(normal * a) / 6, 8 * np.prod(half_size))
+        edges = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])
+        _, counts = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
+        np.testing.assert_array_equal(counts, np.full(7992, 2))
+
     def test_ikea_labels_and_parses_the_same_action_bytes(self):
         from task.RoboDojo.roboarc_lite.ikea.replay import read_replay_actions
 
@@ -63,6 +81,29 @@ class ReplayProvenanceTest(unittest.TestCase):
 
 
 class IkeaTraceTest(unittest.TestCase):
+    def test_sampled_usd_publishes_once_before_live_weld_changes(self):
+        from task.RoboDojo.roboarc_lite.ikea.task import IkeaTask
+
+        for sampled in (False, True):
+            with self.subTest(sampled=sampled):
+                calls = []
+                task = IkeaTask.__new__(IkeaTask)
+                task.data = SimpleNamespace(eq_active=np.array([False, True]))
+                task._active = np.array([True, False])
+                task._usd_publication = object() if sampled else None
+                task.physics_steps = 40
+                task.weld_events = []
+                task.sync_render = lambda: calls.append("publish")
+                task._sync_filters = lambda: calls.append("filters")
+                task.engine = SimpleNamespace(set_weld=lambda index, enabled, preserve_pose:
+                                              calls.append((index, enabled, preserve_pose)))
+
+                task._sync_constraints()
+                task._sync_constraints()
+                expected = ["publish"] if sampled else []
+                self.assertEqual(calls, expected + [(0, False, False), (1, True, False), "filters", "filters"])
+                self.assertEqual([event["enabled"] for event in task.weld_events], [False, True])
+
     def test_early_stop_exports_only_recorded_rows(self):
         from task.RoboDojo.roboarc_lite.ikea.replay import finish_traces
 
