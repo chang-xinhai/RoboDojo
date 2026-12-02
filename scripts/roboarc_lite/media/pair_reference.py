@@ -272,6 +272,7 @@ class Film:
         return {
             "input_dir": str(self.directory),
             "capture_kind": self.capture_kind,
+            "renderer": self.manifest.get("renderer"),
             "physical_trace_qpos_sha256": self.manifest.get("physical_trace_qpos_sha256"),
             "input_frames": len(self.frames),
             "last_s": self.frames[-1]["sec"],
@@ -547,8 +548,10 @@ def compose(native_dir, target_dir, out, tolerance=1e-5, fps=None):
         target_label = (
             "Isaac Sim (target state re-render)" if right.capture_kind == "target_state_rerender" else "Isaac Sim"
         )
+        renderer_name = {"nyx": "Nyx", "mujoco": "MuJoCo raster"}.get(left.manifest.get("renderer"))
+        native_label = f"RoboARC ({renderer_name})" if renderer_name else "RoboARC"
         panels = [
-            ("RoboARC", left, action_label(ips, tps), grade_label(ips)),
+            (native_label, left, action_label(ips, tps), grade_label(ips)),
             (target_label, right, action_label(tps, ips), grade_label(tps)),
         ]
         for index, (a, b) in enumerate(timeline):
