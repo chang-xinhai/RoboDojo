@@ -89,14 +89,42 @@ def physical_timeline(source, target, tolerance):
     yield from ((None, frame) for frame in target[j:])
 
 
-def missing_frame_label(sec, last_sec, provenance, tolerance):
+def missing_frame_label(sec, last_sec, tolerance):
     if sec <= last_sec + tolerance:
         return "No image sampled at this time", "not_sampled"
-    grade = provenance.get("terminal", {}).get("grade")
-    if isinstance(grade, (bool, int)):
-        grade = str(int(grade))
-    grade = "unavailable" if grade is None else str(grade)
-    return f"Ended at {last_sec:.4f} s  |  grade {grade}", "ended"
+    return f"Recording ends at {last_sec:.4f} s", "ended"
+
+
+def grade_label(provenance):
+    if provenance["terminal_grade_state"] == "unfinished_prefix":
+        return "Final grade unavailable (unfinished prefix)"
+    if provenance["terminal_grade_state"] == "interrupted":
+        return "Final grade unavailable (interrupted run)"
+    grade = provenance["terminal_grade"]
+    if grade is None:
+        return "Final grade unknown"
+    suffix = {0: " (FAIL)", 1: " (PASS)"}.get(grade, "")
+    return f"Final grade {grade}{suffix}"
+
+
+def action_label(provenance, other):
+    origin = provenance["action_origin"]
+    mode = provenance.get("reference_mode")
+    if origin == "official_reference":
+        return f"Official archive replay ({mode})" if mode else "Official archive replay"
+    if origin == "specified_trajectory" and provenance.get("action_origin_evidence") == "catalog_sha256":
+        return f"Supplied archive matches official ({mode})" if mode else "Supplied archive matches official"
+    if origin == "native_replay_of_model_actions":
+        return (
+            "Model actions replayed from Isaac Sim"
+            if other["action_origin"] == "independent_controller"
+            else "Replay of model actions"
+        )
+    return {
+        "independent_controller": "Live controller (actions generated here)",
+        "specified_trajectory": "Archive replay (origin unknown)",
+        "unknown": "Unknown",
+    }[origin]
 
 
 class Video:
@@ -262,19 +290,84 @@ class Film:
         }
 
 
+def action_origin(result, sources, mode, archive_mode, catalog):
+    from scripts.roboarc_lite.catalog import reference_entry
+
+    origins = sources & {"official_reference", "native_replay_of_model_actions", "independent_controller"}
+    if len(origins) > 1:
+        return {"action_origin": "unknown"}
+    source = next(iter(origins), None)
+    if source in {"native_replay_of_model_actions", "independent_controller"}:
+        return {"action_origin": source, "action_origin_evidence": "declared_source"}
+
+    task = result.get("task_id")
+    matches = []
+    if task in catalog["reference"]:
+        matches = [
+            name for name in ("privileged", "standard")
+            if reference_entry(task, name)["sha256"] == result.get("action_archive_sha256")
+        ]
+        if source == "official_reference" and not matches:
+            return {"action_origin": "unknown", "action_origin_evidence": "catalog_sha256_mismatch"}
+    specified = "specified_trajectory" in sources
+    if source == "official_reference" or (matches and (not sources or specified)):
+        identity = {
+            "action_origin": "specified_trajectory" if source is None and specified else "official_reference",
+            "action_origin_evidence": "catalog_sha256" if matches else "declared_source",
+        }
+        if mode in {"privileged", "standard"} and (not matches or mode in matches):
+            identity["reference_mode"] = mode
+        elif len(matches) == 1:
+            identity["reference_mode"] = matches[0]
+        elif archive_mode in matches:
+            identity["reference_mode"] = archive_mode
+        return identity
+    if specified:
+        return {"action_origin": "specified_trajectory", "action_origin_evidence": "declared_source"}
+    return {"action_origin": "unknown"}
+
+
+def stop_reasons(metadata):
+    return {
+        metadata[key]
+        for key in ("status", "state", "stop", "termination", "episode_end", "failure", "reason")
+        if isinstance(metadata.get(key), str)
+    }
+
+
+def grading_fault(metadata):
+    return any(metadata.get(key) for key in ("infra_error", "grader_error", "simulator_instability", "instability"))
+
+
 def provenance(directory, native):
+    from scripts.roboarc_lite.catalog import load_catalog
+
+    catalog = load_catalog()
     options = [
         base / name
         for base in (directory.parent, directory)
-        for name in ("launch.json", "manifest.json", "provenance.json", "result.json")
+        for name in ("launch.json", "media.json", "manifest.json", "provenance.json", "result.json")
     ]
     result = {}
+    sources = set()
+    mode = archive_mode = None
+    prefix = False
+    invalid_grade = False
+    reasons = set()
+    physical_end = None
     for path in options:
         if path.is_file():
             metadata = read_json(path)
+            source = metadata.get("source")
+            if isinstance(source, str):
+                sources.add(source)
+            mode = metadata.get("reference_mode") or mode
             ref = metadata.get("reference", {})
             if isinstance(ref, dict):
                 value = ref.get("sha256") or ref.get("manifest_sha256")
+                name = Path(ref.get("reference") or ref.get("path") or "").stem
+                if name in {"privileged", "standard"}:
+                    archive_mode = name
             else:
                 value = None
             sha = (
@@ -290,18 +383,23 @@ def provenance(directory, native):
             task_id = metadata.get("task_id") or metadata.get("instance_id")
             if not task_id and isinstance(metadata.get("instance"), str):
                 task_id = Path(metadata["instance"]).name
-            if not task_id and metadata.get("task") and ("reference_sha256" in metadata or path.name == "launch.json"):
-                task_id = metadata["task"]
+            if not task_id and (sha or path.name == "launch.json"):
+                task_id = metadata.get("task")
             if task_id:
                 short = str(task_id).removeprefix("roboarc-")
+                alias = re.sub(r"-i[0-9]+$", "", short)
+                if f"ikea-{alias}" in catalog["reference"]:
+                    short = f"ikea-{short}"
+                    alias = f"ikea-{alias}"
                 if re.search(r"-i[0-9]+$", short):
                     result["instance_id"] = short
-                alias = re.sub(r"-i[0-9]+$", "", short)
                 if result.get("task_id", alias) != alias:
                     raise ValueError(f"Conflicting task identity within {directory}")
                 result["task_id"] = alias
             if isinstance(metadata.get("final_status"), dict):
                 final = metadata["final_status"]
+                invalid_grade |= grading_fault(final)
+                reasons.update(stop_reasons(final))
                 result["terminal"] = dict(
                     grade=final.get("grade", final.get("success")),
                     reason=final.get("failure") or final.get("episode_end") or final.get("status"),
@@ -315,6 +413,58 @@ def provenance(directory, native):
                     grade=metadata["grade"],
                     reason=metadata.get("failure") or metadata.get("termination") or metadata.get("status"),
                 )
+            prefix |= (
+                metadata.get("complete_input_or_terminal") is False
+                or metadata.get("complete_reference_or_terminal") is False
+                or metadata.get("diagnostic_prefix") is True
+                or metadata.get("complete_action_horizon") is False
+            )
+            invalid_grade |= grading_fault(metadata)
+            reasons.update(stop_reasons(metadata))
+            physical_end = metadata.get("stop") or metadata.get("termination") or physical_end
+
+    verified_grade = None
+    if native:
+        reward = result.get("official_reward", {})
+        for relative in ("verifier/reward.json", "grade/reward.json"):
+            if (directory / relative).is_file():
+                reward = read_json(directory / relative)
+                break
+        invalid_grade |= grading_fault(reward) or grading_fault(result.get("official_reward", {}))
+        credited = reward.get("success")
+        if (
+            type(credited) in {bool, int}
+            and credited in (0, 1)
+            and reward.get("infra_error") == 0
+            and reward.get("grader_error") == 0
+        ):
+            verified_grade = int(credited)
+    # The released standard service finalizes episodes with "timeout". Its
+    # official grader can issue a valid result after that task deadline.
+    external_stop = reasons & {"external_timeout", "wall_timeout", "wall_budget_exhausted"}
+    invalid_grade |= bool(reasons & {"official_verifier_error", "simulator_instability"})
+    invalid_grade |= bool(external_stop) and verified_grade is None
+    render = directory / "render_provenance.json"
+    if render.is_file():
+        prefix |= read_json(render).get("diagnostic_prefix") is True
+    prefix = physical_end in {"prefix_limit", "requested_prefix"} or (
+        prefix and physical_end != "absorbing_grader_breakdown"
+    )
+    grade = result.get("terminal", {}).get("grade")
+    if verified_grade is not None and (grade is None or external_stop or "timeout" in reasons):
+        grade = verified_grade
+    if isinstance(grade, bool) or (isinstance(grade, float) and grade.is_integer()):
+        grade = int(grade)
+    if type(grade) not in {int, float} or (isinstance(grade, float) and not math.isfinite(grade)):
+        grade = None
+    result.update(action_origin(result, sources, mode, archive_mode, catalog))
+    result["terminal_grade"] = None if prefix or invalid_grade else grade
+    if invalid_grade:
+        result["terminal_grade_state"] = "interrupted"
+    elif prefix:
+        result["terminal_grade_state"] = "unfinished_prefix"
+    else:
+        result["terminal_grade_state"] = "unknown" if grade is None else "graded"
     return result
 
 
@@ -333,8 +483,9 @@ def compose(native_dir, target_dir, out, tolerance=1e-5, fps=None):
     out.mkdir(parents=True, exist_ok=False)
     try:
         font = ImageFont.truetype("DejaVuSans.ttf", 18)
+        detail_font = ImageFont.truetype("DejaVuSans.ttf", 16)
     except OSError:
-        font = ImageFont.load_default()
+        font = detail_font = ImageFont.load_default()
     with ExitStack() as stack:
         left = Film(native_dir, stack, target=False)
         right = Film(target_dir, stack, target=True)
@@ -362,9 +513,10 @@ def compose(native_dir, target_dir, out, tolerance=1e-5, fps=None):
         cols = 2 if len(cams) == 4 else min(3, len(cams))
         blocks = math.ceil(len(cams) / cols)
         tw, th = 424, 240
-        gutter, heading, band = 3, 38, 27
+        gutter, heading, panel_heading, band = 3, 38, 69, 24
         w = cols * tw + (cols + 1) * gutter
-        h = heading + (band + th + gutter) * blocks * 2 + gutter
+        panel_height = panel_heading + (band + th + gutter) * blocks
+        h = heading + panel_height * 2 + gutter
         size = (w + w % 2, h + h % 2)
         video = out / "paired.partial.mp4"
         enc = RGBWriter(video, size, fps)
@@ -395,28 +547,35 @@ def compose(native_dir, target_dir, out, tolerance=1e-5, fps=None):
         target_label = (
             "Isaac Sim (target state re-render)" if right.capture_kind == "target_state_rerender" else "Isaac Sim"
         )
+        panels = [
+            ("RoboARC", left, action_label(ips, tps), grade_label(ips)),
+            (target_label, right, action_label(tps, ips), grade_label(tps)),
+        ]
         for index, (a, b) in enumerate(timeline):
             joint = a is not None and b is not None
             sec = (a if a is not None else b)["sec"]
             canvas = Image.new("RGB", size, "#10151b")
             draw = ImageDraw.Draw(canvas)
-            draw.text((10, 7), f"{ips['task_id']}   |   simulation time {sec:.4f} s", font=font, fill="#f4f6f7")
+            draw.text((10, 7), f"{ips['task_id']}   |   sim time {sec:.4f} s", font=detail_font, fill="#f4f6f7")
             cells = []
-            for panel, (label, sample, film, metadata) in enumerate(
-                (("RoboARC", a, left, ips), (target_label, b, right, tps))
-            ):
+            for panel, (sample, (label, film, actions, grade)) in enumerate(zip((a, b), panels)):
+                top = heading + gutter + panel * panel_height
+                draw.rectangle((gutter, top, w - gutter - 1, top + panel_heading - 3), fill="#202a31")
+                draw.text((10, top + 4), label, font=font, fill="#f4f6f7")
+                draw.text((10, top + 26), f"Actions: {actions}", font=detail_font, fill="#dde5ec")
+                draw.text((10, top + 46), grade, font=detail_font, fill="#f4f6f7")
                 if sample is not None:
                     images = film.at(sample["frame"], measure=joint)
                     message, cell = None, "measured"
                 else:
                     images = {}
-                    message, cell = missing_frame_label(sec, film.frames[-1]["sec"], metadata, tolerance)
+                    message, cell = missing_frame_label(sec, film.frames[-1]["sec"], tolerance)
                 cells.append(cell)
                 cell_counts[panel][cell] = cell_counts[panel].get(cell, 0) + 1
                 for j, name in enumerate(cams):
                     x = gutter + (j % cols) * (tw + gutter)
-                    y = heading + gutter + (panel * blocks + j // cols) * (band + th + gutter)
-                    draw.text((x + 5, y + 1), label + "  /  " + name, font=font, fill="#f4f6f7")
+                    y = top + panel_heading + (j // cols) * (band + th + gutter)
+                    draw.text((x + 5, y + 1), name, font=detail_font, fill="#dde5ec")
                     if message:
                         draw.rectangle((x, y + band, x + tw - 1, y + band + th - 1), fill="#202a31")
                         draw.text((x + tw / 2, y + band + th / 2), message, anchor="mm", font=font, fill="#dde5ec")
