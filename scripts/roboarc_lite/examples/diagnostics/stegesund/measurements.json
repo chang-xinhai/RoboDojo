@@ -1,0 +1,77 @@
+{
+  "public_commit": "101fa0351da566c1d98d5c8351c090f34177adcb",
+  "source_commit": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "verified_cases": 96,
+  "source": "MuJoCo 3.14.0 on-step contacts at measured registered actor poses",
+  "target": "Isaac Sim 6.2/PhysX; one solver step per displacement and registered contact callbacks",
+  "figures": {
+    "four": {
+      "agreement": 18,
+      "count": 24,
+      "false_positive_nominal_depths_mm": [
+        9.6,
+        9.7,
+        9.8,
+        9.9,
+        9.95,
+        9.99
+      ],
+      "false_negative_nominal_depths_mm": [],
+      "support_error_um": 0.1581948199103067,
+      "max_corner_error_um": 0.18086665418001907,
+      "max_relative_volume_error": 1.95207364939165e-06
+    },
+    "eight": {
+      "agreement": 17,
+      "count": 24,
+      "false_positive_nominal_depths_mm": [],
+      "false_negative_nominal_depths_mm": [
+        10.0,
+        10.01,
+        10.05,
+        10.1,
+        10.2,
+        10.5,
+        11.0
+      ],
+      "support_error_um": 0.10935760319519261,
+      "max_corner_error_um": 0.14161380281792238,
+      "max_relative_volume_error": 2.4830382614471347e-06
+    },
+    "mesh-sections": {
+      "agreement": 18,
+      "count": 24,
+      "false_positive_nominal_depths_mm": [
+        9.6,
+        9.7,
+        9.8,
+        9.9,
+        9.95,
+        9.99
+      ],
+      "false_negative_nominal_depths_mm": [],
+      "support_error_um": 0.14439419371292672,
+      "max_corner_error_um": 0.2183663746836832,
+      "max_relative_volume_error": 2.727779291444854e-06
+    },
+    "box-and-tip": {
+      "agreement": 16,
+      "count": 24,
+      "false_positive_nominal_depths_mm": [
+        9.4,
+        9.5,
+        9.6,
+        9.7,
+        9.8,
+        9.9,
+        9.95,
+        9.99
+      ],
+      "false_negative_nominal_depths_mm": [],
+      "support_error_um": 0.14439419371292672,
+      "max_corner_error_um": 0.2183663746836832,
+      "max_relative_volume_error": 1.0762131030794819e-07
+    }
+  },
+  "sample_archive_sha256": "4067b542ea6f4e75fb7cb0b075c68c73d3c31030957087ed88511b1314aead0a"
+}
