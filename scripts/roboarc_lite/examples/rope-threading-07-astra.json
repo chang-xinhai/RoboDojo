@@ -1,0 +1,526 @@
+{
+  "task": "rope-threading-07",
+  "seed": 0,
+  "roboarc_source_commit": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "xhigh",
+  "actions": {
+    "file": "rope-threading-07-astra.npz",
+    "sha256": "0912f4d03f46eb49f058eafe0cd3f51ef7881b45b9f20056b08833366b9989ee",
+    "rows": 2443,
+    "layout": [
+      "left/waist",
+      "left/shoulder",
+      "left/elbow",
+      "left/forearm_roll",
+      "left/wrist_angle",
+      "left/wrist_rotate",
+      "left_native_gripper",
+      "right/waist",
+      "right/shoulder",
+      "right/elbow",
+      "right/forearm_roll",
+      "right/wrist_angle",
+      "right/wrist_rotate",
+      "right_native_gripper"
+    ],
+    "control_hz": 25.0
+  },
+  "target_episode": {
+    "engine": "Isaac Sim / PhysX",
+    "source": "independent_controller",
+    "from_home": true,
+    "runtime_sha256": "adb00a3d3d45a7de3a2e33f3f2bff361974ffc8e677936b24a1f04b30d52a9fc",
+    "grade": true,
+    "sim_time_s": 97.71999999992019,
+    "terminal_predicate": {
+      "failure": null,
+      "status": "success",
+      "grade": 1.0,
+      "metrics": {
+        "crossing_sequence": [
+          [
+            "G1",
+            -1
+          ],
+          [
+            "A",
+            1
+          ],
+          [
+            "G2",
+            1
+          ],
+          [
+            "T",
+            -1
+          ],
+          [
+            "G3",
+            -1
+          ]
+        ],
+        "ambiguous": false,
+        "thickness_clear": true,
+        "aperture_contact_allowance_m": 0.001,
+        "aperture_check_profile": "round_ring",
+        "quiet": true,
+        "maximum_speed_m_s": 0.007429729239113939,
+        "p99_speed_m_s": 0.0034609765638890146,
+        "evaluation_status": "available",
+        "thresholds_calibrated": false,
+        "goal_evaluation_complete": true,
+        "stable_time_s": 0.5199999999999999,
+        "physical_goal_met": true,
+        "contact_review": null,
+        "forcing": {
+          "count": 1,
+          "longest_s": 0.64,
+          "events": [
+            {
+              "arm": "right",
+              "joint": "waist",
+              "step": 44,
+              "physics_step": 44,
+              "ticks": 16,
+              "fraction": 1.0,
+              "cap_nm": 12.9,
+              "max_force_n": 138.3,
+              "pressing": "the right gripper's finger",
+              "on": "the bulkhead strip1"
+            }
+          ]
+        }
+      }
+    },
+    "result_sha256": "be9f289c5cf231b4c3fb3b142eb66fd7a7d3734d4c735d874c7963bd6e2cc2ca"
+  },
+  "target_fresh_replays": [
+    {
+      "grade": true,
+      "actions": 2443,
+      "runtime": "adb00a3d3d45a7de3a2e33f3f2bff361974ffc8e677936b24a1f04b30d52a9fc",
+      "result_sha256": "89aa9cd8ba0736cd7615bd45308992355409e575c84a41c4b52edc45b0d61fc6",
+      "actions_sha256": "0912f4d03f46eb49f058eafe0cd3f51ef7881b45b9f20056b08833366b9989ee"
+    },
+    {
+      "grade": true,
+      "actions": 2443,
+      "runtime": "adb00a3d3d45a7de3a2e33f3f2bff361974ffc8e677936b24a1f04b30d52a9fc",
+      "result_sha256": "89aa9cd8ba0736cd7615bd45308992355409e575c84a41c4b52edc45b0d61fc6",
+      "actions_sha256": "0912f4d03f46eb49f058eafe0cd3f51ef7881b45b9f20056b08833366b9989ee"
+    }
+  ],
+  "public_entry_replay": {
+    "task": "rope-threading-07",
+    "product": "8f5ff2b468a64d48146708933de390a5000466a353d0051da250372184503616",
+    "source_model": "adb00a3d3d45a7de3a2e33f3f2bff361974ffc8e677936b24a1f04b30d52a9fc",
+    "input_sha": "0912f4d03f46eb49f058eafe0cd3f51ef7881b45b9f20056b08833366b9989ee",
+    "host": "l40",
+    "gpu": 5,
+    "grade": 1.0,
+    "time": 97.71999999992019,
+    "rows": 2443,
+    "result_sha256": "470ac18cdc920a139e0422b1beda90f237b8963dad3f0738da68a841a814f98e"
+  },
+  "native_cross_replay": {
+    "engine": "Released RoboARC",
+    "source": "native_replay_of_model_actions",
+    "grading_scope": "single strict run over submitted controls",
+    "grade": 0,
+    "input_rows": 2443,
+    "rows": 2443,
+    "terminal": {
+      "success": false,
+      "progress": 0.0,
+      "sim_steps": 2443,
+      "physics_steps": 2443,
+      "sim_time_s": 97.72000000000408,
+      "resets": 1,
+      "state_sha": "a043447c710fe65e",
+      "episode_end": null,
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "runtime_binding": {
+        "binding_id": "dfe0c28fca8ee4916a6952ca9bba9121ff27f684cd5b8ba591aae9f50cc056c7",
+        "runtime": {
+          "source": {
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580",
+            "files": 455
+          },
+          "python": "3.11.15",
+          "dependencies": {
+            "torch": "2.11.0+cu128",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "warp-lang": "1.18.0"
+          }
+        },
+        "creation_source": {
+          "sha256": "a018f53ab1ec803af215d2923537d3cee0986333d77289625787851a8954dd2d",
+          "files": 808
+        },
+        "image": {
+          "reference": "eai-roboarc:0.2.1-noinst",
+          "id": "sha256:cd2ac87464fd0840be7d5a71da4311eb483a8f29075b87802333be1caa569986",
+          "repo_digests": []
+        },
+        "robot_assets": {}
+      },
+      "review": null,
+      "forcing": {
+        "count": 3,
+        "longest_s": 1.56,
+        "events": [
+          {
+            "arm": "right",
+            "joint": "waist",
+            "step": 41,
+            "physics_step": 41,
+            "ticks": 39,
+            "fraction": 1.0,
+            "cap_nm": 12.9,
+            "max_force_n": 93.9,
+            "pressing": "the right gripper's finger",
+            "on": "the bulkhead strip1"
+          },
+          {
+            "arm": "right",
+            "joint": "shoulder",
+            "step": 86,
+            "physics_step": 86,
+            "ticks": 32,
+            "fraction": 1.0,
+            "cap_nm": 25.8,
+            "max_force_n": 61.9,
+            "pressing": "the right gripper",
+            "on": "the bulkhead lintel0"
+          },
+          {
+            "arm": "right",
+            "joint": "elbow",
+            "step": 302,
+            "physics_step": 302,
+            "ticks": 16,
+            "fraction": 1.0,
+            "cap_nm": 25.8,
+            "max_force_n": 222.8,
+            "pressing": "the right gripper's finger",
+            "on": "the G1"
+          }
+        ]
+      }
+    },
+    "predicate": {
+      "reason": null,
+      "metrics": {
+        "crossing_sequence": [],
+        "ambiguous": false,
+        "thickness_clear": true,
+        "aperture_contact_allowance_m": 0.001,
+        "aperture_check_profile": "round_ring",
+        "quiet": true,
+        "maximum_speed_m_s": 4.203237368642098e-05,
+        "p99_speed_m_s": 3.58069541255616e-05,
+        "evaluation_status": "available",
+        "thresholds_calibrated": false,
+        "goal_evaluation_complete": true,
+        "stable_time_s": 0.0
+      }
+    }
+  },
+  "movie": {
+    "file": "rope-threading-07-astra.mp4",
+    "sha256": "e7d4b5afe1198734b343dac14d2052db94785ac8128add510d6f9a8cce60947e",
+    "upper": "Released RoboARC replay of the submitted model actions",
+    "lower": "Isaac Sim actual independent controller episode",
+    "views": [
+      "cam_high",
+      "cam_low",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ],
+    "matched_frames": 307,
+    "total_frames": 307,
+    "maximum_time_error_s": 8.388667538383743e-11
+  },
+  "public_entry_state_check": {
+    "inputs_compared_every_axis": 2443,
+    "archive_dtype": "float32",
+    "maximum_serialization_error": 1.1884889250524111e-07,
+    "first_grasp_difference": null,
+    "observed_pose_boundaries": 307,
+    "position_by_named_body": {
+      "A": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "A_pedestal": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "G1": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "G2": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "G3": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "P1": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "P2": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "T": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "T_pedestal": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner00": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner01": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner02": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner03": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner10": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner11": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner12": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner13": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner20": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner21": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner22": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_corner23": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_lintel0": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_lintel1": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_lintel2": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_sill0": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_sill1": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_sill2": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_strip0": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_strip1": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_strip2": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "bulkhead_strip3": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "ground": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "left_base_riser": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "right_base_riser": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "table": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      }
+    },
+    "numeric_comparisons": {
+      "joint_positions": {
+        "observed": 2444,
+        "exact": 2444,
+        "first_difference": null
+      },
+      "joint_velocities": {
+        "observed": 2444,
+        "exact": 2444,
+        "first_difference": null
+      },
+      "joint_efforts": {
+        "observed": 2444,
+        "exact": 2444,
+        "first_difference": null
+      },
+      "body_poses_wxyz": {
+        "observed": 307,
+        "exact": 307,
+        "first_difference": null
+      },
+      "body_twists_world": {
+        "observed": 307,
+        "exact": 307,
+        "first_difference": null
+      },
+      "sim_time": {
+        "observed": 2444,
+        "exact": 2444,
+        "first_difference": null
+      },
+      "active_grasp_welds": {
+        "observed": 2444,
+        "exact": 2444,
+        "first_difference": null
+      },
+      "rope_tension": {
+        "observed": 307,
+        "exact": 307,
+        "first_difference": null
+      },
+      "metrics": {
+        "observed": 63,
+        "exact": 63,
+        "first_difference": null
+      },
+      "status": {
+        "observed": 2444,
+        "exact": 2444,
+        "first_difference": null
+      },
+      "grade": {
+        "observed": 2444,
+        "exact": 2444,
+        "first_difference": null
+      }
+    }
+  }
+}

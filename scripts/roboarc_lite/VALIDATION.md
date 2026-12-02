@@ -16,9 +16,9 @@ Three additional seed-zero tasks passed under independent GPT-6.2 Astra Extra Hi
 |---|---:|---:|---:|---:|
 | [Interlocked Claws 12](examples/interlocked-claws-12-astra.json) | 1,517 | 37.915 s | 1 | 0 |
 | Rope Threading 06 | 3,438 | 137.520 s | 1 | 0 |
-| Rope Threading 07 | 2,443 | 97.720 s | 1 | 0 |
+| [Rope Threading 07](examples/rope-threading-07-astra.json) | 2,443 | 97.720 s | 1 | 0 |
 
-The Claws 12 and Rope 07 actions also passed through the public replay entry on L40. On Rope 07 all 2,444 recorded boundaries matched the original episode in joint position, velocity, effort and grasp state. The 307 shared rope-tension samples and 63 complete grading records matched exactly. The Rope 06 and Rope 07 videos pair 431 and 307 physical times respectively. The upper row shows MuJoCo replaying the model's submitted actions. The lower row shows the original Isaac Sim execution. [Migration playbook](MIGRATION_PLAYBOOK.md)
+The Claws 12 and Rope 07 actions also passed through the public replay entry on L40. On Rope 07 all 2,444 recorded boundaries matched the original episode in joint position, velocity, effort and grasp state. The 307 shared rope-tension samples and 63 complete grading records matched exactly. Rope 07 also passed twice from fresh resets on the recorded runtime, executing all 2,443 submitted controls both times. The Rope 06 and Rope 07 videos pair 431 and 307 physical times respectively. The upper row shows MuJoCo replaying the model's submitted actions. The lower row shows the original Isaac Sim execution. [Rope 07 video](examples/rope-threading-07-astra.mp4) · [Rope 07 actions](examples/rope-threading-07-astra.npz) · [Migration playbook](MIGRATION_PLAYBOOK.md)
 
 ## Initial 30-task baseline
 
