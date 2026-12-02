@@ -1,0 +1,244 @@
+{
+  "task": "interlocked-claws-12",
+  "seed": 0,
+  "roboarc_source_commit": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "xhigh",
+  "actions": {
+    "file": "interlocked-claws-12-astra.npz",
+    "sha256": "bc50dfac2ed9810e5bd7eaf82fbfa337bd4b0677f25c2b14ca56a69d9dcee3f0",
+    "rows": 1517,
+    "layout": [
+      "left/waist",
+      "left/shoulder",
+      "left/elbow",
+      "left/forearm_roll",
+      "left/wrist_angle",
+      "left/wrist_rotate",
+      "left_native_gripper",
+      "right/waist",
+      "right/shoulder",
+      "right/elbow",
+      "right/forearm_roll",
+      "right/wrist_angle",
+      "right/wrist_rotate",
+      "right_native_gripper"
+    ],
+    "control_hz": 40.0
+  },
+  "target_episode": {
+    "engine": "Isaac Sim / PhysX",
+    "source": "independent_controller",
+    "from_home": true,
+    "runtime_sha256": "7644e9e7a0ab294fc4980f4bfadbdb419cb0269bffae3d1212bd761e39464e51",
+    "grade": true,
+    "sim_time_s": 37.91499999997458,
+    "terminal_predicate": {
+      "failure": null,
+      "status": "success",
+      "grade": 1.0,
+      "metrics": {
+        "evaluation_status": "available",
+        "separated": true,
+        "quiet": true,
+        "separating_plane_gap_m": 0.17768025573597176,
+        "minimum_separation_m": 0.01,
+        "maximum_linear_speed_m_s": 0.00023056261577466207,
+        "maximum_angular_speed_rad_s": 0.0037908668708481323,
+        "holding_allowed": true,
+        "goal_kind": "whole_piece_separation",
+        "terminal_revision": "claws_separation_v1_grasp_contact_2mm",
+        "thresholds_calibrated": false,
+        "stable_time_s": 0.5000000000000003,
+        "goal_evaluation_complete": true,
+        "physical_goal_met": true,
+        "contact_review": null,
+        "forcing": null
+      }
+    },
+    "result_sha256": "8e598d04ad40f6a2fd212248795dbccb44ca926c3b6cc1ba5721051d2b11300b"
+  },
+  "target_fresh_replays": [
+    {
+      "grade": true,
+      "actions": 1517,
+      "runtime": "7644e9e7a0ab294fc4980f4bfadbdb419cb0269bffae3d1212bd761e39464e51",
+      "result_sha256": "9ac3083d7799eacb05789da5e7b1aa94f033dec6b1a5e2dd6d3c688125401c54",
+      "actions_sha256": "bc50dfac2ed9810e5bd7eaf82fbfa337bd4b0677f25c2b14ca56a69d9dcee3f0"
+    },
+    {
+      "grade": true,
+      "actions": 1517,
+      "runtime": "7644e9e7a0ab294fc4980f4bfadbdb419cb0269bffae3d1212bd761e39464e51",
+      "result_sha256": "9ac3083d7799eacb05789da5e7b1aa94f033dec6b1a5e2dd6d3c688125401c54",
+      "actions_sha256": "bc50dfac2ed9810e5bd7eaf82fbfa337bd4b0677f25c2b14ca56a69d9dcee3f0"
+    }
+  ],
+  "public_entry_replay": {
+    "task": "interlocked-claws-12",
+    "product": "c58440f12ac65e58d35660e9c7a4a88c9cf3453e47715c4658c588ca57455b03",
+    "source_model": "7644e9e7a0ab294fc4980f4bfadbdb419cb0269bffae3d1212bd761e39464e51",
+    "input_sha": "bc50dfac2ed9810e5bd7eaf82fbfa337bd4b0677f25c2b14ca56a69d9dcee3f0",
+    "host": "l40",
+    "gpu": 1,
+    "grade": 1.0,
+    "time": 37.91499999997458,
+    "rows": 1517,
+    "result_sha256": "ad44cc1611a296ce059a1b3cccd90b81f9df25d69aa0a8cd38230dabbd963472"
+  },
+  "native_cross_replay": {
+    "engine": "Released RoboARC",
+    "source": "native_replay_of_model_actions",
+    "grading_scope": "single strict run over submitted controls",
+    "grade": 0,
+    "input_rows": 1517,
+    "rows": 1517,
+    "terminal": {
+      "success": false,
+      "progress": 0.0,
+      "sim_steps": 1517,
+      "physics_steps": 15170,
+      "sim_time_s": 37.92499999999892,
+      "resets": 1,
+      "state_sha": "ba1bfe226ce8af84",
+      "episode_end": null,
+      "instability": null,
+      "instance_exact": true,
+      "instance_generated": false,
+      "runtime_binding": {
+        "binding_id": "3de5067cb6038742f7d8f8b256c262681632af83cc46674be73accc18b7e9c78",
+        "runtime": {
+          "source": {
+            "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580",
+            "files": 455
+          },
+          "python": "3.11.15",
+          "dependencies": {
+            "torch": "2.11.0+cu128",
+            "numpy": "2.3.5",
+            "scipy": "1.17.1",
+            "mujoco": "3.14.0",
+            "newton": "1.6.1",
+            "warp-lang": "1.18.0"
+          }
+        },
+        "creation_source": {
+          "sha256": "1552f29dcec4b4102a93d1d8bb033e336ddea757443c6b08b127a877a0fba580",
+          "files": 455
+        },
+        "image": {
+          "reference": "roboarc-r4:2.2.0-noinst",
+          "id": "sha256:4c0613fbbd6682e3e53275dd77cf1bc4fa7ec0df0b56e4e31b04e9e296900739",
+          "repo_digests": []
+        },
+        "robot_assets": {}
+      },
+      "review": null,
+      "forcing": null
+    },
+    "predicate": {
+      "reason": null,
+      "metrics": {
+        "evaluation_status": "available",
+        "separated": false,
+        "quiet": true,
+        "separating_plane_gap_m": -0.045631005575656136,
+        "minimum_separation_m": 0.01,
+        "maximum_linear_speed_m_s": 4.971103383234292e-05,
+        "maximum_angular_speed_rad_s": 0.0008996166399450923,
+        "holding_allowed": true,
+        "goal_kind": "whole_piece_separation",
+        "terminal_revision": "claws_separation_v1_grasp_contact_2mm",
+        "thresholds_calibrated": false,
+        "stable_time_s": 0.0,
+        "goal_evaluation_complete": true
+      }
+    }
+  },
+  "movie": {
+    "file": "interlocked-claws-12-astra.mp4",
+    "sha256": "745f61767818a62b99554937aae04bd006d2197aacf2a0a523e59925722dc1af",
+    "upper": "Released RoboARC replay of the submitted model actions",
+    "lower": "Isaac Sim actual independent controller episode",
+    "views": [
+      "cam_high",
+      "cam_low",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ],
+    "matched_frames": 117,
+    "total_frames": 119,
+    "maximum_time_error_s": 2.4151347588485805e-11
+  },
+  "public_entry_state_check": {
+    "inputs_compared_every_axis": 1517,
+    "archive_dtype": "float32",
+    "maximum_serialization_error": 1.1917263842420311e-07,
+    "first_grasp_difference": null,
+    "observed_pose_boundaries": 118,
+    "position_by_named_body": {
+      "goal_region": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "ground": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "piece_0": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "piece_1": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      },
+      "table": {
+        "max_mm": 0.0,
+        "first_1mm": null,
+        "home_mm": 0.0,
+        "last_mm": 0.0
+      }
+    },
+    "numeric_comparisons": {
+      "joint_positions": {
+        "observed": 1518,
+        "exact": 1518,
+        "first_difference": null
+      },
+      "joint_velocities": {
+        "observed": 1518,
+        "exact": 1518,
+        "first_difference": null
+      },
+      "joint_efforts": {
+        "observed": 1518,
+        "exact": 1518,
+        "first_difference": null
+      },
+      "body_poses_wxyz": {
+        "observed": 118,
+        "exact": 118,
+        "first_difference": null
+      },
+      "body_twists_world": {
+        "observed": 118,
+        "exact": 118,
+        "first_difference": null
+      },
+      "sim_time": {
+        "observed": 1518,
+        "exact": 1518,
+        "first_difference": null
+      }
+    }
+  }
+}

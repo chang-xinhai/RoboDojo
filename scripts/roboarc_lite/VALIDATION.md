@@ -12,7 +12,7 @@ Three additional seed-zero tasks passed under independent GPT-6.2 Astra Extra Hi
 
 | Task | Submitted controls | Isaac time | Isaac grade | Native grade with the same controls |
 |---|---:|---:|---:|---:|
-| Interlocked Claws 12 | 1,517 | 37.915 s | 1 | 0 |
+| [Interlocked Claws 12](examples/interlocked-claws-12-astra.json) | 1,517 | 37.915 s | 1 | 0 |
 | Rope Threading 06 | 3,438 | 137.520 s | 1 | 0 |
 | Rope Threading 07 | 2,443 | 97.720 s | 1 | 0 |
 
