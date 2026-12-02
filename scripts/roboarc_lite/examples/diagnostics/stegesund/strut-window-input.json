@@ -16,5 +16,62 @@
   ],
   "native_official_archive_sha256": "0bfcaf1ce04871feff7577ac6db8207b0887f235f49eb351131f5f12fb334cf1",
   "native_official_archive_rows": 379529,
-  "first_input_difference_vs_official_one_based": 1
+  "first_input_difference_vs_official_one_based": 1,
+  "paired_from_home_replay": {
+    "same_home": true,
+    "compared_control_rows": 23521,
+    "same_requested_and_applied": true,
+    "same_release_grader_end_state": true,
+    "compared_detailed_substeps": 240,
+    "same_detailed_pose_and_twist": true,
+    "same_detailed_raw_contacts": true,
+    "pair_state_comparison": {
+      "qpos": {
+        "first_different_control_row": null,
+        "bytes_equal": true,
+        "max_absolute_delta": 0.0
+      },
+      "qvel": {
+        "first_different_control_row": null,
+        "bytes_equal": true,
+        "max_absolute_delta": 0.0
+      }
+    },
+    "stream_digests": {
+      "home-verified-sham-23521": {
+        "qpos": "f3ac502e9bb77a081d37a872ee47cbb67474b1fcafb32042fe59d2ef249ea054",
+        "qvel": "adf874b01bba274ada3cb2480d0d0379295c57cd83f07192413dae3eaab3d9f4",
+        "requested": "87a7d58cdfd080a441d44e03e0466d91b2430a627d765b3d755756e0292c561c",
+        "applied": "3a61a4a76369b2ad4412f3c8e501ecc73f3f21d7f246254f9b8de5897557ba2f"
+      },
+      "home-verified-edge-23521": {
+        "qpos": "f3ac502e9bb77a081d37a872ee47cbb67474b1fcafb32042fe59d2ef249ea054",
+        "qvel": "adf874b01bba274ada3cb2480d0d0379295c57cd83f07192413dae3eaab3d9f4",
+        "requested": "87a7d58cdfd080a441d44e03e0466d91b2430a627d765b3d755756e0292c561c",
+        "applied": "3a61a4a76369b2ad4412f3c8e501ecc73f3f21d7f246254f9b8de5897557ba2f"
+      }
+    },
+    "first_difference_with_archives": {
+      "home-verified-sham-23521": {
+        "original": {
+          "qpos": 1,
+          "qvel": 1
+        },
+        "four_cells": {
+          "qpos": 1,
+          "qvel": 1
+        }
+      },
+      "home-verified-edge-23521": {
+        "original": {
+          "qpos": 1,
+          "qvel": 1
+        },
+        "four_cells": {
+          "qpos": 1,
+          "qvel": 1
+        }
+      }
+    }
+  }
 }
