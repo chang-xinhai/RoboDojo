@@ -1,0 +1,382 @@
+{
+  "task": "ikea-ikea365",
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "source_compiler": "3.14.0",
+  "official_trajectory_sha256": "81781f77b2deb2a93bc726dfd45a0b342e0c3374ba885716fe898d2e6ddf1281",
+  "compiled_home_sha256": "4e9e040022202b3e368d3f36c7f1ac64121cbd21f0345ed82f76f4f674b1483b",
+  "scene_binding_sha256": "c16a27fdfc97e8c91054522581e8acaf05c1fa90a04427ab06a7931b606ddbf4",
+  "seed": 0,
+  "physics_dt_s": 0.000625,
+  "control_dt_s": 0.0025,
+  "target_source_snapshot_file_manifest_sha256": "c0f20b158602702e378f729d3764c47028e041a51824a03c6361c0cdd26f6988",
+  "recorded_poses_sha256": "782171ebcc0837362789ab0df33209bea4d20de8191838700833653862d1bea1",
+  "pose_format": "Position XYZ in world metres followed by quaternion WXYZ. One already integrated sample per control row. The gripped object is member_b.",
+  "recorded_rows": [
+    31500,
+    37977
+  ],
+  "geometry_count_rows": [
+    33977,
+    37977
+  ],
+  "native_online_trigger": {
+    "home": "4e9e040022202b3e368d3f36c7f1ac64121cbd21f0345ed82f76f4f674b1483b",
+    "row": 36977,
+    "event": [
+      "cross_members",
+      92.44249999992499,
+      {
+        "gap_m": 8.018543711536695e-05,
+        "lateral_m": 0.00015696568937526584,
+        "angle_deg": 0.760654204985264,
+        "speed_m_s": 0.005237390468228271,
+        "travel_m": 0.25003050416798817,
+        "contact_N": 0.40300019900320266
+      }
+    ],
+    "control_boundary_equal_to_archive": true,
+    "substeps": [
+      {
+        "time_s": 92.44062499992499,
+        "previous_qpos_to_pose_cache_maximum": 0.0,
+        "geometry_cached": {
+          "axial_mm": 0.08200248506936393,
+          "lateral_mm": 0.15959079793406764,
+          "angle_deg": 0.775848188723466
+        },
+        "geometry_integrated": {
+          "axial_mm": 0.08141633678671485,
+          "lateral_mm": 0.15875311206592202,
+          "angle_deg": 0.7709986725718746
+        },
+        "stage_before": 2,
+        "stage_after": 2
+      },
+      {
+        "time_s": 92.44124999992499,
+        "previous_qpos_to_pose_cache_maximum": 0.0,
+        "geometry_cached": {
+          "axial_mm": 0.08141633678671485,
+          "lateral_mm": 0.15875311206592202,
+          "angle_deg": 0.7709986725718746
+        },
+        "geometry_integrated": {
+          "axial_mm": 0.08081069063325266,
+          "lateral_mm": 0.15787807108208288,
+          "angle_deg": 0.7659340282480875
+        },
+        "stage_before": 2,
+        "stage_after": 2
+      },
+      {
+        "time_s": 92.44187499992499,
+        "previous_qpos_to_pose_cache_maximum": 0.0,
+        "geometry_cached": {
+          "axial_mm": 0.08081069063325266,
+          "lateral_mm": 0.15787807108208288,
+          "angle_deg": 0.7659340282480875
+        },
+        "geometry_integrated": {
+          "axial_mm": 0.08018543711536695,
+          "lateral_mm": 0.1569656893752659,
+          "angle_deg": 0.760654204985264
+        },
+        "stage_before": 2,
+        "stage_after": 2
+      },
+      {
+        "time_s": 92.44249999992499,
+        "previous_qpos_to_pose_cache_maximum": 0.0,
+        "geometry_cached": {
+          "axial_mm": 0.08018543711536695,
+          "lateral_mm": 0.1569656893752659,
+          "angle_deg": 0.760654204985264
+        },
+        "geometry_integrated": {
+          "axial_mm": 0.07954976301089538,
+          "lateral_mm": 0.15601577808758946,
+          "angle_deg": 0.7551587807964731
+        },
+        "stage_before": 2,
+        "stage_after": 3
+      }
+    ]
+  },
+  "component_exchange_order": [
+    "A position",
+    "A orientation",
+    "B position",
+    "B orientation"
+  ],
+  "component_exchange": {
+    "native/native/native/native": {
+      "axial_mm": 0.07954976301089536,
+      "lateral_mm": 0.15601577808758949,
+      "angle_deg": 0.7551587807964731,
+      "at_anchor_meets_geometry": true,
+      "eligible_recorded_rows": 1102
+    },
+    "native/native/native/physx": {
+      "axial_mm": 0.07954976301089536,
+      "lateral_mm": 0.15601577808758949,
+      "angle_deg": 7.0463094354631375,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "native/native/physx/native": {
+      "axial_mm": 11.190063592667263,
+      "lateral_mm": 4.501644332454991,
+      "angle_deg": 0.7551587807964731,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "native/native/physx/physx": {
+      "axial_mm": 11.190063592667263,
+      "lateral_mm": 4.501644332454991,
+      "angle_deg": 7.0463094354631375,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "native/physx/native/native": {
+      "axial_mm": 0.07731232730323456,
+      "lateral_mm": 0.15713653888998283,
+      "angle_deg": 4.075074421225832,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "native/physx/native/physx": {
+      "axial_mm": 0.07731232730323456,
+      "lateral_mm": 0.15713653888998283,
+      "angle_deg": 6.032178392338857,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 66
+    },
+    "native/physx/physx/native": {
+      "axial_mm": 11.124785480942819,
+      "lateral_mm": 4.660630097622556,
+      "angle_deg": 4.075074421225832,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "native/physx/physx/physx": {
+      "axial_mm": 11.124785480942819,
+      "lateral_mm": 4.660630097622556,
+      "angle_deg": 6.032178392338857,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "physx/native/native/native": {
+      "axial_mm": 0.17130425921011272,
+      "lateral_mm": 0.9013402149298165,
+      "angle_deg": 0.7551587807964731,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 917
+    },
+    "physx/native/native/physx": {
+      "axial_mm": 0.17130425921011272,
+      "lateral_mm": 0.9013402149298165,
+      "angle_deg": 7.0463094354631375,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "physx/native/physx/native": {
+      "axial_mm": 11.281818088866482,
+      "lateral_mm": 5.227739852748015,
+      "angle_deg": 0.7551587807964731,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "physx/native/physx/physx": {
+      "axial_mm": 11.281818088866482,
+      "lateral_mm": 5.227739852748015,
+      "angle_deg": 7.0463094354631375,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "physx/physx/native/native": {
+      "axial_mm": 0.1585274947910081,
+      "lateral_mm": 0.90367492256261,
+      "angle_deg": 4.075074421225832,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "physx/physx/native/physx": {
+      "axial_mm": 0.1585274947910081,
+      "lateral_mm": 0.90367492256261,
+      "angle_deg": 6.032178392338857,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 50
+    },
+    "physx/physx/physx/native": {
+      "axial_mm": 11.206000648430592,
+      "lateral_mm": 5.388342307765697,
+      "angle_deg": 4.075074421225832,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    },
+    "physx/physx/physx/physx": {
+      "axial_mm": 11.206000648430592,
+      "lateral_mm": 5.388342307765697,
+      "angle_deg": 6.032178392338857,
+      "at_anchor_meets_geometry": false,
+      "eligible_recorded_rows": 0
+    }
+  },
+  "wrist_exchange": {
+    "measured": {
+      "position_mm": 11.930624612801001,
+      "rotation_deg": 6.349929950786633
+    },
+    "wrist_only": {
+      "position_mm": 0.3187954114476995,
+      "rotation_deg": 0.261902390267085
+    },
+    "body_in_wrist_only": {
+      "position_mm": 11.71075528268304,
+      "rotation_deg": 6.221733477534392
+    }
+  },
+  "native_first_member_contact": {
+    "partner": "member_a",
+    "n_N": 48.759848420206666,
+    "impulse": [
+      0.000549473538652583,
+      -0.0026618266382946064,
+      0.030483995410486266
+    ],
+    "moment": [
+      0.00019134593815071753,
+      1.6074286252025137e-06,
+      3.5187606572202133e-07
+    ],
+    "absolute_sum_points_Ns": 0.03061437652394948
+  },
+  "recorded_target_contact_coverage": "Current uninterrupted run has pose and velocity samples. Local cold continuations include direct SDK impulses.",
+  "target_short_runs": {
+    "replay": {
+      "first_B_from_A": {
+        "tick": 139765,
+        "row": 34942,
+        "substep": 1,
+        "normal_N": 81.41368960498839,
+        "world_impulse_Ns": [
+          -0.00022059697710556658,
+          -0.0076594486810912035,
+          0.05088354973403564
+        ],
+        "world_angular_impulse_Nms": [
+          0.00031500139069729806,
+          -0.00029544443755070266,
+          -4.249575904823744e-05
+        ],
+        "source_geom_ids": [
+          [
+            167,
+            251
+          ]
+        ]
+      },
+      "B_in_wrist_motion_at_35000": {
+        "xyz_mm": [
+          0.9271780410140089,
+          -0.005375895161639052,
+          -3.649887163362564
+        ],
+        "translation_mm": 3.7658152271807213,
+        "rotvec_deg": [
+          6.984520221386185,
+          -0.005611710510885132,
+          -0.004608365548886282
+        ],
+        "angle_deg": 6.984523996041563
+      },
+      "B_in_wrist_motion_uninterrupted_at_35000": {
+        "xyz_mm": [
+          1.5838471116162747,
+          -0.001541894743351109,
+          -6.5510607901989175
+        ],
+        "translation_mm": 6.73980500662269,
+        "rotvec_deg": [
+          11.023055514626625,
+          0.0020491475372679075,
+          0.0004431242348204474
+        ],
+        "angle_deg": 11.023055713998058
+      },
+      "world_rms_difference_from_uninterrupted_mm_deg": [
+        2.90608049470841,
+        3.6990895102935526
+      ]
+    },
+    "rotation_exchange": {
+      "first_B_from_A": {
+        "tick": 140156,
+        "row": 35039,
+        "substep": 4,
+        "normal_N": 77.22145076841292,
+        "world_impulse_Ns": [
+          0.00037517594803044554,
+          -0.011886953682894157,
+          0.0482634041938394
+        ],
+        "world_angular_impulse_Nms": [
+          0.00029917979285635257,
+          -0.00022055769791942348,
+          -5.4249503773596456e-05
+        ],
+        "source_geom_ids": [
+          [
+            173,
+            251
+          ],
+          [
+            175,
+            251
+          ],
+          [
+            178,
+            251
+          ]
+        ]
+      },
+      "B_in_wrist_motion_at_35000": {
+        "xyz_mm": [
+          0.00015585605732393315,
+          -0.0038990678012226147,
+          0.0007792964726166529
+        ],
+        "translation_mm": 0.003979236587760054,
+        "rotvec_deg": [
+          -0.0018827728385444108,
+          -0.0008055128103954743,
+          -0.003328171443327773
+        ],
+        "angle_deg": 0.003907737146412775
+      },
+      "B_in_wrist_motion_uninterrupted_at_35000": {
+        "xyz_mm": [
+          1.5838471116162747,
+          -0.001541894743351109,
+          -6.5510607901989175
+        ],
+        "translation_mm": 6.73980500662269,
+        "rotvec_deg": [
+          11.023055514626625,
+          0.0020491475372679075,
+          0.0004431242348204474
+        ],
+        "angle_deg": 11.023055713998058
+      },
+      "world_rms_difference_from_uninterrupted_mm_deg": [
+        8.75877474414003,
+        10.85847655073043
+      ]
+    }
+  },
+  "target_initial_rotation_change_world_rotvec_deg": [
+    -3.9665847890235115e-05,
+    0.00010821354284315641,
+    -4.245239982877429
+  ]
+}

@@ -2,6 +2,8 @@
 
 ## Follow-up validation
 
+In IKEA 365+, member B moved inside the left gripper during an early collision with member A. With only A's initial orientation restored in a 100-control diagnostic, first contact moved from control 34,942 to 35,039. The released run first loaded the same parts at 35,037. The example includes both uninterrupted pose traces and distinguishes those measurements from the short PhysX contact tests. [Beam placement measurements and reproducible check](examples/diagnostics/ikea365/README.md)
+
 The repository includes complete paired movies for each verified official-reference case. Each recording has its own source revision, input hash, compiler, runtime fingerprint, clock alignment and original target metrics. A 4.4 MB archive can restore the exact recorded code and controls for all eleven official cases and five independent Astra cases. [Official-reference recordings and restore command](examples/reference/README.md)
 
 Across recorded seed-zero runs, the PhysX port has passed the published controls for Cast Coil 05/06, Lock Picking 04, Slotted Post Ring 02, Clock Assembling 01, Orbits 01, Blanket Flatten 04, Blanket Fold 01, 3D Buzz Wire 02, Hedgehog in Cage 06 and Interlocked Claws 08. These eleven passes span several frozen revisions and hosts. Hedgehog 06 and Claws 08 both passed on an RTX PRO 6000. Their separate RTX 5090 reference runs exhausted the controls with insufficient continuous settling time.
