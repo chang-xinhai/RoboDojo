@@ -246,5 +246,36 @@
       }
     ]
   },
-  "terminal_tick_csv_sha256": "10108352b286c1bef122c1553191d7d90509ad23433dcbfc93ad7a69c3a1384c"
+  "terminal_tick_csv_sha256": "10108352b286c1bef122c1553191d7d90509ad23433dcbfc93ad7a69c3a1384c",
+  "finger_housing_contact": {
+    "registered_housing_geoms": {
+      "23": "left/left_finger_link",
+      "28": "left/right_finger_link",
+      "53": "right/left_finger_link",
+      "58": "right/right_finger_link"
+    },
+    "material_changed_against": "bolt::bolt_shank",
+    "original_material_control_route": "key::key_long",
+    "native_shank_geom": 113,
+    "positive_native_contact_point_samples": {
+      "23": 0,
+      "28": 0,
+      "53": 20639,
+      "58": 19650
+    },
+    "first_recorded_positive_native_point": {
+      "58": {
+        "control": 158,
+        "physics_substep": 6292,
+        "normal_force_N": 8.203921148113555
+      },
+      "53": {
+        "control": 158,
+        "physics_substep": 6319,
+        "normal_force_N": 9.126839331534978
+      }
+    },
+    "sampling": "Every twentieth native substep, plus every substep 6240 through 6355, one row per measured contact point.",
+    "source_contact_csv_gz_sha256": "f6dcf9b83c2f319e057a34d3460057a45cf00c28f48f04bc22bd20e22a8bdba6"
+  }
 }
