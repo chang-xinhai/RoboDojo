@@ -23,6 +23,10 @@ bash scripts/robodojo.sh roboarc-lite replay --task "$task" \
 
 **对齐评分流程。** 26 项拼图的发布版 verifier 使用 `load_trajectory(..., trusted=False)`，每行按场景自己的控制周期执行，实际终止可发生在行内。22 个动作档另存的 `physics_steps_per_action` 记录了原运行的每行动力学步数，正式打分不读取这列。发布版要求两次从初态回放均成功，至少一次在提交的原行内严格通过，且通过所有适用的接触审查。Flatten、Knot、Rope Threading、Slotted、Orbits、Lock 的原版 verifier 允许末目标额外保持至多 2 s。两次都靠这段保持才成功时得 0 分。四项 IKEA 则在最后一行和随后 1 s 两次检查，并要求两次回放各自的末态、保持末态哈希都可重复。记录中应区分单次严格成功与完整 verifier 复验。
 
+## 逐个评分时钟核对静稳
+
+Bed Bolt 03 的一条官方轨迹在 Isaac Sim 中进入方孔、转动 14.71377 圈，终点也满足入座、对齐、啮合和静止。发布判据还要求连续静止 0.500 s。逐个读出最后 200 次 400 Hz 评分，钥匙线速度越线 3 次、角速度越线 10 次，螺栓全程合格；计时停在 0.0575 s，原判 0。原版同一段 200 次全部合格，原判 1。排查同类任务时记录每个受检物体的线速、角速和计时复位时刻，两端都以各自真实终止时间为准。[完整双引擎录像](examples/diagnostics/bed-bolt-03/official-reference.mp4) · [两端最后 200 次原始评分](examples/diagnostics/bed-bolt-03/final-200-ticks.csv) · [阶段与证据说明](examples/diagnostics/bed-bolt-03/README.md)
+
 ## 从首个分歧往前查
 
 复现某次成功时，先看该次录像对应的编译器、目标端源码指纹和官方动作哈希。资料包可按任务恢复实测时的源码和输入。Cast Coil 06 的历史版本在 L40 上连续静稳 0.500 秒；两个后续整合版本在 L40 和 PRO 6000 上均为 0.0875 秒，后两次的 8,689 个位置、速度、力矩和工件状态边界完全相同。分别记录历史通过和整合版本复验，可以继续定位同一任务的版本差异。[11 项官轨双引擎录像与源码恢复方法](examples/reference/README.md)

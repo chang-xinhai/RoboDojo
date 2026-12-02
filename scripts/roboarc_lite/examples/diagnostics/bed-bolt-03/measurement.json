@@ -1,0 +1,250 @@
+{
+  "task": "bed-bolt-03",
+  "kind": "official reference diagnostic",
+  "seed": 0,
+  "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+  "official_reference": {
+    "path": "scripts/roboarc/oracles/bed-bolt-03-i01/privileged.npz",
+    "sha256": "2f4d66f1b1aa9bc36c5b013a530d3e235cc78deb8addcdc8631b8e61aca4225a",
+    "shape": [
+      15540,
+      14
+    ],
+    "robot": "aloha-2"
+  },
+  "instance_sha256": "8f404584a8af9a8e01cc9fa73ccc5a3efaf624702e38b4c743d634baf0b59244",
+  "model_compiler": {
+    "runtime_version": "3.14.0",
+    "python_version": "3.14.0",
+    "packaged_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d"
+  },
+  "grading": {
+    "physics_dt_s": 0.000625,
+    "grade_dt_s": 0.0025,
+    "required_stable_s": 0.5,
+    "limits": {
+      "key_linear": 0.001,
+      "key_angular": 0.02,
+      "bolt_linear": 0.001,
+      "bolt_angular": 0.02
+    },
+    "source_verifier_sha256": "4d7b2e03124c1bf3ac63534fab95dfd56ae3151a6aa6c8bd348d07e163477c58",
+    "terminal": {
+      "MuJoCo": {
+        "grade": 1,
+        "terminal_time_s": 388.48000000557835,
+        "qualifying_ticks": 200,
+        "threshold_exceedances": {
+          "key_linear": 0,
+          "key_angular": 0,
+          "bolt_linear": 0,
+          "bolt_angular": 0
+        },
+        "end_continuous_s": 0.5000000000000003,
+        "end_depth_m": 0.08360415420835716
+      },
+      "PhysX": {
+        "grade": 0,
+        "terminal_time_s": 388.5000000055788,
+        "qualifying_ticks": 187,
+        "threshold_exceedances": {
+          "key_linear": 3,
+          "key_angular": 10,
+          "bolt_linear": 0,
+          "bolt_angular": 0
+        },
+        "end_continuous_s": 0.057500000000000016,
+        "end_depth_m": 0.0838686013685227
+      }
+    }
+  },
+  "paired_control": {
+    "identical_home_snapshot": true,
+    "changed_source_files": [
+      "task/RoboDojo/roboarc_lite/core/physics.py"
+    ],
+    "first_different_control": {
+      "joint_positions": 158,
+      "joint_velocities": 158,
+      "joint_efforts": 158,
+      "body_poses_wxyz": 158,
+      "body_twists_world": 158,
+      "active_grasp_welds": null,
+      "grasp_active": null,
+      "requested_controls": null,
+      "applied_controls": null,
+      "status": null,
+      "grade": null,
+      "failure": null,
+      "metrics": 176
+    },
+    "first_different_state_control": 158,
+    "first_stage_difference": {
+      "slot": 1526,
+      "grasped_key": null,
+      "bolt": 158,
+      "key": 1528
+    }
+  },
+  "square_slot_and_key_grasp": {
+    "l40_sham": {
+      "slot": {
+        "first": null,
+        "total_rows": 0,
+        "longest": null,
+        "transition_rows": []
+      },
+      "grasped_key": {
+        "first": 643,
+        "total_rows": 14877,
+        "longest": [
+          643,
+          15519
+        ],
+        "transition_rows": [
+          [
+            643,
+            15519
+          ]
+        ]
+      }
+    },
+    "l40_supported": {
+      "slot": {
+        "first": 1526,
+        "total_rows": 13570,
+        "longest": [
+          1526,
+          15095
+        ],
+        "transition_rows": [
+          [
+            1526,
+            15095
+          ]
+        ]
+      },
+      "grasped_key": {
+        "first": 643,
+        "total_rows": 14877,
+        "longest": [
+          643,
+          15519
+        ],
+        "transition_rows": [
+          [
+            643,
+            15519
+          ]
+        ]
+      }
+    },
+    "rtx5090_supported": {
+      "slot": {
+        "first": 1526,
+        "total_rows": 13570,
+        "longest": [
+          1526,
+          15095
+        ],
+        "transition_rows": [
+          [
+            1526,
+            15095
+          ]
+        ]
+      },
+      "grasped_key": {
+        "first": 643,
+        "total_rows": 14877,
+        "longest": [
+          643,
+          15519
+        ],
+        "transition_rows": [
+          [
+            643,
+            15519
+          ]
+        ]
+      }
+    }
+  },
+  "source_manifest_sha256": {
+    "l40_sham": "0cc7b42c3d3b31bacc034f94f040eab113a4bef1a5e6d737a5e5ccd1b122836d",
+    "l40_supported": "2302d46f0bcf0219c73fc39e02b5a773c0768cd817ea1c4bf07629bdfa60b3e4",
+    "rtx5090_supported": "2302d46f0bcf0219c73fc39e02b5a773c0768cd817ea1c4bf07629bdfa60b3e4"
+  },
+  "recorded_observer_runtime_sha256": "4db567c4d8ec005884de9b38b8b3712d318942956ecd5a4899c7b54ab499813d",
+  "observer_boundaries_matching_unobserved": 15541,
+  "decompressed_state_sha256": {
+    "l40_sham": "df05f12fcea3d2c87521715b30498f6b94bfa1d0d30df7b28cb25e53585b2edd",
+    "l40_supported": "34499b8fd0ad22dd0bab3797425aa6efab27ec9b577c7070f7f11fc77af3e15b",
+    "rtx5090_supported": "34499b8fd0ad22dd0bab3797425aa6efab27ec9b577c7070f7f11fc77af3e15b"
+  },
+  "recorded_target_metrics": {
+    "evaluation_status": "available",
+    "seated": true,
+    "aligned": true,
+    "quiet": true,
+    "engaged": true,
+    "engaged_turns": 14.71377386335741,
+    "tip_depth_m": 0.0838686013685227,
+    "axis_angle_rad": 0.00037245639129274133,
+    "key_slipping": false,
+    "seat_depth_m": 0.085,
+    "holding_allowed": true,
+    "stable_time_s": 0.057500000000000016,
+    "goal_evaluation_complete": true,
+    "physical_goal_met": false,
+    "contact_review": null,
+    "forcing": null
+  },
+  "media": {
+    "file": "official-reference.mp4",
+    "sha256": "91d9b30c31eaa68efa9f32b03a301da31d38215004a2a704e6739d0960fa51a2",
+    "codec": "h264",
+    "width": 858,
+    "height": 1122,
+    "camera_names": [
+      "cam_high",
+      "cam_low",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ],
+    "upper": "Released RoboARC official reference, four MuJoCo cameras",
+    "lower": "Isaac Sim official reference, four RTX cameras on RTX 5090",
+    "paired_samples": 707,
+    "total_frames": 709,
+    "cell_counts": {
+      "native": {
+        "measured": 708,
+        "ended": 1
+      },
+      "isaac": {
+        "measured": 708,
+        "not_sampled": 1
+      }
+    },
+    "max_abs_matched_delta_s": 5.653703283314826e-09,
+    "terminal_frames": [
+      {
+        "native_step": "15540",
+        "isaac_step": "",
+        "native_s": "388.47999999992055",
+        "isaac_s": "",
+        "native_cell": "measured",
+        "isaac_cell": "not_sampled"
+      },
+      {
+        "native_step": "",
+        "isaac_step": "15540",
+        "native_s": "",
+        "isaac_s": "388.5000000055788",
+        "native_cell": "ended",
+        "isaac_cell": "measured"
+      }
+    ]
+  },
+  "terminal_tick_csv_sha256": "10108352b286c1bef122c1553191d7d90509ad23433dcbfc93ad7a69c3a1384c"
+}

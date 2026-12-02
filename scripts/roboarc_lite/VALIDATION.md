@@ -22,6 +22,8 @@ Three additional seed-zero tasks passed under independent GPT-6.2 Astra Extra Hi
 
 The Claws 12 and Rope 07 actions also passed through the public replay entry on L40. On Rope 07 all 2,444 recorded boundaries matched the original episode in joint position, velocity, effort and grasp state. The 307 shared rope-tension samples and 63 complete grading records matched exactly. Rope 07 also passed twice from fresh resets on the recorded runtime, executing all 2,443 submitted controls both times. The Rope 06 and Rope 07 videos pair 431 and 307 physical times respectively. The upper row shows MuJoCo replaying the model's submitted actions. The lower row shows the original Isaac Sim execution. [Rope 07 video](examples/rope-threading-07-astra.mp4) · [Rope 07 actions](examples/rope-threading-07-astra.npz) · [Migration playbook](MIGRATION_PLAYBOOK.md)
 
+Bed Bolt 03 has a four-camera diagnostic replay of the official controls. The target seated the bolt and ended with 0.0575 s of the required 0.5000 s of continuous stability. Its original grade was 0. The case includes the native and target measurements at all 200 terminal grading ticks. [Paired movie and comparison](examples/diagnostics/bed-bolt-03/README.md)
+
 ## Initial 30-task baseline
 
 This run uses the 30 published seed-zero privileged action archives in RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. The native verifier passed both replays for all 30 tasks. Isaac Sim passed 3 of 30 using the same commands and the original terminal rules. The table counts one reference per task. Both engines replayed the published references without model inference.
