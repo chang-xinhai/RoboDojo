@@ -1,0 +1,119 @@
+{
+  "input_source": "official_reference",
+  "trajectory_sha256": "0bfcaf1ce04871feff7577ac6db8207b0887f235f49eb351131f5f12fb334cf1",
+  "native_sampled_control_boundaries": 4703,
+  "native_sampled_minimum": {
+    "row": 45000,
+    "signed_gap_mm": 77.06798376458953
+  },
+  "target_control_boundary_scans": {
+    "isaac_baseline": {
+      "qpos_sha256": "48c51300e1b159c435f71e057509b6baa967689efc44bfad6b2740975dd49955",
+      "qvel_sha256": "9d0702973330e2f9965d1c817b9a5845a8e9100d9272450a7e07f3b5ef89b63c",
+      "source_home_sha256": "917b2bc63ab1ec624593f08b7aff161dc4f0dea407d53bbeee89396b49fd701c",
+      "count": 379530,
+      "exact_queries": 943,
+      "min_event": {
+        "row": 45019,
+        "signed_gap_mm": 74.69340607316492,
+        "recomputed_native_contact": []
+      },
+      "same_number_model_failure_row": {
+        "row": 23521,
+        "signed_gap_mm": 487.0091231491502,
+        "recomputed_native_contact": []
+      }
+    },
+    "official_7d6": {
+      "qpos_sha256": "6505495da9372ab501956042c28db5d46841c14f5151c915bcc13b910859d1ba",
+      "qvel_sha256": "68e0b013e4a2660554259cd7ef9bc7e7b50ad0cc821c0106dbb5c5b4adc910f9",
+      "source_home_sha256": "917b2bc63ab1ec624593f08b7aff161dc4f0dea407d53bbeee89396b49fd701c",
+      "count": 379530,
+      "exact_queries": 287260,
+      "min_event": {
+        "row": 373788,
+        "signed_gap_mm": -0.08048766396932985,
+        "recomputed_native_contact": [
+          {
+            "signed_gap_mm": -0.08095944818208697,
+            "normal_load_n": 5.770379728214648
+          },
+          {
+            "signed_gap_mm": -0.08095944818208697,
+            "normal_load_n": 5.770379728214648
+          }
+        ]
+      },
+      "same_number_model_failure_row": {
+        "row": 23521,
+        "signed_gap_mm": 486.90200337459254,
+        "recomputed_native_contact": []
+      }
+    },
+    "sampled": {
+      "qpos_sha256": "81f5c69508a609e0dafd46d6e14b01e9921189d0553d165372f5279ff2b49ea0",
+      "qvel_sha256": "551473856490b64c24cc9238b94c6bf61de0da605483b3c46195492a93e19e83",
+      "source_home_sha256": "917b2bc63ab1ec624593f08b7aff161dc4f0dea407d53bbeee89396b49fd701c",
+      "count": 379530,
+      "exact_queries": 160239,
+      "min_event": {
+        "row": 43305,
+        "signed_gap_mm": 76.6799791837262,
+        "recomputed_native_contact": []
+      },
+      "same_number_model_failure_row": {
+        "row": 23521,
+        "signed_gap_mm": 488.4165452093969,
+        "recomputed_native_contact": []
+      }
+    },
+    "pgs_contact": {
+      "qpos_sha256": "2086b2bc8262a10d722801b9e33c6c3474bb0aaf681a5091cd719291f4acc3b0",
+      "qvel_sha256": "9c1c5da83664172b3fa17f81be525e7fd3a8c96e7263d7460a5fe60cd453cbb5",
+      "source_home_sha256": "917b2bc63ab1ec624593f08b7aff161dc4f0dea407d53bbeee89396b49fd701c",
+      "count": 379530,
+      "exact_queries": 254079,
+      "min_event": {
+        "row": 373821,
+        "signed_gap_mm": -0.3882581366054415,
+        "recomputed_native_contact": [
+          {
+            "signed_gap_mm": -0.40051636062813867,
+            "normal_load_n": 28.664545183109123
+          },
+          {
+            "signed_gap_mm": -0.2930959934595878,
+            "normal_load_n": 9.746656351830708
+          }
+        ]
+      },
+      "same_number_model_failure_row": {
+        "row": 23521,
+        "signed_gap_mm": 487.352091974146,
+        "recomputed_native_contact": []
+      }
+    }
+  },
+  "matched_official_window": {
+    "start": 125470,
+    "end": 125534,
+    "first_post_pose_divergence_tick": 501901,
+    "collider_count": 1626,
+    "runs": {
+      "official-pgs-sham-125470": {
+        "sdk_pair_active_steps": 203,
+        "max_true_pre_overlap_mm": 0.19365365842430585,
+        "sdk_pair_loaded_during_native_preseparation_steps": 126,
+        "peak_sdk_normal_impulse_Ns": 0.09045939877074193,
+        "official_breakdown_first": null
+      },
+      "official-pgs-edge-125470": {
+        "sdk_pair_active_steps": 125,
+        "max_true_pre_overlap_mm": 0.3779743876470053,
+        "sdk_pair_loaded_during_native_preseparation_steps": 0,
+        "peak_sdk_normal_impulse_Ns": 0.07193291430185465,
+        "official_breakdown_first": null
+      }
+    }
+  }
+}
