@@ -483,6 +483,43 @@
       "identical_full_state_boundaries": 1651,
       "first_grasp_row": 160,
       "both_shank_collision_routes_checked_against_source_mesh": true
+    },
+    "final_published_full_replay": {
+      "public_commit": "7dd50b3ba53b5e83ed401d73e76c6f6a588a74ba",
+      "product_runtime": "5cff98818b2fbc5ec7c317cbab5bc3f4604411657e034eac3640a55ec71ee003",
+      "compiler": "3.14.0",
+      "official_input_sha256": "2f4d66f1b1aa9bc36c5b013a530d3e235cc78deb8addcdc8631b8e61aca4225a",
+      "comparison_runtime": "fcbf53fc634d845aa86dfb65b6cd46c33707f631be9f6d95f70cea5be812bbef",
+      "equal_complete_control_boundaries": 15541,
+      "grade": 0.0,
+      "executed_rows": 15540,
+      "termination": "reference_exhausted",
+      "sim_time_s": 388.5000000055788,
+      "result_sha256": "663a74f82b8846047060d59831e340e112dc535c6795cd9bc5569bf1b0c90626",
+      "metrics": {
+        "evaluation_status": "available",
+        "seated": true,
+        "aligned": true,
+        "quiet": true,
+        "engaged": true,
+        "engaged_turns": 14.71377386335741,
+        "tip_depth_m": 0.0838686013685227,
+        "axis_angle_rad": 0.00037245639129274133,
+        "key_slipping": false,
+        "seat_depth_m": 0.085,
+        "holding_allowed": true,
+        "stable_time_s": 0.057500000000000016,
+        "goal_evaluation_complete": true,
+        "physical_goal_met": false,
+        "contact_review": null,
+        "forcing": null
+      }
+    },
+    "bed_bolt_05_regression": {
+      "prefix_actions_per_reset": 540,
+      "matching_states": 541,
+      "first_grasp_row": 160,
+      "includes_cold_reset_with_ratchet_limit": true
     }
   }
 }
