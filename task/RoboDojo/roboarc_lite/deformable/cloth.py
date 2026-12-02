@@ -165,9 +165,9 @@ class CoupledCloth:
     def before(self, env):
         c = self.cloth
         if self.counter == 0:
+            self.manager.before_tick(self.completed_ticks + 1)
             c.tick_start = c.vertices()
             c.tick_begin()
-            self.manager.before_tick(self.completed_ticks + 1)
         if (self.counter + 1) % self.stride == 0:
             self.robot_acceleration.begin(env.data)
         if self.counter % self.stride == 0:
@@ -189,6 +189,8 @@ class CoupledCloth:
         self.manager.backend.sample()
         if self.counter == self.stride * self.source_steps:
             self.completed_ticks += 1
+            # Candidate evidence reads the source world's completed physics tick.
+            env.source_world.physics_step = self.completed_ticks
             self.manager.after_tick(self.source_tick_dt)
             self.counter = 0
             if self.completed_ticks % max(1, int(env.instance["simulator"]["control_decimation"])) == 0:

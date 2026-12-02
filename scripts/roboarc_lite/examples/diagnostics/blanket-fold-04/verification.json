@@ -1,0 +1,136 @@
+{
+  "stages": {
+    "source": {
+      "first_candidate_tick": 1314,
+      "first_candidate_evidence_tick": 1314,
+      "positive_candidate_calls": 12,
+      "event_tick": 1325,
+      "event_evidence_tick": 1325,
+      "effective_tick": 1326,
+      "event_row": 133,
+      "event_hand": "right",
+      "material_center": [
+        "blanket",
+        2048
+      ],
+      "event_pin_nodes": [
+        1966,
+        2006,
+        2007,
+        2008,
+        2046,
+        2047,
+        2048,
+        2049,
+        2088,
+        2089,
+        2090
+      ],
+      "hand_body": "right/gripper_link",
+      "candidate_surface_gaps_m": [
+        0.005327620449605225,
+        0.0058715311091707655
+      ],
+      "phases": [
+        "manager.before_tick",
+        "cloth.tick_begin",
+        "manager.after_tick"
+      ],
+      "trace_sha256": "d1f0493045f00dc80e7d2ed30c4c98a809bedd7823535371669a721b76883f09"
+    },
+    "before": {
+      "first_candidate_tick": 1315,
+      "first_candidate_evidence_tick": 1314,
+      "positive_candidate_calls": 12,
+      "event_tick": 1326,
+      "event_evidence_tick": 1325,
+      "effective_tick": 1327,
+      "event_row": 133,
+      "event_hand": "right",
+      "material_center": [
+        "blanket",
+        2048
+      ],
+      "event_pin_nodes": [
+        1966,
+        2006,
+        2007,
+        2008,
+        2046,
+        2047,
+        2048,
+        2049,
+        2088,
+        2089,
+        2090
+      ],
+      "hand_body": "right/gripper_link",
+      "candidate_surface_gaps_m": [
+        0.00531724659458044,
+        0.005863831968190527
+      ],
+      "phases": [
+        "cloth.tick_begin",
+        "manager.before_tick",
+        "manager.after_tick"
+      ],
+      "trace_sha256": "2204cf64e45e3ee9bad061b55346de410916d2fe6733154d3916d039d967bddf"
+    },
+    "after": {
+      "first_candidate_tick": 1315,
+      "first_candidate_evidence_tick": 1315,
+      "positive_candidate_calls": 12,
+      "event_tick": 1326,
+      "event_evidence_tick": 1326,
+      "effective_tick": 1327,
+      "event_row": 133,
+      "event_hand": "right",
+      "material_center": [
+        "blanket",
+        2048
+      ],
+      "event_pin_nodes": [
+        1966,
+        2006,
+        2007,
+        2008,
+        2046,
+        2047,
+        2048,
+        2049,
+        2088,
+        2089,
+        2090
+      ],
+      "hand_body": "right/gripper_link",
+      "candidate_surface_gaps_m": [
+        0.00531724659458044,
+        0.005863831968190527
+      ],
+      "phases": [
+        "manager.before_tick",
+        "cloth.tick_begin",
+        "manager.after_tick"
+      ],
+      "trace_sha256": "f752b94cede62578f022cebcffc7589da160d591ada9356686a28a73850ff0de"
+    }
+  },
+  "input_sha256": "7a4f4bfb6d9203373c33ef920f8cff5cea379cd57894ffbb61dfb25fd39ac977",
+  "product_base_revision": "e1be3be3e10395e05ca6b81c91c2354928528e87",
+  "product_before_bridge_sha256": "a806230b2d9ea657090ea3118873a86b2ded9e911f01513660b3e889bfc11d5f",
+  "product_after_bridge_sha256": "a1b8875d1035da3d9dc2fa987ba3ec5332d0766a59223f86068230e53d955b5b",
+  "target_equal_state_boundaries": 161,
+  "target_equal_per_boundary": [
+    "robot_qpos",
+    "robot_qvel",
+    "robot_ctrl",
+    "cloth_q",
+    "cloth_qd",
+    "cloth_bending_rest_angle",
+    "cloth_inverse_mass",
+    "pin_force"
+  ],
+  "target_candidate_geometry_and_nodes_exact": true,
+  "target_acquisition_geometry_exact": true,
+  "patch_sha256": "406e5e2db0b4cfdfe6a0c019042095ad9da48bde6cd0679b1498798c3076f2cf"
+}
