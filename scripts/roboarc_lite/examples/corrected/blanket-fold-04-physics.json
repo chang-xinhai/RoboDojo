@@ -1,0 +1,241 @@
+{
+  "requested_rows": 9064,
+  "control_hz": 40.0,
+  "capture_stride": 13,
+  "instance_file_sha256": "0664604ac8f93ed423f003160a1d473990faa3a92cd3baf273cd36c7cca9e2fc",
+  "archive_sha256": "ee3c99c6d4414d952ad197494d9ecdc49e9edf32a5c28cbfa7fdc829b3ff94b5",
+  "executed_rows": 8907,
+  "sim_time_s": 222.6525000019587,
+  "result_file_sha256": "31a74835439afb06af060fa3abc00464a0d019ff24d34ccc17f7014fdfea0b9f",
+  "states_gzip_sha256": "c75c67497bc9ee6487b39f073c782b498b73f478c90137f96a89530b3e5a6472",
+  "launch_file_sha256": "967e01b04d1f135773c926ad4410285991119123e09f5ae6c02a8c4ff2721f54",
+  "scene_file_sha256": "c9272c58fb7d853742f5801ab06b600e81423385a7617b826ba2b9a8908cab0f",
+  "requested_f32_le_sha256": "46aec4607d010a0535b4ab8542a264a77883fdbe4852cc3b09515f407b22ba96",
+  "applied_f64_le_sha256": "818b41d961e2b9af1922031cbb64e9a070307bc892511b416fc50c5ff3a71101",
+  "seed": 0,
+  "grade": 1.0,
+  "status": "success",
+  "original_grader_metrics": {
+    "gates": {
+      "folded": true,
+      "above_table": true,
+      "material_intact": true,
+      "settled": true
+    },
+    "fold": {
+      "named_points_mm": {
+        "LN": 13.0,
+        "LF": 45.3,
+        "RN": 20.1,
+        "RF": 11.1
+      },
+      "stacking_all": 0.933,
+      "stacking_covered": 0.882,
+      "outline_iou_fitted": 0.954,
+      "dz_max_mm": 30.0,
+      "over_target_mm": 28.5,
+      "placement": {
+        "offset_mm": 6.0,
+        "angle_deg": 1.97
+      },
+      "terms": {
+        "named_points": true,
+        "stacking_order": true,
+        "outline": true,
+        "flat": true,
+        "placement": true
+      },
+      "ok": true
+    },
+    "maximum_height_m": 0.046954984217882134,
+    "maximum_speed_m_s": 0.014246603954188896,
+    "maximum_stretch_ratio": 1.0122368635673227,
+    "final_settling": {
+      "evaluation_status": "available",
+      "missing_evidence": [],
+      "assist_released": true,
+      "robot_clear": true,
+      "clearance_lower_bound_m": 0.01635554984546206,
+      "quiet": true,
+      "drift_bounded": true,
+      "maximum_speed_m_s": 0.014246603954188896,
+      "maximum_angular_speed_rad_s": 0.0,
+      "maximum_drift_m": 0.0013621044356903328,
+      "maximum_rotation_drift_rad": 0.0,
+      "sampling_scope": "physics_tick_end",
+      "coarse_clearance_lower_bound_m": 0.01635554984546206,
+      "refined_fem_targets": [],
+      "clearance_method": "conservative_collision_bounds",
+      "robot_contact_policy": "active_parts_clearance_v1",
+      "fixed_robot_boxes_exempt": 2
+    },
+    "evaluation_status": "available",
+    "stable_time_s": 0.5000000000000003,
+    "goal_evaluation_complete": true,
+    "physical_goal_met": true,
+    "contact_review": null,
+    "forcing": null
+  },
+  "regrasp_actual_bind_control": 8734,
+  "regrasp_actual_left_vbd_nodes": [
+    120,
+    121,
+    122,
+    161,
+    162,
+    163,
+    202,
+    203,
+    204
+  ],
+  "regrasp_actual_release_control": 8811,
+  "material_at_reset": {
+    "scope": "same_hand_opposed_fingertip_contacts",
+    "measured_leaves": 104,
+    "changed": {
+      "/World/MJCF/r3/b12/g24_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b12/g25_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b12/g26_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b13/g29_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b13/g30_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b13/g31_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b22/g54_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b22/g55_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b22/g56_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b23/g59_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b23/g60_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      },
+      "/World/MJCF/r3/b23/g61_opposed": {
+        "flags_before": 0,
+        "flags_after": 2,
+        "static_dynamic_mu": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "writer_sha256": "6417eec6cd478385cfe808d6f2ebff97bdbb2fd388c19fa3c1879ec2ac4527d5",
+    "reader_sha256": "d6375763bfceb252e79018ab2f34b8f07dc4aa9afb029baf61360f7d74955c85"
+  },
+  "action_provenance": {
+    "method": "reference_script",
+    "input_sha256": "ee3c99c6d4414d952ad197494d9ecdc49e9edf32a5c28cbfa7fdc829b3ff94b5",
+    "reference_sha256": "7a4f4bfb6d9203373c33ef920f8cff5cea379cd57894ffbb61dfb25fd39ac977",
+    "input_rows": 9064,
+    "exactly_unchanged_official_prefix_rows": 5680,
+    "official_prefix_rows_that_were_modified": 917,
+    "executed_rows": 8907,
+    "origin_summary": "Official privileged archive; scripted joint targets from measured material alignment, slower placement, clearance, and a second left grip and release; no model policy during playback.",
+    "requested_f32_le_sha256": "46aec4607d010a0535b4ab8542a264a77883fdbe4852cc3b09515f407b22ba96",
+    "correction_evidence_files": {
+      "material-pickup-offsets.json": "3ef5b6d9fea10ab7148ef59aee5b15c634c49088919db19cfc5eac2cd8568f8a",
+      "pickups22-25-26-29-tracked.json": "3757f6468012b0b362c3880a6ce8d5c68774ddd7ed93a128e57bd1474cb714ff",
+      "tracked-place30-slow.json": "cfc68bbc2c0f182d93211b08292bee11d9f06809661bca3de3bb76f0d22e2523",
+      "tracked-flapclear.json": "1e43aae09bfd661cfb9b072a3e4d19ba64856661d9262683d83b5dfef6fb943c",
+      "tracked-flat-corner-seat.json": "2b513d282acafbc2023b1ce8288f2e092662ada7e0193f9a8c3d3711582e1149",
+      "tracked-corner-lift6.json": "99717be9015db93583232659171cedfdba6a444e6bb8d288768fb04f1758fd27",
+      "height-failure-localization.json": "04ab4a9d2f1f1c359774688b20aa4620f0793a16ff8717e645f4a0f554c0980c"
+    }
+  },
+  "independent_replay": {
+    "hosts": [
+      {
+        "cpu": "AMD Ryzen 9 9950X",
+        "gpu": "GeForce RTX 5090",
+        "driver": "580.173.02",
+        "terminal_row": 8907,
+        "grade": 1.0,
+        "states_gzip_sha256": "c75c67497bc9ee6487b39f073c782b498b73f478c90137f96a89530b3e5a6472",
+        "result_sha256": "31a74835439afb06af060fa3abc00464a0d019ff24d34ccc17f7014fdfea0b9f"
+      },
+      {
+        "cpu": "Intel Xeon Platinum 8488C",
+        "gpu": "RTX PRO 6000 Blackwell Workstation Edition",
+        "driver": "580.95.05",
+        "terminal_row": 8907,
+        "grade": 1.0,
+        "states_gzip_sha256": "b4726a13798e7a848c764486a8fd97751fe822f028597420a0ca756009a8cb68",
+        "result_sha256": "0d3fcacb510d04f8280250200a3b6546fc482664e54242a57d7cb6aa2a756153"
+      }
+    ],
+    "state_boundaries_including_reset": 8908,
+    "identical_uncompressed_bytes": 23624970,
+    "uncompressed_state_stream_sha256": "c7d70e3a372a23226688e694c4f0b6f29d2371f8ac952052928fd3047ade9aa0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "task": "blanket-fold-04",
+  "method": "reference_script",
+  "seed": 0,
+  "grade": 1,
+  "actions_file": "blanket-fold-04.npz",
+  "actions_sha256": "ee3c99c6d4414d952ad197494d9ecdc49e9edf32a5c28cbfa7fdc829b3ff94b5",
+  "executed_rows": 8907,
+  "input_rows": 9064,
+  "unchanged_prefix_rows": 5680,
+  "native_grade": null,
+  "isaac": {
+    "grade": 1,
+    "source_sha256": "bc745de26ac35b8107be63f7e33b8504dbd5ee7ca7f306443717368dea0b50bc",
+    "compiler_version": "3.14.0",
+    "compiled_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d"
+  },
+  "replay_package": {
+    "file": "blanket-fold-04-materials.zip",
+    "sha256": "c2faed4711c3394324564dde29bce2af61f39415849a5d214f45dcb5b4b59cfe"
+  }
+}

@@ -1,10 +1,11 @@
 # Corrected trajectories for RoboARC-Lite
 
-Each episode starts at the released seed-zero home state and runs until the original task grader reports success. The upper film panel shows released RoboARC (MuJoCo). The lower panel shows RoboDojo (Isaac Sim). Both consume the same saved action archive. Their graders stop independently. The videos align available frames by physical time and retain the later engine's ending.
+Each episode starts at the released seed-zero home state and runs until the original task grader reports success. The upper film panel shows released RoboARC. The blanket uses its published VBD cloth solver coupled to MuJoCo. The lower panel shows RoboDojo (Isaac Sim). Both consume the same saved action archive. Their graders stop independently. The videos align available frames by physical time and retain the later engine's ending.
 
 | Task | Who chose the correction | Official prefix | Native success row | Isaac success row | Evidence |
 | --- | --- | ---: | ---: | ---: | --- |
 | Bed Bolt 03 | GPT-6.2 Astra Extra High | 15,151 | 15,220 | 16,185 | [Movie](bed-bolt-03.mp4) · [Controls](bed-bolt-03.npz) · [Grade and runtime](bed-bolt-03.json) |
+| Blanket Fold 04 | Scripted material-point corrections | 5,680 | Pending | 8,907 | [Controls](blanket-fold-04.npz) · [Grade and runtime](blanket-fold-04.json) · [Physical measurements](blanket-fold-04-physics.json) |
 | Cast Keyhole 03 | GPT-6.2 Astra Extra High | 12,202 | 12,202 | 12,421 | [Movie](cast-keyhole-03.mp4) · [Controls](cast-keyhole-03.npz) · [Grade and runtime](cast-keyhole-03.json) |
 | Cast Keyhole 05 | Scripted right-gripper release | 14,587 | 14,587 | 14,741 | [Movie](cast-keyhole-05.mp4) · [Controls](cast-keyhole-05.npz) · [Grade and runtime](cast-keyhole-05.json) |
 | Hedgehog in Cage 07 | Scripted hold | 7,224 | 7,224 | 7,242 | [Movie](hedgehog-in-cage-07.mp4) · [Controls](hedgehog-in-cage-07.npz) · [Grade and runtime](hedgehog-in-cage-07.json) |
@@ -15,6 +16,8 @@ Bed Bolt 03 paused during tool withdrawal, above the bolt and above the support.
 Cast Keyhole 03 opened the right gripper after the full released reference. The target passed 219 controls later with a continuous 0.500-second dwell. Knot Untying 05 held the released right wrist at its row-2,040 target and continued the left arm's original actions. At success the robot-to-rope clearance lower bound was 12.784 mm and peak rope speed was 0.515 mm/s.
 
 Cast Keyhole 05 held the final command for 80 controls, ramped the right gripper from 2 to 37 mm over 16 controls and held it open for 58 more. The right hand released the silver piece on control 14,669. A physical positive control produced a deep-contact review with the same measuring code. The package includes the contact SDK and source, measured solver witnesses, raw-force moment audit and a reproduction command. [Comparison and physical positive control](cast-keyhole-05-contacts.json) · [Cast Keyhole 05 replay package](cast-keyhole-05-replay.tar.gz)
+
+The Blanket Fold 04 runs on an RTX 5090 and an RTX PRO 6000 produced identical state logs at all 8,908 boundaries including reset. The left hand regrasped nine material nodes near the far-left corner and released them at control 8,811. At terminal confirmation the original grader measured a 30.0 mm stack, fitted outline IoU of 0.954 and a 16.36 mm conservative robot clearance. The recorded material setup preserves the two friction coefficients on all measured collision leaves. The SDK readback records the friction-memory flag changed on the twelve opposed fingertip leaves at reset. [Final grasp and settling trace](blanket-fold-04-landing.png) · [Original grade and SDK readback](blanket-fold-04-physics.json) · [SDK libraries and C++ sources](blanket-fold-04-materials.zip)
 
 ## Replay
 
