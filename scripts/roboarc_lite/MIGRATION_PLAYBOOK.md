@@ -2,7 +2,7 @@
 
 ## 先固定一次可复查的运行
 
-从 seed 0 的公开 `reset()` 开始，保留官方动作的 SHA-256、运行源码快照、实际加载的编译库、GPU 和求解线程。两边各自推进物理。原判首次通过时可以提前停。轨迹耗尽时读取实际成绩。每次成功都记录验证方式，可填写 **官方动作回放通过** 或 **Astra 在目标引擎独立闭环通过**。一个任务可以同时有两种记录。历史成功保留当时的环境条件，当前代码的复现成绩另记。
+从 seed 0 的公开 `reset()` 开始，保留官方动作的 SHA-256、运行源码快照、实际加载的编译库、GPU 和求解线程。两边各自推进物理。原判首次通过时可以提前停。轨迹耗尽时读取实际成绩。每次成功都注明动作来源。原封不动的官方动作记为 **官轨回放**，Astra 从目标端观测生成全程动作记为 **独立闭环**，其余成功注明 **Astra + 官轨**、**官轨 + 脚本修正** 或 **历史 Astra 动作 + 脚本修正**。同一任务可保留多种成绩。历史成功保留当时的环境条件，当前代码的复现成绩另记。
 
 从 RoboExact checkout 运行。将 `ISAAC_PYTHON` 设为该环境的 Python 可执行文件，`ROBOARC_ROOT` 设为固定版本的 RoboARC checkout，`RUNS` 设为实验目录。给每次实验指定新的输出目录。
 
@@ -26,6 +26,35 @@ bash scripts/robodojo.sh roboarc-lite replay --task "$task" \
 这组命令已在空实验目录实测。Slotted 02 的原版两次都在第 969 行严格通过。RTX 5090 上的 PhysX 回放使用发布的 3.14.0 编译库和 `ecb8e05a` 代码快照，也在第 969 行通过。两端终止时刻为 24.2225 s 和 24.2075 s。双引擎视频包含 122 个同时刻画面和分别保留的两个终止画面。
 
 **对齐评分流程。** 26 项拼图的发布版 verifier 使用 `load_trajectory(..., trusted=False)`，每行按场景自己的控制周期执行，实际终止可发生在行内。22 个动作档另存的 `physics_steps_per_action` 记录了原运行的每行动力学步数，正式打分不读取这列。发布版要求两次从初态回放均成功，至少一次在提交的原行内严格通过，且通过所有适用的接触审查。Flatten、Knot、Rope Threading、Slotted、Orbits、Lock 的原版 verifier 允许末目标额外保持至多 2 s。两次都靠这段保持才成功时得 0 分。四项 IKEA 则在最后一行和随后 1 s 两次检查，并要求两次回放各自的末态、保持末态哈希都可重复。记录中应区分单次严格成功与完整 verifier 复验。
+
+## 用目标端实际动作验证任务可解
+
+先从原评分记录找出最后一个已完成的操作，以及下一项未满足的几何、抓持或持续时间条件。可从该操作前的存档试几种末段动作，记录实物姿态、夹爪开度、稳定计时和接触复核。保留同一前缀、同样时长的原命令保持作为对照。正式验收从 seed 0 执行完整动作档，直到原判通过或轨迹耗尽。记录实际执行行数，便于区分提交长度和提前终止。
+
+拼图的 NPZ 至少包含发布任务族 `task`、原布局 `action_layout` 和实际控制矩阵 `actions`。IKEA 沿用该系列的 `ctrl`、`actuators`、`timestep` 和 `substeps`。生成一次提交档，两个引擎读取同一文件。将下列 `actions` 设为它的绝对路径，`method` 按动作生成方式选用 `astra_reference`、`reference_script` 或 `astra_script`。
+
+```bash
+actions="$RUNS/trajectory.npz"
+method=astra_reference
+out="$RUNS/corrected/$task"
+mkdir -p "$out"
+python - "$actions" "$method" "$out/action-provenance.json" <<'PYTHON'
+import hashlib, json, sys
+from pathlib import Path
+source, method, output = sys.argv[1:]
+receipt = {"method": method, "input_sha256": hashlib.sha256(Path(source).read_bytes()).hexdigest()}
+Path(output).write_text(json.dumps(receipt) + "\n")
+PYTHON
+bash scripts/robodojo.sh roboarc-lite native --task "$task" --trajectory "$actions" \
+  --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances" --out "$out/native"
+bash scripts/robodojo.sh roboarc-lite replay --task "$task" --trajectory "$actions" \
+  --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances" --out "$out/isaac"
+"$ISAAC_PYTHON" scripts/roboarc_lite/media/pair_reference.py \
+  --native "$out/native" --isaac "$out/isaac" --out "$out/paired" \
+  --action-provenance "$out/action-provenance.json"
+```
+
+配帧记录写入两端实际收到的动作散列、各自的终止时刻和得分。提交档可以包含在一端提前终止后才会执行的动作。报告中同时列出沿用的前缀、首次改动行、目标端原判结果和原生独立评分。一次成功可证明该版本在该初态有可行轨迹，跨种子成功率需要另外测量。
 
 ## 逐个评分时钟核对静稳
 

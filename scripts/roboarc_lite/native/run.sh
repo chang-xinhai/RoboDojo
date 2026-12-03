@@ -25,6 +25,13 @@ options=(--rm --network none --cpus="${NATIVE_CPUS:-3}" --pids-limit=512 --shm-s
     -e RCB_SESSION_LOG= -e RCB_MAX_STEPS="$cap" -e RCB_VERIFIER_BUDGET_S="$budget" -e SOURCE_REVISION="$revision" -e OFFICIAL_IMAGE="$image" -e MUJOCO_GL=egl -e PYOPENGL_PLATFORM=egl
     -v "$src:/src:ro" -v "$instance/instance.json:/app/instance.json:ro" -v "$instance/instance_assets:/app/instance_assets:ro" -v "$taskdir/environment/runtime_binding.json:/app/runtime_binding.json:ro"
     -v "$here:/driver:ro" -v "$dest:/out" -w /tmp)
+trajectory_args=()
+if [[ -n "${NATIVE_TRAJECTORY:-}" ]]; then
+    trajectory=$(realpath -e "$NATIVE_TRAJECTORY")
+    [[ -f "$trajectory" ]]
+    options+=(-v "$trajectory:/input/trajectory.npz:ro")
+    trajectory_args=(--trajectory /input/trajectory.npz)
+fi
 if [[ "$renderer" == "nyx" || "$base" == blanket-* ]]; then
     # The published blanket dynamics use CUDA even with the software rasterizer.
     min_free=${NATIVE_GPU_MIN_FREE_MIB:-3072}
@@ -38,4 +45,4 @@ if [[ "$renderer" != "nyx" ]]; then
     options+=(-e RCB_RENDER=off -e EGL_PLATFORM=surfaceless -e LIBGL_ALWAYS_SOFTWARE=1
               -e __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json)
 fi
-exec docker run "${options[@]}" "$image" timeout --kill-after=10s "$budget" python -u /driver/replay.py "roboarc-$base" --renderer "$renderer" "${@:5}"
+exec docker run "${options[@]}" "$image" timeout --kill-after=10s "$budget" python -u /driver/replay.py "roboarc-$base" --renderer "$renderer" "${trajectory_args[@]}" "${@:5}"

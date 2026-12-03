@@ -53,25 +53,30 @@ def release_limits(tests):
     return limits
 
 
-def grade(name, task, out, binding):
+def grade(name, task, out, binding, submitted=None):
     tests = task / "tests"
-    trajectory = task / "solution/trajectory.npz"
     if binding["image"]["id"] != CONFIG_SHA:
         raise ValueError("The published IKEA compiler image differs from this runner's pinned manifest")
-    limits = release_limits(tests)
-    launch = dict(task_id=f"roboarc-ikea-{name}-i00", seed=0, source_image=IMAGE,
-                  source_binding_config_sha=CONFIG_SHA, trajectory=str(trajectory),
-                  trajectory_sha256=sha(trajectory), grader_sha256=sha(tests / "grade.py"))
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         raise FileExistsError(f"Native replay needs an empty output directory: {out}")
+    trajectory = task / "solution/trajectory.npz"
+    origin = "official_reference"
+    if submitted is not None:
+        trajectory = out / "submitted.npz"
+        shutil.copyfile(submitted, trajectory)
+        origin = "specified_trajectory"
+    limits = release_limits(tests)
+    launch = dict(task_id=f"roboarc-ikea-{name}-i00", seed=0, source_image=IMAGE,
+                  source=origin, source_binding_config_sha=CONFIG_SHA, trajectory=str(trajectory),
+                  trajectory_sha256=sha(trajectory), grader_sha256=sha(tests / "grade.py"))
     results = out / "verifier"
     results.mkdir()
     cmd = ["docker", "run", "--rm", "--network=none", "--shm-size", "1g",
            "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp",
            "-e", "MUJOCO_GL=osmesa", "-e", "PYOPENGL_PLATFORM=osmesa",
            "-e", "LP_NUM_THREADS=2", "-e", "OPENBLAS_NUM_THREADS=1",
-           "-v", f"{tests}:/tests:ro", "-v", f"{trajectory.parent}:/app/output:ro",
+           "-v", f"{tests}:/tests:ro", "-v", f"{trajectory}:/app/output/trajectory.npz:ro",
            "-v", f"{results}:/logs/verifier", IMAGE, "python", "/tests/grade.py",
            "--task", name, "--binding", "/tests/runtime_binding.json",
            "--traj", "/app/output/trajectory.npz", *limits]
@@ -90,9 +95,11 @@ def index(name, task, out, binding):
     movie = read(verifier / "replay.json")
     launch = read(out / "launch.json")
     task_id = f"roboarc-ikea-{name}-i00"
-    source_sha = sha(task / "solution/trajectory.npz")
+    origin = launch.get("source", "official_reference")
+    trajectory = out / "submitted.npz" if origin == "specified_trajectory" else task / "solution/trajectory.npz"
+    source_sha = sha(trajectory)
     if movie["task"] != name or launch["task_id"] != task_id or launch["trajectory_sha256"] != source_sha:
-        raise ValueError("The video, launch and given checkout refer to different tasks or original actions")
+        raise ValueError("The video, launch and given checkout refer to different tasks or actions")
     runs = verdict["evidence"]["replays"]
     if len(runs) != 2 or any(r["initial_state_sha"] != binding["initial_state_sha256"] for r in runs):
         raise ValueError("The verifier did not record two replays from the release-bound initial state")
@@ -125,7 +132,7 @@ def index(name, task, out, binding):
             shutil.copyfile(video, published)
     width, height = movie["size"]
     end = [r["state_sha"] for r in runs]
-    manifest = dict(task_id=task_id, physics_backend=f"Release-container MuJoCo {binding['runtime']['mujoco']}",
+    manifest = dict(task_id=task_id, source=origin, physics_backend=f"Release-container MuJoCo {binding['runtime']['mujoco']}",
         visual_renderer="MuJoCo OSMesa", task_scene_digest=binding["scene_digest"], trajectory_sha256=source_sha,
         source_image=launch["source_image"], source_initial_state_sha256=binding["initial_state_sha256"],
         video="reference.mp4", video_sha256=digest, frames=frames, frame_count=frames, fps=movie["fps"],
@@ -147,12 +154,15 @@ def main():
     parser.add_argument("--roboarc", required=True, type=Path, help="Original RoboARC checkout containing tasks/")
     parser.add_argument("--out", required=True, type=Path, help="Fresh result directory for one task")
     parser.add_argument("--index-only", action="store_true", help="Validate and publish an existing official run")
+    parser.add_argument("--trajectory", type=Path, help="Submitted IKEA controls accepted by the released verifier")
     args = parser.parse_args()
+    if args.trajectory is not None and args.index_only:
+        parser.error("--index-only reads the input saved with the existing run")
     out = args.out.resolve()
     task = args.roboarc.resolve() / "tasks" / f"roboarc-ikea-{args.task}-i00-privileged"
     binding = read(task / "tests/runtime_binding.json")
     if not args.index_only:
-        grade(args.task, task, out, binding)
+        grade(args.task, task, out, binding, args.trajectory)
     print(json.dumps(index(args.task, task, out, binding)))
 
 

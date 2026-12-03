@@ -7,8 +7,10 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 import roboarc
@@ -186,9 +188,7 @@ class ReferenceMovie:
         session_class.stop_video = stop
 
 
-def preview(movie, tools, task, archive, steps):
-    with np.load(archive, allow_pickle=False) as data:
-        actions = data["actions"][:steps]
+def preview(movie, tools, task, actions, provenance):
     session = tools.Session(task.name, instance="/app/instance.json", strict=True)
     try:
         session.reset()
@@ -203,7 +203,7 @@ def preview(movie, tools, task, archive, steps):
         save(movie.output / "preview.json", {
             "task_id": task.id, "renderer": movie.renderer, "frames": movie.frames,
             "camera_names": movie.names, "tiles_xywh": movie.tiles,
-            "input_archive": str(archive), "input_sha256": sha256(archive),
+            **provenance,
             "steps": session.n_steps, "sim_time_s": session.sim_time_s,
         })
     finally:
@@ -214,11 +214,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task")
     parser.add_argument("--renderer", choices=["mujoco", "nyx"], required=True)
-    parser.add_argument("--reference-mode", choices=("privileged", "standard"), default="privileged")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--reference-mode", choices=("privileged", "standard"), default="privileged")
+    inputs.add_argument("--trajectory", type=Path, help="Path to a submitted trajectory mounted in the container")
     parser.add_argument("--preview", type=int, metavar="ACTIONS", help="short camera check before full grading")
     args = parser.parse_args()
+    if args.preview is not None and args.preview < 1:
+        parser.error("--preview requires at least one action")
     out = Path("/out")
     task = roboarc.resolve(args.task)
+    if args.trajectory is not None:
+        # Hash and grade the same snapshot even if the host replaces or rewrites its archive.
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "trajectory.npz"
+            shutil.copyfile(args.trajectory, archive)
+            return run(args, out, task, archive, {
+                "source": "specified_trajectory",
+                "input_trajectory": str(args.trajectory),
+                "input_sha256": sha256(archive),
+            })
     if not task.reference or not Path(task.reference).is_file():
         save(out / "manifest.json", {"task_id": task.id, "state": "no_published_reference", "reference": task.reference})
         return
@@ -236,18 +250,35 @@ def main():
         end_hash = task.reference_end_hash if actual == reference["sha256"] else published.get("end_state")
         reference = dict(task=task.id, reference=str(archive), sha256=actual,
                          manifest_sha256=published["trajectory_sha256"], sha256_ok=True, end_hash=end_hash)
-    with np.load(archive, allow_pickle=False) as data:
-        rows = len(data["actions"])
+    return run(args, out, task, archive, {
+        "source": "official_reference",
+        "reference": reference,
+        "reference_mode": args.reference_mode,
+    })
+
+
+def run(args, out, task, archive, provenance):
     (out / "grade").mkdir(exist_ok=True)
     os.environ["RCB_VERIFIER_LOG_DIR"] = str(out / "grade")
     tests = Path(task.task_dirs["privileged"]) / "tests"
     sys.path.insert(0, str(tests))
     import rcb_topogym as tools
-    movie = ReferenceMovie(out, args.renderer, rows)
+    instance = json.loads(Path("/app/instance.json").read_text())
+    try:
+        actions, _ = tools.load_trajectory(archive, task.name, instance["action_dim"], layout=instance["action_layout"])
+    except tools.InvalidTrajectory:
+        if args.preview is not None:
+            raise
+        # Let the original grader write its submission error and reward.
+        rows = None
+    else:
+        rows = len(actions)
+    movie = ReferenceMovie(out, args.renderer, rows or 0)
     if args.preview is not None:
-        if args.preview < 1:
-            parser.error("--preview requires at least one action")
-        preview(movie, tools, task, archive, args.preview)
+        preview(movie, tools, task, actions[:args.preview], {
+            "input_archive": provenance.get("input_trajectory", str(archive)),
+            "input_sha256": provenance["input_sha256"] if "input_sha256" in provenance else provenance["reference"]["sha256"],
+        })
         return
     movie.install(tools.Session)
     source = tests / "grade.py"
@@ -260,7 +291,7 @@ def main():
     reward = json.loads((out / "grade/reward.json").read_text())
     result = {
         "task_id": task.id, "family": task.family, "suite": task.suite, "seed": 0, "robot": task.robot,
-        "reference": reference, "reference_mode": args.reference_mode, "input_rows": rows,
+        **provenance, "input_rows": rows,
         "execution_protocol": "strict trajectory verifier", "physics": "official MuJoCo " + mujoco.__version__,
         "renderer": args.renderer, "image": os.environ.get("OFFICIAL_IMAGE"),
         "source_revision": os.environ.get("SOURCE_REVISION"), "verifier_sha256": sha256(source),
@@ -275,9 +306,11 @@ def main():
             frames=movie.frames, control_hz=movie.clock, video_fps=12, stride_control_steps=movie.stride,
             camera_names=movie.names, tiles_xywh=movie.tiles, frame_map="frames.csv", sampled_state="states.jsonl",
             action_layout=movie.layout, gl_renderer=movie.gl_renderer, final_status=movie.status,
-            final_task_predicate=movie.goal, reference_end_hash_matches=hash_matches(movie.status["state_sha"], reference["end_hash"]),
+            final_task_predicate=movie.goal,
             video_sha256=sha256(out / "reference.mp4"),
         )
+        if "reference" in provenance:
+            result["reference_end_hash_matches"] = hash_matches(movie.status["state_sha"], provenance["reference"]["end_hash"])
     save(out / "manifest.json", result)
     print("NATIVE_RESULT", task.id, reward, flush=True)
     if code or not movie.finished:

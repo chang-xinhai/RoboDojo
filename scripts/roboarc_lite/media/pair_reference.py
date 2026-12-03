@@ -15,6 +15,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 
+ACTION_GENERATION_LABELS = {
+    "astra_reference": "Astra + reference",
+    "reference_script": "Reference + script",
+    "astra_script": "Prior Astra actions + script correction",
+}
+
+
 def read_json(path):
     return json.loads(path.read_text())
 
@@ -100,6 +107,8 @@ def grade_label(provenance):
         return "Final grade unavailable (unfinished prefix)"
     if provenance["terminal_grade_state"] == "interrupted":
         return "Final grade unavailable (interrupted run)"
+    if provenance.get("official_reward", {}).get("success_pending_review") == 1:
+        return "Official grade pending review"
     grade = provenance["terminal_grade"]
     if grade is None:
         return "Final grade unknown"
@@ -108,6 +117,8 @@ def grade_label(provenance):
 
 
 def action_label(provenance, other):
+    if generation := provenance.get("action_generation"):
+        return f"Saved action replay ({ACTION_GENERATION_LABELS[generation['method']]})"
     origin = provenance["action_origin"]
     mode = provenance.get("reference_mode")
     if origin == "official_reference":
@@ -329,6 +340,22 @@ def action_origin(result, sources, mode, archive_mode, catalog):
     return {"action_origin": "unknown"}
 
 
+def attach_action_generation(native, target, sidecar):
+    generation = read_json(sidecar)
+    method = generation.get("method") if isinstance(generation, dict) else None
+    if not isinstance(method, str) or method not in ACTION_GENERATION_LABELS:
+        raise ValueError(f"Invalid action generation method in {sidecar}. Use {', '.join(ACTION_GENERATION_LABELS)}")
+    for run in (native, target):
+        if (
+            run["action_origin"] != "specified_trajectory"
+            or run["action_origin_evidence"] == "catalog_sha256"
+            or run["action_archive_sha256"] != generation.get("input_sha256")
+        ):
+            raise ValueError(f"Action provenance in {sidecar} must match both supplied archive replays")
+    for run in (native, target):
+        run["action_generation"] = generation
+
+
 def stop_reasons(metadata):
     return {
         metadata[key]
@@ -431,6 +458,7 @@ def provenance(directory, native):
         for relative in ("verifier/reward.json", "grade/reward.json"):
             if (directory / relative).is_file():
                 reward = read_json(directory / relative)
+                result["official_reward"] = reward
                 break
         invalid_grade |= grading_fault(reward) or grading_fault(result.get("official_reward", {}))
         credited = reward.get("success")
@@ -453,7 +481,7 @@ def provenance(directory, native):
         prefix and physical_end != "absorbing_grader_breakdown"
     )
     grade = result.get("terminal", {}).get("grade")
-    if verified_grade is not None and (grade is None or external_stop or "timeout" in reasons):
+    if verified_grade is not None:
         grade = verified_grade
     if isinstance(grade, bool) or (isinstance(grade, float) and grade.is_integer()):
         grade = int(grade)
@@ -470,7 +498,7 @@ def provenance(directory, native):
     return result
 
 
-def compose(native_dir, target_dir, out, tolerance=1e-5, fps=None):
+def compose(native_dir, target_dir, out, tolerance=1e-5, fps=None, *, action_provenance=None):
     from scripts.roboarc_lite.media.rtx_recorder import RGBWriter
 
     ips = provenance(native_dir, True)
@@ -482,6 +510,8 @@ def compose(native_dir, target_dir, out, tolerance=1e-5, fps=None):
             raise ValueError(f"{key} differs: {ips[key]} vs {tps[key]}")
     if "instance_id" in ips and "instance_id" in tps and ips["instance_id"] != tps["instance_id"]:
         raise ValueError("Source and target instance IDs differ")
+    if action_provenance is not None:
+        attach_action_generation(ips, tps, action_provenance)
     out.mkdir(parents=True, exist_ok=False)
     try:
         font = ImageFont.truetype("DejaVuSans.ttf", 18)
@@ -666,6 +696,7 @@ def main():
     parser.add_argument("--native", required=True, type=Path)
     parser.add_argument("--isaac", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--action-provenance", type=Path, help="Generation sidecar containing method and input_sha256")
     parser.add_argument("--clock-tolerance", type=float, default=1e-5)
     args = parser.parse_args()
     if not 0 <= args.clock_tolerance <= 1e-3:
@@ -673,7 +704,11 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
     print(
         json.dumps(
-            compose(args.native.resolve(), args.isaac.resolve(), args.out.resolve(), args.clock_tolerance), indent=2
+            compose(
+                args.native.resolve(), args.isaac.resolve(), args.out.resolve(), args.clock_tolerance,
+                action_provenance=args.action_provenance,
+            ),
+            indent=2,
         )
     )
 

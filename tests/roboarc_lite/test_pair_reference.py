@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from scripts.roboarc_lite.catalog import reference_entry
-from scripts.roboarc_lite.media.pair_reference import action_label, grade_label, provenance
+from scripts.roboarc_lite.media.pair_reference import action_label, attach_action_generation, grade_label, provenance
 
 
 class PairReferenceLabelsTest(unittest.TestCase):
@@ -71,6 +71,42 @@ class PairReferenceLabelsTest(unittest.TestCase):
         self.assertEqual(action_label(unknown, native), "Unknown")
         self.assertEqual(grade_label(replay), "Final grade 0.25")
         self.assertEqual(grade_label(unknown), "Final grade unknown")
+
+    def test_generation_labels_require_matching_saved_replay_hashes(self):
+        receipt = {"task": "buzz-wire-3d-02", "source": "specified_trajectory", "input_sha256": "a" * 64}
+        native = self.metadata(True, manifest=receipt)
+        target = self.metadata(False, launch=receipt)
+        with TemporaryDirectory() as root:
+            sidecar = Path(root) / "action-provenance.json"
+            for method, label in (
+                ("astra_reference", "Astra + reference"),
+                ("reference_script", "Reference + script"),
+                ("astra_script", "Prior Astra actions + script correction"),
+            ):
+                with self.subTest(method=method):
+                    data = {"method": method, "input_sha256": receipt["input_sha256"]}
+                    sidecar.write_text(json.dumps(data))
+                    attach_action_generation(native, target, sidecar)
+                    self.assertEqual(native["action_generation"], data)
+                    self.assertEqual(action_label(native, target), f"Saved action replay ({label})")
+                    self.assertEqual(action_label(target, native), f"Saved action replay ({label})")
+            wrong = self.metadata(False, launch={**receipt, "input_sha256": "b" * 64})
+            live = self.metadata(False, launch={**receipt, "source": "independent_controller"})
+            official = self.metadata(False, launch={
+                **receipt, "input_sha256": reference_entry(receipt["task"])["sha256"],
+            })
+            for other in (wrong, live, official):
+                with self.assertRaisesRegex(ValueError, "must match both supplied archive replays"):
+                    attach_action_generation(native, other, sidecar)
+
+    def test_native_official_grade_takes_precedence_over_last_replay_success(self):
+        reward = {"success": 0, "infra_error": 0, "grader_error": 0}
+        manifest = {"final_status": {"success": True, "episode_end": "success"}}
+        result = self.metadata(True, manifest=manifest, **{"grade/reward": reward})
+        self.assertEqual(grade_label(result), "Final grade 0 (FAIL)")
+        self.assertIs(result["terminal"]["grade"], True)
+        review = self.metadata(True, manifest=manifest, **{"grade/reward": {**reward, "success_pending_review": 1}})
+        self.assertEqual(grade_label(review), "Official grade pending review")
 
     def test_prefix_keeps_raw_grade_but_has_no_final_grade(self):
         for fields in (
