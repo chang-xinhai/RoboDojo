@@ -1,19 +1,158 @@
 {
   "task": "blanket-fold-04",
   "method": "reference_script",
+  "author": "Official reference with scripted material-point corrections",
+  "description": "从官方前 5,680 行继续，以实测布角修正手腕、夹持与放置。末段在第 8,734 行抓住邻近同一左远角的合法材料，第 8,811 行松手。",
   "seed": 0,
   "grade": 1,
-  "actions_file": "blanket-fold-04.npz",
   "actions_sha256": "ee3c99c6d4414d952ad197494d9ecdc49e9edf32a5c28cbfa7fdc829b3ff94b5",
-  "executed_rows": 8907,
   "input_rows": 9064,
+  "executed_rows": 8907,
+  "control_columns": 14,
   "unchanged_prefix_rows": 5680,
-  "native_grade": null,
+  "changed_or_appended_rows_executed": 3227,
+  "sim_time_s": 222.6525000019587,
+  "native_grade": 0,
+  "paired_frames": 686,
+  "full_frames": 700,
+  "max_abs_clock_error_s": 1.924632897498668e-09,
+  "actions_file": "blanket-fold-04.npz",
+  "movie_file": "blanket-fold-04.mp4",
+  "success_criterion": "Unmodified task grader on a fresh seed-zero Isaac Sim episode",
+  "controller_basis": {
+    "archive_sha256": "7a4f4bfb6d9203373c33ef920f8cff5cea379cd57894ffbb61dfb25fd39ac977",
+    "source": "released privileged reference"
+  },
+  "native": {
+    "grade": 0,
+    "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+    "verifier_sha256": "4d7b2e03124c1bf3ac63534fab95dfd56ae3151a6aa6c8bd348d07e163477c58",
+    "reward": {
+      "success": 0,
+      "success_pending_review": 0,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "forcing_events": 0,
+      "all_success": 0,
+      "deterministic": 1,
+      "gpu_backend": 1,
+      "infra_error": 0,
+      "simulator_instability": 0,
+      "instance_ok": 1,
+      "instance_exact": 1,
+      "initial_state_generated": 0,
+      "instance_realized": 0,
+      "assets_exact": 1,
+      "runtime_binding_ok": 1,
+      "n_actions": 9064,
+      "submitted_actions": 9064,
+      "sim_steps": 9064,
+      "physics_steps": 90640,
+      "sim_time_s": 226.60000000003438,
+      "final_reward": 0.0,
+      "replay_wall_s": 4767.3,
+      "replays": 2,
+      "grader_error": 0,
+      "video_rendered": 1,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "strict_goal_reached": 0,
+      "strict_goal_row": 0,
+      "strict_replay_required": 1,
+      "success_in_hold_only": 0,
+      "agent_sessions": 0,
+      "agent_resets": 0,
+      "agent_sim_steps": 0,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_cost_self_reported": 1
+    },
+    "submitted_actions_sha256": "ee3c99c6d4414d952ad197494d9ecdc49e9edf32a5c28cbfa7fdc829b3ff94b5"
+  },
   "isaac": {
     "grade": 1,
     "source_sha256": "bc745de26ac35b8107be63f7e33b8504dbd5ee7ca7f306443717368dea0b50bc",
     "compiler_version": "3.14.0",
-    "compiled_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d"
+    "compiled_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+    "terminal": "success",
+    "metrics": {
+      "gates": {
+        "folded": true,
+        "above_table": true,
+        "material_intact": true,
+        "settled": true
+      },
+      "fold": {
+        "named_points_mm": {
+          "LN": 13.0,
+          "LF": 45.3,
+          "RN": 20.1,
+          "RF": 11.1
+        },
+        "stacking_all": 0.933,
+        "stacking_covered": 0.882,
+        "outline_iou_fitted": 0.954,
+        "dz_max_mm": 30.0,
+        "over_target_mm": 28.5,
+        "placement": {
+          "offset_mm": 6.0,
+          "angle_deg": 1.97
+        },
+        "terms": {
+          "named_points": true,
+          "stacking_order": true,
+          "outline": true,
+          "flat": true,
+          "placement": true
+        },
+        "ok": true
+      },
+      "maximum_height_m": 0.046954984217882134,
+      "maximum_speed_m_s": 0.014246603954188896,
+      "maximum_stretch_ratio": 1.0122368635673227,
+      "final_settling": {
+        "evaluation_status": "available",
+        "missing_evidence": [],
+        "assist_released": true,
+        "robot_clear": true,
+        "clearance_lower_bound_m": 0.01635554984546206,
+        "quiet": true,
+        "drift_bounded": true,
+        "maximum_speed_m_s": 0.014246603954188896,
+        "maximum_angular_speed_rad_s": 0.0,
+        "maximum_drift_m": 0.0013621044356903328,
+        "maximum_rotation_drift_rad": 0.0,
+        "sampling_scope": "physics_tick_end",
+        "coarse_clearance_lower_bound_m": 0.01635554984546206,
+        "refined_fem_targets": [],
+        "clearance_method": "conservative_collision_bounds",
+        "robot_contact_policy": "active_parts_clearance_v1",
+        "fixed_robot_boxes_exempt": 2
+      },
+      "evaluation_status": "available",
+      "stable_time_s": 0.5000000000000003,
+      "goal_evaluation_complete": true,
+      "physical_goal_met": true,
+      "contact_review": null,
+      "forcing": null
+    },
+    "recorded_cameras": [
+      "cam_high",
+      "cam_low",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ],
+    "camera_frames": 687,
+    "recorded_modalities": [
+      "rgb"
+    ],
+    "tactile_channels": []
+  },
+  "movie": {
+    "sha256": "4f77eb51a8f4ddcc1e216cd690b4022d7d3a8aee7f902e0bf168ec4cd94fff45",
+    "upper": "Released RoboARC replaying the saved actions",
+    "lower": "Isaac Sim replaying the same saved actions",
+    "matched_time_tolerance_s": 1e-05
   },
   "replay_package": {
     "file": "blanket-fold-04-materials.zip",

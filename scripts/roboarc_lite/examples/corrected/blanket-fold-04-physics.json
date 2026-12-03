@@ -237,5 +237,29 @@
     "state_boundaries_including_reset": 8908,
     "identical_uncompressed_bytes": 23624970,
     "uncompressed_state_stream_sha256": "c7d70e3a372a23226688e694c4f0b6f29d2371f8ac952052928fd3047ade9aa0"
+  },
+  "independent_public_entry": {
+    "entry": "scripts/robodojo.sh roboarc-lite replay-example --task blanket-fold-04",
+    "gpu": "RTX 5090",
+    "grade": 1.0,
+    "row": 8907,
+    "boundaries": 8908,
+    "uncompressed_states_bytes": 23624970,
+    "uncompressed_states_sha256": "c7d70e3a372a23226688e694c4f0b6f29d2371f8ac952052928fd3047ade9aa0",
+    "matched_discovery_and_second_host": true
+  },
+  "stock_default_physics": {
+    "runtime_sha256": "2a90a3d01290cf338a7c877382458974da197676db83c184ca1f33a100c78db0",
+    "input_sha256": "ee3c99c6d4414d952ad197494d9ecdc49e9edf32a5c28cbfa7fdc829b3ff94b5",
+    "grade": 0.0,
+    "rows": 9064,
+    "termination": "trajectory_exhausted",
+    "gates": {
+      "folded": false,
+      "above_table": true,
+      "material_intact": true,
+      "settled": false
+    },
+    "peak_final_speed_m_s": 0.03821781649345154
   }
 }
