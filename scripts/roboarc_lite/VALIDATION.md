@@ -2,7 +2,7 @@
 
 ## Follow-up validation
 
-Across the 30 seed-zero tasks, 11 passed official action replay on a recorded Isaac runtime and five more passed an independent Astra episode. The original RoboARC verifier passed all 30 official references. The historical baseline below gives the results of the first comparison. [Recordings and frozen runtime index](examples/reference/README.md)
+Across the 30 seed-zero tasks, 20 have a successful Isaac trajectory. Eleven passed official replay, five more passed an independent Astra episode, two passed with Astra corrections to the reference and two with scripted corrections to the reference. Each task contributes once. [Corrected trajectories and dual-engine recordings](examples/corrected/README.md) The original RoboARC verifier passed all 30 official references. The historical baseline below gives the results of the first comparison. [Recordings and frozen runtime index](examples/reference/README.md)
 
 Rope Threading 06 and 07 each passed under independent Astra control. We also replayed their released standard actions in both engines. RoboARC passed both. On Isaac, 06 lost the second gate crossing by control 3,016 and 07 never registered the final gate crossing in 683 sampled states. The complete recordings use 5,230 and 4,091 official controls respectively. [Rope 06 standard replay](examples/diagnostics/rope-threading-06/README.md) · [Rope 07 standard replay](examples/diagnostics/rope-threading-07/README.md)
 
@@ -46,7 +46,7 @@ Bed Bolt 03 uses a PhysX mimic joint for the released linear thread lead, a pass
 
 This run uses the 30 published seed-zero privileged action archives in RoboARC at `f74441ed963badb984ee49b5452a047dcaf8f848`. The native verifier passed both replays for all 30 tasks. Isaac Sim passed 3 of 30 using the same commands and the original terminal rules. The table counts one reference per task. The final column gives the verified migration method across all recorded runs and links the supporting evidence. Open cases have yet to pass a complete seed-zero run. Both engines replayed the published references without model inference.
 
-The native and target simulators each start from their own reset. The target integrates its own robot and task state. The three blanket tasks couple the Newton VBD material solver to PhysX. The target grade uses the observed result at the native stopping rule or action horizon. IKEA includes its specified one-second settling interval. Additional holds used for diagnostics are excluded from the table.
+The native and target simulators each start from their own reset. The target integrates its own robot and task state. The three blanket tasks couple the Newton VBD material solver to PhysX. The target grade uses the observed result at the native stopping rule or action horizon. IKEA includes its specified one-second settling interval. The original-replay columns end at the original stopping rule. The last column also recognizes separately submitted corrected controls, including explicit holds verified by the original grader.
 
 Locate the raw traces and archived source in `isaac/<task>/` within the experiment directory. Each paired recording is under `media/pair-runs/<task>/<recording>/`. The recording ID identifies the exact source and target media selected for this validation. The full source-tree digest can be read from the recorded code identity or the source zip.
 
@@ -54,7 +54,7 @@ Locate the raw traces and archived source in `isaac/<task>/` within the experime
 | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | `cast-coil-05` | 8,832 | 8,832 | 1 | 0 | 681 | `b07d1fe7684041a33e04` | [Official replay](examples/reference/cast-coil-05.json) |
 | `cast-coil-06` | 8,688 | 8,688 | 1 | 0 | 669 | `593509884506343420d3` | [Official replay](examples/reference/cast-coil-06.json) |
-| `cast-keyhole-03` | 12,202 | 12,202 | 1 | 0 | 719 | `2e8af032df69650c9021` | Open |
+| `cast-keyhole-03` | 12,202 | 12,202 | 1 | 0 | 719 | `2e8af032df69650c9021` | [Astra + reference](examples/corrected/cast-keyhole-03.json) |
 | `cast-keyhole-05` | 14,587 | 14,587 | 1 | 0 | 695 | `0c7a617593e6ba1f5ac1` | Open |
 | `horseshoe-ring-01` | 11,519 | 11,519 | 1 | 0 | 721 | `a61ddead1cb63f825cc4` | [Independent Astra](examples/horseshoe-ring-01-astra.json) |
 | `interlocked-claws-08` | 4,277 | 4,277 | 1 | 0 | 535 | `8aa8e74dcce1a654e7b1` | [Official replay](examples/reference/interlocked-claws-08.json) |
@@ -62,16 +62,16 @@ Locate the raw traces and archived source in `isaac/<task>/` within the experime
 | `interlocked-claws-12` | 21,116 | 21,116 | 1 | 0 | 704 | `6563e6bb59181c34ac4a` | [Independent Astra](examples/interlocked-claws-12-astra.json) |
 | `buzz-wire-3d-02` | 13,094 | 13,094 | 1 | 0 | 690 | `c2bb0fd93d5428a769f4` | [Official replay](examples/reference/buzz-wire-3d-02.json) |
 | `hedgehog-in-cage-06` | 2,864 | 2,864 | 1 | 0 | 358 | `6f125a0ec8c633561dc5` | [Official replay](examples/reference/hedgehog-in-cage-06.json) |
-| `hedgehog-in-cage-07` | 7,224 | 7,224 | 1 | 0 | 657 | `f5f5b58a7ee84d617c3b` | Open |
+| `hedgehog-in-cage-07` | 7,224 | 7,224 | 1 | 0 | 657 | `f5f5b58a7ee84d617c3b` | [Reference + script](examples/corrected/hedgehog-in-cage-07.json) |
 | `lock-picking-04` | 19,185 | 19,157 | 1 | 1 | 711 | `91dc67fe4f441f7252d1` | [Official replay](examples/reference/lock-picking-04.json) |
-| `bed-bolt-03` | 15,540 | 15,540 | 1 | 0 | 707 | `b24f026ba314db756080` | [Open · diagnostic](examples/diagnostics/bed-bolt-03/README.md) |
+| `bed-bolt-03` | 15,540 | 15,540 | 1 | 0 | 707 | `b24f026ba314db756080` | [Astra + reference](examples/corrected/bed-bolt-03.json) |
 | `bed-bolt-05` | 15,310 | 15,310 | 1 | 0 | 696 | `d5f8319acf5362a4f06c` | [Open · diagnostic](examples/diagnostics/bed-bolt-05/README.md) |
 | `clock-assembling-01` | 8,047 | 8,047 | 1 | 0 | 671 | `f83b8f801a836c72d724` | [Official replay](examples/reference/clock-assembling-01.json) |
 | `ikea-ikea365` | 96,747 | 96,747 | 1 | 0 | 749 | `e7cc02462ce9d8997a75` | [Open · diagnostic](examples/diagnostics/ikea365/README.md) |
 | `ikea-kyrre` | 733,558 | 733,558 | 1 | 0 | 751 | `5dee953ad3e49da9069d` | Open |
 | `ikea-stegesund` | 379,529 | 379,529 | 1 | 0 | 751 | `d22098b1ab3033fb00ee` | [Open · diagnostic](examples/diagnostics/stegesund/README.md) |
 | `ikea-svallet` | 69,414 | 69,414 | 1 | 0 | 744 | `bea8e52f33ae1be79835` | Open |
-| `knot-untying-05` | 2,391 | 2,391 | 1 | 0 | 299 | `d384cb286c452632ca06` | Open |
+| `knot-untying-05` | 2,391 | 2,391 | 1 | 0 | 299 | `d384cb286c452632ca06` | [Reference + script](examples/corrected/knot-untying-05.json) |
 | `knot-untying-07` | 7,419 | 7,419 | 1 | 0 | 675 | `dc6319a8eec4f10869ee` | [Open · diagnostic](examples/diagnostics/knot-untying-07/README.md) |
 | `orbits-01` | 3,330 | 3,330 | 1 | 0 | 417 | `53076b2b3d1267457111` | [Official replay](examples/reference/orbits-01.json) |
 | `slotted-post-ring-02` | 969 | 969 | 1 | 1 | 122 | `192f436dad2d6e64406a` | [Official replay](examples/reference/slotted-post-ring-02.json) |

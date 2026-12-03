@@ -26,4 +26,4 @@ To recover the exact recorded port source and inputs for a case, run the followi
 python scripts/roboarc_lite/examples/recorded-runtimes.pyz cast-coil-06 reference /tmp/coil06-recording
 ```
 
-The destination contains the source tree under `runtime/`, the original `actions.npz` and the run identity in `record.json`. Use the recorded compiler and Isaac Sim 6.2. The same archive accepts `independent` for a successful Astra case. [Validation results](../../VALIDATION.md) · [Migration playbook](../../MIGRATION_PLAYBOOK.md)
+The destination contains the source tree under `runtime/`, the original `actions.npz` and the run identity in `record.json`. Use the recorded compiler and Isaac Sim 6.2. The same archive accepts `independent` for a successful Astra case and `corrected` for a successful reference-assisted trajectory. [Corrected recordings](../corrected/README.md) [Validation results](../../VALIDATION.md) · [Migration playbook](../../MIGRATION_PLAYBOOK.md)

@@ -1,0 +1,32 @@
+{
+  "task": "bed-bolt-03",
+  "grade": 1.0,
+  "status": "success",
+  "failure": null,
+  "executed_rows": 15936,
+  "sim_time_s": 398.4000000057949,
+  "metrics": {
+    "evaluation_status": "available",
+    "seated": true,
+    "aligned": true,
+    "quiet": true,
+    "engaged": true,
+    "engaged_turns": 14.71377386335741,
+    "tip_depth_m": 0.0838686013685227,
+    "axis_angle_rad": 0.0003724563647635,
+    "key_slipping": false,
+    "seat_depth_m": 0.085,
+    "holding_allowed": true,
+    "stable_time_s": 0.5000000000000003,
+    "goal_evaluation_complete": true,
+    "physical_goal_met": true,
+    "contact_review": null,
+    "forcing": null
+  },
+  "input_sha256": "b8a673f7b169278fd640008d03b45feb41e95b718d4964105bb046a20979bf37",
+  "official_rows": 15540,
+  "appended_rows_executed": 396,
+  "submitted_rows": 19540,
+  "source_sha256": "7b2d178b036b5b9f563bd5d944687e8255b908954003e1cc629b119aacfc34ff",
+  "official_input_sha256": "2f4d66f1b1aa9bc36c5b013a530d3e235cc78deb8addcdc8631b8e61aca4225a"
+}

@@ -1,0 +1,117 @@
+{
+  "task": "hedgehog-in-cage-07",
+  "method": "reference_script",
+  "author": "Scripted continuation of the released reference",
+  "description": "官轨 7,224 行完整执行后，继续保持最后一条关节命令。第 18 个新增控制步达到 2.000 秒连续静稳，目标入区、剩余部件位置及连接均满足，接触复核和 forcing 均为空。",
+  "seed": 0,
+  "grade": 1,
+  "actions_sha256": "b3c069a8c6c6ea3d9a55bbbacbdfb448f11851bd5a0844d69b384dbd3d8528c9",
+  "input_rows": 7242,
+  "executed_rows": 7242,
+  "control_columns": 8,
+  "unchanged_prefix_rows": 7224,
+  "changed_or_appended_rows_executed": 18,
+  "sim_time_s": 181.03750000105035,
+  "native_grade": 1,
+  "paired_frames": 657,
+  "full_frames": 661,
+  "max_abs_clock_error_s": 1.0125518201675732e-09,
+  "actions_file": "hedgehog-in-cage-07.npz",
+  "movie_file": "hedgehog-in-cage-07.mp4",
+  "success_criterion": "Unmodified task grader on a fresh seed-zero Isaac Sim episode",
+  "controller_basis": {
+    "archive_sha256": "23c2871db1b55c6b140e64d5d5bcbd4a8fb3509c9799474dcbda19d63e00ec2e",
+    "source": "released privileged reference"
+  },
+  "native": {
+    "grade": 1,
+    "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+    "verifier_sha256": "4d7b2e03124c1bf3ac63534fab95dfd56ae3151a6aa6c8bd348d07e163477c58",
+    "reward": {
+      "success": 1,
+      "success_pending_review": 0,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "forcing_events": 0,
+      "all_success": 1,
+      "deterministic": 1,
+      "gpu_backend": 1,
+      "infra_error": 0,
+      "simulator_instability": 0,
+      "instance_ok": 1,
+      "instance_exact": 1,
+      "initial_state_generated": 0,
+      "instance_realized": 0,
+      "assets_exact": 1,
+      "runtime_binding_ok": 1,
+      "n_actions": 7224,
+      "submitted_actions": 7242,
+      "sim_steps": 7224,
+      "physics_steps": 72238,
+      "sim_time_s": 180.59500000002393,
+      "final_reward": 1.0,
+      "replay_wall_s": 244.9,
+      "replays": 2,
+      "grader_error": 0,
+      "video_rendered": 1,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 7224,
+      "strict_replay_required": 1,
+      "success_in_hold_only": 0,
+      "agent_sessions": 0,
+      "agent_resets": 0,
+      "agent_sim_steps": 0,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_cost_self_reported": 1
+    },
+    "submitted_actions_sha256": "b3c069a8c6c6ea3d9a55bbbacbdfb448f11851bd5a0844d69b384dbd3d8528c9"
+  },
+  "isaac": {
+    "grade": 1,
+    "source_sha256": "6ae97984603cbc9b5f45cede0ca0c615515eb3878900161cf278a7f961aa1702",
+    "compiler_version": "3.14.0",
+    "compiled_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+    "terminal": "success",
+    "metrics": {
+      "all_target_inside": true,
+      "remainder_on_system_side": true,
+      "target_inside": {
+        "owl": true
+      },
+      "remainder_on_side": {
+        "hedgehog_mount": true,
+        "owl_cage": true
+      },
+      "quiet": true,
+      "connections_intact": true,
+      "evaluation_status": "available",
+      "holding_allowed": true,
+      "terminal_revision": "hedgehog_placement_v4_grasp_contact_2mm",
+      "thresholds_calibrated": false,
+      "stable_time_s": 1.9999999999999685,
+      "goal_evaluation_complete": true,
+      "physical_goal_met": true,
+      "contact_review": null,
+      "forcing": null
+    },
+    "recorded_cameras": [
+      "agentview",
+      "front_oblique",
+      "wrist"
+    ],
+    "camera_frames": 660,
+    "recorded_modalities": [
+      "rgb"
+    ],
+    "tactile_channels": []
+  },
+  "movie": {
+    "sha256": "b1a7e5631f718e549a571b72ab6ae0ee6e2a9d09a51015fb42decc6b33188840",
+    "upper": "Released RoboARC replaying the saved actions",
+    "lower": "Isaac Sim replaying the same saved actions",
+    "matched_time_tolerance_s": 1e-05
+  }
+}

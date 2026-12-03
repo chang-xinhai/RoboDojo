@@ -1,0 +1,44 @@
+# Corrected trajectories for RoboARC-Lite
+
+Each episode starts at the released seed-zero home state and runs until the original task grader reports success. The upper film panel shows released RoboARC (MuJoCo). The lower panel shows RoboDojo (Isaac Sim). Both consume the same saved action archive. Their graders stop independently. The videos align available frames by physical time and retain the later engine's ending.
+
+| Task | Who chose the correction | Official prefix | Native success row | Isaac success row | Evidence |
+| --- | --- | ---: | ---: | ---: | --- |
+| Bed Bolt 03 | GPT-6.2 Astra Extra High | 15,151 | 15,220 | 16,185 | [Movie](bed-bolt-03.mp4) · [Controls](bed-bolt-03.npz) · [Grade and runtime](bed-bolt-03.json) |
+| Cast Keyhole 03 | GPT-6.2 Astra Extra High | 12,202 | 12,202 | 12,421 | [Movie](cast-keyhole-03.mp4) · [Controls](cast-keyhole-03.npz) · [Grade and runtime](cast-keyhole-03.json) |
+| Hedgehog in Cage 07 | Scripted hold | 7,224 | 7,224 | 7,242 | [Movie](hedgehog-in-cage-07.mp4) · [Controls](hedgehog-in-cage-07.npz) · [Grade and runtime](hedgehog-in-cage-07.json) |
+| Knot Untying 05 | Scripted wrist correction | 2,040 | 2,391 | 2,596 | [Movie](knot-untying-05.mp4) · [Controls](knot-untying-05.npz) · [Grade and runtime](knot-untying-05.json) |
+
+Bed Bolt 03 paused during tool withdrawal, above the bolt and above the support. The tool settled after release with 83.869 mm insertion and 14.714 turns. A separate home run also passed by replaying all 15,540 released controls and then holding the final command for 396 rows. Hedgehog 07 needed 18 additional rows of the final control to complete its 2.000-second dwell. [Settling traces](settling.png) · [Single-hold controls](bed-bolt-03-final-hold.npz) · [Single-hold grading receipt](bed-bolt-03-final-hold.json)
+
+Cast Keyhole 03 opened the right gripper after the full released reference. The target passed 219 controls later with a continuous 0.500-second dwell. Knot Untying 05 held the released right wrist at its row-2,040 target and continued the left arm's original actions. At success the robot-to-rope clearance lower bound was 12.784 mm and peak rope speed was 0.515 mm/s.
+
+## Replay
+
+Prepare the task instance with the RoboDojo CLI and use the README for the corresponding recorded runtime. These recordings contain camera RGB and mechanical state. Consult each receipt for camera names, frame counts, compiler and action hash. [Environment and native replay setup](../../../README.md#roboarc-lite-official-reference-replays)
+
+From the RoboDojo repository root, the following reproduces the native grade on the saved Knot 05 controls. Set `RUNS` and `ROBOARC_ROOT` as in the environment setup.
+
+```bash
+task=knot-untying-05
+bash scripts/robodojo.sh roboarc-lite native --task "$task" \
+  --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances" \
+  --trajectory "scripts/roboarc_lite/examples/corrected/$task.npz" \
+  --out "$RUNS/native-knot05-corrected"
+```
+
+Recover the archived target source and input after installing Isaac Sim 6.2 and preparing the released instance. For a task with a separate replay package below, use its launcher and SDK.
+
+```bash
+python scripts/roboarc_lite/examples/recorded-runtimes.pyz knot-untying-05 corrected /tmp/roboarc-knot05
+```
+
+Cast Keyhole 03 ships the recorded contact SDK, source, submitted controls, both grades and a checksum verifier. [Cast Keyhole 03 replay package](cast-keyhole-03-replay.tar.gz)
+
+The Knot 05 package includes the exact controller, source and smoke-test manifest. Its launcher accepts a prepared scene and the recorded MuJoCo 3.14.0 compiler. The Hedgehog 07 package also carries the two SDK material libraries and their sources. Both packages were unpacked in a clean directory and exercised in Isaac. [Knot 05 replay package](knot-untying-05-replay.zip) · [Hedgehog 07 replay package](hedgehog-in-cage-07-replay.tar.gz)
+
+To inspect exactly which control channels changed, rebuild the action matrix from the released reference and compare every row to the published NPZ. The optional output uses minimal archive metadata. The graded files in the table preserve the exact submitted archive bytes. [Correction code](reference_corrections.py)
+
+```bash
+python scripts/roboarc_lite/examples/corrected/reference_corrections.py knot-untying-05 --roboarc "$ROBOARC_ROOT"
+```
