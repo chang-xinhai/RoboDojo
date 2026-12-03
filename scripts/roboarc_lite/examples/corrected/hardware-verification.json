@@ -102,6 +102,58 @@
         "result_file_sha256": "74289d1ad8f0fa0e3fdea8ec20418372cc89b6e8de5a320a898f20b341295593",
         "identical_initial_observations_including_reset": 7243
       }
+    },
+    "cast-keyhole-05": {
+      "l40": {
+        "seed": 0,
+        "grade": 1,
+        "status": "success",
+        "executed_rows": 14741,
+        "input_sha256": "91abc493e3b4ca63f079540ee3b8026f869987539298e7ab5bd0b01a29ce1bf0",
+        "physics_source_sha256": "0be0b8e76cb1df7eda9f55479cc581163c3b62e052648e2789c239edcdd2d1df",
+        "result_file_sha256": "263055453421beeb930f96c711e3626930fd0f1607b89bd3d8e70422bd6c626c",
+        "comparison_to_graded_film": {
+          "rows": 14742,
+          "exact": 14742,
+          "first_different": null,
+          "fields": [
+            "step",
+            "sim_time",
+            "physics_step",
+            "joint_positions",
+            "joint_velocities",
+            "joint_efforts",
+            "active_grasp_welds",
+            "body_poses_wxyz",
+            "body_twists_world"
+          ]
+        }
+      },
+      "local": {
+        "seed": 0,
+        "grade": 1,
+        "status": "success",
+        "executed_rows": 14741,
+        "input_sha256": "91abc493e3b4ca63f079540ee3b8026f869987539298e7ab5bd0b01a29ce1bf0",
+        "physics_source_sha256": "0be0b8e76cb1df7eda9f55479cc581163c3b62e052648e2789c239edcdd2d1df",
+        "result_file_sha256": "9863cf040c9b59c2590d276030253bdc3ddea6023b4797d7faf8515ee38bfb7d",
+        "comparison_to_graded_film": {
+          "rows": 14742,
+          "exact": 14742,
+          "first_different": null,
+          "fields": [
+            "step",
+            "sim_time",
+            "physics_step",
+            "joint_positions",
+            "joint_velocities",
+            "joint_efforts",
+            "active_grasp_welds",
+            "body_poses_wxyz",
+            "body_twists_world"
+          ]
+        }
+      }
     }
   }
 }
