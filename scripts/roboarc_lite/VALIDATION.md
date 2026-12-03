@@ -2,7 +2,9 @@
 
 ## Follow-up validation
 
-Across the 30 seed-zero tasks, 20 have a successful Isaac trajectory. Eleven passed official replay, five more passed an independent Astra episode, two passed with Astra corrections to the reference and two with scripted corrections to the reference. Each task contributes once. [Corrected trajectories and dual-engine recordings](examples/corrected/README.md) The original RoboARC verifier passed all 30 official references. The historical baseline below gives the results of the first comparison. [Recordings and frozen runtime index](examples/reference/README.md)
+Across the 30 seed-zero tasks, 21 have a successful Isaac trajectory. Eleven passed official replay, five more passed an independent Astra episode, two passed with Astra corrections to the reference and three with scripted corrections to the reference. Each task contributes once. [Corrected trajectories and dual-engine recordings](examples/corrected/README.md) The original RoboARC verifier passed all 30 official references. The historical baseline below gives the results of the first comparison. [Recordings and frozen runtime index](examples/reference/README.md)
+
+Cast Keyhole 05 passed from home after 14,741 controls on the recorded L40 configuration. Both arms replayed the full 14,587-row release. The right gripper then opened while the left retained the gold piece. The silver piece reached the receiving side, all required connections remained intact and the original grader confirmed 0.500 seconds of continuous stability. All 14,588 shared control boundaries, including reset, matched the preceding physics run on the recorded physical fields. The receiving adapter uses the unique solver witness for a certified contact pair, and retains ambiguous reports. A separate positive-control run triggered the original deep-contact review at 7.576 mm. [Grades, cameras and controls](examples/corrected/cast-keyhole-05.json) · [Replay package with contact observations and controls](examples/corrected/cast-keyhole-05-replay.tar.gz)
 
 Rope Threading 06 and 07 each passed under independent Astra control. We also replayed their released standard actions in both engines. RoboARC passed both. On Isaac, 06 lost the second gate crossing by control 3,016 and 07 never registered the final gate crossing in 683 sampled states. The complete recordings use 5,230 and 4,091 official controls respectively. [Rope 06 standard replay](examples/diagnostics/rope-threading-06/README.md) · [Rope 07 standard replay](examples/diagnostics/rope-threading-07/README.md)
 
@@ -55,7 +57,7 @@ Locate the raw traces and archived source in `isaac/<task>/` within the experime
 | `cast-coil-05` | 8,832 | 8,832 | 1 | 0 | 681 | `b07d1fe7684041a33e04` | [Official replay](examples/reference/cast-coil-05.json) |
 | `cast-coil-06` | 8,688 | 8,688 | 1 | 0 | 669 | `593509884506343420d3` | [Official replay](examples/reference/cast-coil-06.json) |
 | `cast-keyhole-03` | 12,202 | 12,202 | 1 | 0 | 719 | `2e8af032df69650c9021` | [Astra + reference](examples/corrected/cast-keyhole-03.json) |
-| `cast-keyhole-05` | 14,587 | 14,587 | 1 | 0 | 695 | `0c7a617593e6ba1f5ac1` | Open |
+| `cast-keyhole-05` | 14,587 | 14,587 | 1 | 0 | 695 | `0c7a617593e6ba1f5ac1` | [Reference + script](examples/corrected/cast-keyhole-05.json) |
 | `horseshoe-ring-01` | 11,519 | 11,519 | 1 | 0 | 721 | `a61ddead1cb63f825cc4` | [Independent Astra](examples/horseshoe-ring-01-astra.json) |
 | `interlocked-claws-08` | 4,277 | 4,277 | 1 | 0 | 535 | `8aa8e74dcce1a654e7b1` | [Official replay](examples/reference/interlocked-claws-08.json) |
 | `interlocked-claws-10` | 6,221 | 6,221 | 1 | 0 | 691 | `117ad5152431952e7b6b` | [Independent Astra](examples/interlocked-claws-10-astra.json) |

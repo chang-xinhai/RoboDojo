@@ -14,7 +14,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "scripts/roboarc_lite/examples"
 CASES = EXAMPLES / "corrected"
-TASKS = ("bed-bolt-03", "cast-keyhole-03", "hedgehog-in-cage-07", "knot-untying-05")
+KEYHOLE_RUNNERS = {"cast-keyhole-03": "cast-keyhole-03/reproduce.py", "cast-keyhole-05": "reproduce.py"}
+TASKS = ("bed-bolt-03", *KEYHOLE_RUNNERS, "hedgehog-in-cage-07", "knot-untying-05")
 
 
 def digest(path):
@@ -76,11 +77,11 @@ def execute(args, scratch):
     env.setdefault("TOPOGYM_ASSET_ROOT", str(args.roboarc / "source/assets"))
     env["PYTHONPATH"] = os.pathsep.join(paths)
     video = [] if args.no_video else ["--video"]
-    if args.task == "cast-keyhole-03":
+    if args.task in KEYHOLE_RUNNERS:
         if args.libstdcxx:
             library = args.libstdcxx.resolve(strict=True)
             env["LD_PRELOAD"] = os.pathsep.join(filter(None, (str(library), env.get("LD_PRELOAD"))))
-        runner = scratch / "runner/cast-keyhole-03/reproduce.py"
+        runner = scratch / "runner" / KEYHOLE_RUNNERS[args.task]
         cmd = [sys.executable, runner, "--roboarc", args.roboarc, "--instances", args.instances,
                "--actions", actions, "--out", args.out, "--isaac-python", sys.executable, "--gpu", str(args.gpu), *video]
         subprocess.run(cmd, check=True, env=env, cwd=scratch)
@@ -128,10 +129,10 @@ def main():
     parser.add_argument("--gpu", type=int, default=int(os.environ.get("ROBOARC_ISAAC_GPU", 0)))
     parser.add_argument("--no-video", action="store_true", help="Run the physical task without recording RGB")
     parser.add_argument("--libstdcxx", type=Path,
-                        help="Compatible libstdc++.so.6 for the Cast Keyhole 03 contact SDK on older Linux installations")
+                        help="Compatible libstdc++.so.6 for the Cast Keyhole contact SDKs on older Linux installations")
     args = parser.parse_args()
-    if args.libstdcxx and args.task != "cast-keyhole-03":
-        parser.error("--libstdcxx applies to the Cast Keyhole 03 contact SDK")
+    if args.libstdcxx and args.task not in KEYHOLE_RUNNERS:
+        parser.error("--libstdcxx applies to the Cast Keyhole contact SDKs")
     args.roboarc, args.instances, args.out = [p.resolve() for p in (args.roboarc, args.instances, args.out)]
     if args.out.exists():
         parser.error(f"Output directory already exists: {args.out}")

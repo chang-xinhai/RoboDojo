@@ -99,6 +99,17 @@ class PairReferenceLabelsTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "must match both supplied archive replays"):
                     attach_action_generation(native, other, sidecar)
 
+    def test_supplied_input_hash_takes_precedence_over_reference_recipe_hash(self):
+        task = "cast-keyhole-05"
+        source = {"task": task, "source": "specified_trajectory"}
+        original = reference_entry(task)["sha256"]
+        launch = {**source, "input_sha256": "a" * 64}
+        result = {**launch, "reference_sha256": original}
+        replay = self.metadata(False, launch=launch, result=result)
+        self.assertEqual(replay["action_archive_sha256"], launch["input_sha256"])
+        with self.assertRaisesRegex(ValueError, "Conflicting action provenance"):
+            self.metadata(False, launch=launch, result={**result, "input_sha256": "b" * 64})
+
     def test_native_official_grade_takes_precedence_over_last_replay_success(self):
         reward = {"success": 0, "infra_error": 0, "grader_error": 0}
         manifest = {"final_status": {"success": True, "episode_end": "success"}}

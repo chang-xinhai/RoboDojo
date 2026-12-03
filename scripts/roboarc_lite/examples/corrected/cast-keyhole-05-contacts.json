@@ -1,0 +1,168 @@
+{
+  "task": "cast-keyhole-05",
+  "target_runtime_sha256": "0be0b8e76cb1df7eda9f55479cc581163c3b62e052648e2789c239edcdd2d1df",
+  "contact_sdk_sha256": "8fc8f67726a6a56ed4412e1999bb344bc52fd5e816970b840099a73c3b776c34",
+  "basis_control_sha256": "b704b570625ef6a7eeff0dc8669a2b752031c0887b013e71f0633b368279e69b",
+  "recorded_replay_sha256": "91abc493e3b4ca63f079540ee3b8026f869987539298e7ab5bd0b01a29ce1bf0",
+  "scope": "Shared official-control prefix of the preceding and corrected Isaac configurations. Window diagnostics compare the raw PhysX manifold with solved geometry. The positive-control result was obtained with the same frozen Isaac measurements runtime.",
+  "physical_prefix": {
+    "compared_boundaries": 14588,
+    "identical_boundaries": 14588,
+    "first_distinct": null,
+    "max_part_position_error_mm": {
+      "keyhole_gold": 0.0,
+      "keyhole_silver": 0.0
+    },
+    "grasps": [
+      {
+        "row": 0,
+        "welds": []
+      },
+      {
+        "row": 555,
+        "welds": [
+          "grasp/right/keyhole_silver/keyhole_silver"
+        ]
+      },
+      {
+        "row": 556,
+        "welds": [
+          "grasp/left/keyhole_gold/keyhole_gold",
+          "grasp/right/keyhole_silver/keyhole_silver"
+        ]
+      },
+      {
+        "row": 928,
+        "welds": [
+          "grasp/left/keyhole_gold/keyhole_gold"
+        ]
+      },
+      {
+        "row": 1497,
+        "welds": [
+          "grasp/left/keyhole_gold/keyhole_gold",
+          "grasp/right/keyhole_silver/keyhole_silver"
+        ]
+      },
+      {
+        "row": 1526,
+        "welds": [
+          "grasp/right/keyhole_silver/keyhole_silver"
+        ]
+      },
+      {
+        "row": 2691,
+        "welds": [
+          "grasp/left/keyhole_gold/keyhole_gold",
+          "grasp/right/keyhole_silver/keyhole_silver"
+        ]
+      }
+    ]
+  },
+  "original_contact_review": {
+    "pending": true,
+    "count": 3,
+    "max_depth_mm": 7.199,
+    "events": [
+      {
+        "kind": "deep",
+        "step": 3885,
+        "physics_step": 38842,
+        "ticks": 14,
+        "bodies": [
+          "the keyhole silver",
+          "the keyhole gold"
+        ],
+        "depth_mm": 3.413,
+        "force_n": 0.0
+      },
+      {
+        "kind": "deep",
+        "step": 3929,
+        "physics_step": 39288,
+        "ticks": 213,
+        "bodies": [
+          "the keyhole silver",
+          "the keyhole gold"
+        ],
+        "depth_mm": 3.167,
+        "force_n": 0.0
+      },
+      {
+        "kind": "deep",
+        "step": 12010,
+        "physics_step": 120093,
+        "ticks": 1,
+        "bodies": [
+          "the keyhole silver",
+          "the keyhole gold"
+        ],
+        "depth_mm": 7.199,
+        "force_n": 0.0
+      }
+    ]
+  },
+  "graded_contact_review": null,
+  "windows": {
+    "3885": {
+      "sample_count": 601,
+      "deep_raw_count": 61,
+      "associated_deep_raw_count": 58,
+      "deepest_direct_pre_m": -4.394303269741512e-05,
+      "deepest_direct_post_m": -3.9002377643586396e-05,
+      "residual_if_point_only_nm": 0.0,
+      "moment_reconstruction_error_nm": 0.0
+    },
+    "3929": {
+      "sample_count": 2000,
+      "deep_raw_count": 852,
+      "associated_deep_raw_count": 852,
+      "deepest_direct_pre_m": -3.9669357204523124e-05,
+      "deepest_direct_post_m": -3.9669357204523124e-05,
+      "residual_if_point_only_nm": 0.0,
+      "moment_reconstruction_error_nm": 0.0
+    },
+    "12010": {
+      "sample_count": 181,
+      "deep_raw_count": 2,
+      "associated_deep_raw_count": 1,
+      "deepest_direct_pre_m": -1.6061184500686987e-05,
+      "deepest_direct_post_m": -1.6061184500686987e-05,
+      "residual_if_point_only_nm": 0.0,
+      "moment_reconstruction_error_nm": 0.0
+    }
+  },
+  "positive_control": {
+    "input_pair": [
+      99,
+      150
+    ],
+    "initial_signed_distance_m": -0.008999999612569825,
+    "original_grader": {
+      "pending": true,
+      "count": 1,
+      "max_depth_mm": 7.576,
+      "events": [
+        {
+          "kind": "deep",
+          "step": 1,
+          "physics_step": 1,
+          "ticks": 6,
+          "bodies": [
+            "the keyhole silver",
+            "the keyhole gold"
+          ],
+          "depth_mm": 7.576,
+          "force_n": 0.0
+        }
+      ]
+    },
+    "raw_contact_force_peak_N": 2064.0430084812533,
+    "unresolved_four_points_preserved": true
+  },
+  "archive_evidence": {
+    "positive": "measurements-positive/positive-result.json",
+    "solver_geometry": "measurements-sweep-full/historical-summary.json",
+    "physical_prefix": "measurements-sweep-full/physical-comparison.json"
+  }
+}

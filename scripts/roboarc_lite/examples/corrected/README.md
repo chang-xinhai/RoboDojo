@@ -6,6 +6,7 @@ Each episode starts at the released seed-zero home state and runs until the orig
 | --- | --- | ---: | ---: | ---: | --- |
 | Bed Bolt 03 | GPT-6.2 Astra Extra High | 15,151 | 15,220 | 16,185 | [Movie](bed-bolt-03.mp4) · [Controls](bed-bolt-03.npz) · [Grade and runtime](bed-bolt-03.json) |
 | Cast Keyhole 03 | GPT-6.2 Astra Extra High | 12,202 | 12,202 | 12,421 | [Movie](cast-keyhole-03.mp4) · [Controls](cast-keyhole-03.npz) · [Grade and runtime](cast-keyhole-03.json) |
+| Cast Keyhole 05 | Scripted right-gripper release | 14,587 | 14,587 | 14,741 | [Movie](cast-keyhole-05.mp4) · [Controls](cast-keyhole-05.npz) · [Grade and runtime](cast-keyhole-05.json) |
 | Hedgehog in Cage 07 | Scripted hold | 7,224 | 7,224 | 7,242 | [Movie](hedgehog-in-cage-07.mp4) · [Controls](hedgehog-in-cage-07.npz) · [Grade and runtime](hedgehog-in-cage-07.json) |
 | Knot Untying 05 | Scripted wrist correction | 2,040 | 2,391 | 2,596 | [Movie](knot-untying-05.mp4) · [Controls](knot-untying-05.npz) · [Grade and runtime](knot-untying-05.json) |
 
@@ -13,9 +14,11 @@ Bed Bolt 03 paused during tool withdrawal, above the bolt and above the support.
 
 Cast Keyhole 03 opened the right gripper after the full released reference. The target passed 219 controls later with a continuous 0.500-second dwell. Knot Untying 05 held the released right wrist at its row-2,040 target and continued the left arm's original actions. At success the robot-to-rope clearance lower bound was 12.784 mm and peak rope speed was 0.515 mm/s.
 
+Cast Keyhole 05 held the final command for 80 controls, ramped the right gripper from 2 to 37 mm over 16 controls and held it open for 58 more. The right hand released the silver piece on control 14,669. A physical positive control produced a deep-contact review with the same measuring code. The package includes the contact SDK and source, measured solver witnesses, raw-force moment audit and a reproduction command. [Comparison and physical positive control](cast-keyhole-05-contacts.json) · [Cast Keyhole 05 replay package](cast-keyhole-05-replay.tar.gz)
+
 ## Replay
 
-Use the public entry point below for any of the four examples. It loads the published controls, the recorded Isaac controller and the contact libraries used by that case. It verifies the submitted controls and source checksums and reads the original terminal grade. Set `ISAAC_PYTHON` to the interpreter in the Isaac Sim 6.2 environment. These recordings contain camera RGB and mechanical state. Each receipt lists the captured cameras and frame counts. [Environment setup](../../../README.md#roboarc-lite-official-reference-replays)
+Use the public entry point below for any example in the table. It loads the published controls, the recorded Isaac controller and the contact libraries used by that case. It verifies the submitted controls and source checksums and reads the original terminal grade. Set `ISAAC_PYTHON` to the interpreter in the Isaac Sim 6.2 environment. These recordings contain camera RGB and mechanical state. Each receipt lists the captured cameras and frame counts. [Environment setup](../../../README.md#roboarc-lite-official-reference-replays)
 
 ```bash
 task=knot-untying-05
@@ -28,7 +31,7 @@ bash scripts/robodojo.sh roboarc-lite replay-example --task "$task" \
 
 Use `--no-video` for a physics-only repeat. The ordinary `roboarc-lite replay` command uses the branch's current physics configuration. The corrected controls for Cast Keyhole 03, Hedgehog 07 and Knot 05 scored 0 with the default configuration at `ddde39d` on RTX PRO 6000. All three scored 1 in the configurations identified in the table. [Default-physics comparison](default-physics-comparison.json)
 
-Three of the four recorded configurations have also passed the public entry point on a Ryzen 9 9950X / RTX 5090 host: Bed Bolt 03 (16,185 rows), Cast Keyhole 03 (12,421) and Knot Untying 05 (2,596). Hedgehog 07 completed all 7,242 controls on that host with grade 0. Its state history first differs from the successful Xeon Platinum 8374C / L40 recording at control 491. The eight loaded PhysX/Kit library checksums checked on the two hosts match. The public entry point on the L40 host repeated the recorded grades and control counts for Hedgehog 07, Cast Keyhole 03 and Knot 05. All 7,243 observed states of the L40 Hedgehog run, including reset, matched the recording. The CPU, GPU and driver differ across these hosts. [Per-episode receipts and loaded physics libraries](hardware-verification.json)
+Three recorded configurations have also passed the public entry point on a Ryzen 9 9950X / RTX 5090 host: Bed Bolt 03 (16,185 rows), Cast Keyhole 03 (12,421) and Knot Untying 05 (2,596). Hedgehog 07 completed all 7,242 controls on that host with grade 0. Its state history first differs from the successful Xeon Platinum 8374C / L40 recording at control 491. The eight loaded PhysX/Kit library checksums checked on the two hosts match. The public entry point on the L40 host repeated the recorded grades and control counts for Hedgehog 07, Cast Keyhole 03 and Knot 05. All 7,243 observed states of the L40 Hedgehog run, including reset, matched the recording. The CPU, GPU and driver differ across these hosts. [Per-episode receipts and loaded physics libraries](hardware-verification.json)
 
 On Linux hosts where the Keyhole 03 SDK reports a missing `GLIBCXX_3.4.32`, supply a compatible C++ runtime via `--libstdcxx /path/to/libstdc++.so.6`.
 

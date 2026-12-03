@@ -1,4 +1,4 @@
-"""Rebuild physical control commands from the released references for the four corrected cases."""
+"""Rebuild the published corrected controls from the released reference trajectories."""
 import argparse
 import hashlib
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 
-CASES = ("bed-bolt-03", "cast-keyhole-03", "hedgehog-in-cage-07", "knot-untying-05")
+CASES = ("bed-bolt-03", "cast-keyhole-03", "cast-keyhole-05", "hedgehog-in-cage-07", "knot-untying-05")
 
 
 def corrected(task, reference):
@@ -21,6 +21,11 @@ def corrected(task, reference):
     if task == "cast-keyhole-03":
         release = np.repeat(reference[-1:], 219, axis=0)
         release[:, 13] = 0.037
+        return np.concatenate((reference, release))
+    if task == "cast-keyhole-05":
+        release = np.repeat(reference[-1:], 154, axis=0)
+        release[80:96, 13] = np.linspace(reference[-1, 13], 0.037, 16)
+        release[96:, 13] = 0.037
         return np.concatenate((reference, release))
     if task == "hedgehog-in-cage-07":
         return np.concatenate((reference, np.repeat(reference[-1:], 18, axis=0)))

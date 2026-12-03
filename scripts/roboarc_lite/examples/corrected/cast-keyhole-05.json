@@ -1,0 +1,121 @@
+{
+  "task": "cast-keyhole-05",
+  "method": "reference_script",
+  "author": "Official reference with a scripted right-gripper release",
+  "description": "完整执行官轨 14,587 行，末行保持 80 行，仅右爪用 16 行从 2 mm 张到 37 mm，再持开 58 行。银件落入接收侧，金件留在操作侧，原判稳定 0.500 秒。",
+  "seed": 0,
+  "grade": 1,
+  "actions_sha256": "91abc493e3b4ca63f079540ee3b8026f869987539298e7ab5bd0b01a29ce1bf0",
+  "input_rows": 14741,
+  "executed_rows": 14741,
+  "control_columns": 14,
+  "unchanged_prefix_rows": 14587,
+  "changed_or_appended_rows_executed": 154,
+  "sim_time_s": 368.5250000051428,
+  "native_grade": 1,
+  "paired_frames": 695,
+  "full_frames": 704,
+  "max_abs_clock_error_s": 5.109143330628285e-09,
+  "actions_file": "cast-keyhole-05.npz",
+  "movie_file": "cast-keyhole-05.mp4",
+  "success_criterion": "Unmodified task grader on a fresh seed-zero Isaac Sim episode",
+  "controller_basis": {
+    "archive_sha256": "b704b570625ef6a7eeff0dc8669a2b752031c0887b013e71f0633b368279e69b",
+    "source": "released privileged reference"
+  },
+  "native": {
+    "grade": 1,
+    "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+    "verifier_sha256": "4d7b2e03124c1bf3ac63534fab95dfd56ae3151a6aa6c8bd348d07e163477c58",
+    "reward": {
+      "success": 1,
+      "success_pending_review": 0,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "forcing_events": 0,
+      "all_success": 1,
+      "deterministic": 1,
+      "gpu_backend": 1,
+      "infra_error": 0,
+      "simulator_instability": 0,
+      "instance_ok": 1,
+      "instance_exact": 1,
+      "initial_state_generated": 0,
+      "instance_realized": 0,
+      "assets_exact": 1,
+      "runtime_binding_ok": 1,
+      "n_actions": 14587,
+      "submitted_actions": 14741,
+      "sim_steps": 14587,
+      "physics_steps": 145864,
+      "sim_time_s": 364.6599999999422,
+      "final_reward": 1.0,
+      "replay_wall_s": 397.3,
+      "replays": 2,
+      "grader_error": 0,
+      "video_rendered": 1,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "strict_goal_reached": 1,
+      "strict_goal_row": 14587,
+      "strict_replay_required": 1,
+      "success_in_hold_only": 0,
+      "agent_sessions": 0,
+      "agent_resets": 0,
+      "agent_sim_steps": 0,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_cost_self_reported": 1
+    },
+    "submitted_actions_sha256": "91abc493e3b4ca63f079540ee3b8026f869987539298e7ab5bd0b01a29ce1bf0"
+  },
+  "isaac": {
+    "grade": 1,
+    "source_sha256": "0be0b8e76cb1df7eda9f55479cc581163c3b62e052648e2789c239edcdd2d1df",
+    "compiler_version": "3.14.0",
+    "compiled_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+    "terminal": "success",
+    "metrics": {
+      "all_target_inside": true,
+      "remainder_on_system_side": true,
+      "target_inside": {
+        "keyhole_silver": true
+      },
+      "remainder_on_side": {
+        "keyhole_gold": true
+      },
+      "quiet": true,
+      "connections_intact": true,
+      "evaluation_status": "available",
+      "holding_allowed": true,
+      "terminal_revision": "cast_keyhole_placement_v4_grasp_contact_2mm",
+      "thresholds_calibrated": false,
+      "stable_time_s": 0.5000000000000003,
+      "goal_evaluation_complete": true,
+      "physical_goal_met": true,
+      "contact_review": null,
+      "forcing": null
+    },
+    "recorded_cameras": [
+      "cam_high",
+      "cam_low",
+      "cam_left_wrist",
+      "cam_right_wrist"
+    ],
+    "camera_frames": 703,
+    "recorded_modalities": [
+      "rgb"
+    ],
+    "tactile_channels": []
+  },
+  "movie": {
+    "sha256": "c8308d77a15b7bec91a34773e5d3de180099d50634670b6f108790ebc0d9770b",
+    "upper": "Released RoboARC replaying the saved actions",
+    "lower": "Isaac Sim replaying the same saved actions",
+    "matched_time_tolerance_s": 1e-05
+  },
+  "replay_package": {
+    "file": "cast-keyhole-05-replay.tar.gz",
+    "sha256": "9992667f6bc0ae35c4e8ac2f6f3897bc6b400ea1d01756684ea3ddb21e324e08"
+  }
+}

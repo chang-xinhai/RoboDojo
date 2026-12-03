@@ -89,7 +89,7 @@ The default Buzz Wire tactile projection uses each PhysX contact point and frict
 
 The migration playbook includes a tested replay and video-pairing example, along with measurements from the transferred tasks. [Migration debugging handbook (Chinese)](roboarc_lite/MIGRATION_PLAYBOOK.md)
 
-For Bed Bolt 03, Cast Keyhole 03, Hedgehog in Cage 07 and Knot Untying 05, `roboarc-lite replay-example` selects the exact action file and Isaac physics configuration that produced the published success. The examples include paired MuJoCo and Isaac movies, grades and commands. [Corrected replay examples](roboarc_lite/examples/corrected/README.md)
+For Bed Bolt 03, Cast Keyhole 03 and 05, Hedgehog in Cage 07 and Knot Untying 05, `roboarc-lite replay-example` selects the exact action file and Isaac physics configuration that produced the published success. The examples include paired MuJoCo and Isaac movies, grades and commands. [Corrected replay examples](roboarc_lite/examples/corrected/README.md)
 
 The published Lite suite contains 30 seed-zero reference sequences across six constraint categories. The registry, instance file hashes and reference action hashes live under `scripts/roboarc_lite`. Follow the task list in [the benchmark appendix](https://arxiv.org/html/2611.33390v1#A6.T23).
 

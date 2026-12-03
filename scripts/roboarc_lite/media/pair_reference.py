@@ -399,11 +399,9 @@ def provenance(directory, native):
                     archive_mode = name
             else:
                 value = None
-            sha = (
-                value
-                or metadata.get("reference_sha256")
-                or metadata.get("trajectory_sha256")
-                or metadata.get("input_sha256")
+            input_sha = metadata.get("input_sha256") or metadata.get("trajectory_sha256")
+            sha = input_sha if source == "specified_trajectory" else (
+                value or metadata.get("reference_sha256") or input_sha
             )
             if sha:
                 if result.get("action_archive_sha256", sha) != sha:
