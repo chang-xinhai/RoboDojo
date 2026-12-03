@@ -173,7 +173,7 @@
       "physics_steps": 145453,
       "sim_time_s": 363.63249999994315,
       "final_reward": 1.0,
-      "replay_wall_s": 5644.3,
+      "replay_wall_s": 5396.3,
       "replays": 2,
       "grader_error": 0,
       "video_rendered": 1,
@@ -237,6 +237,17 @@
         "stable_time_s": 0.5000000000000003
       }
     },
+    "renderer": "nyx",
+    "visual_replay_comparison": {
+      "simple_renderer": "mujoco",
+      "published_renderer": "nyx",
+      "frames": 694,
+      "source_state_sha": "747d33ff0f5ba7a8",
+      "kinematics": {
+        "frames.csv": "f084b3ad79f89b5f5a419b74e478d734e595316a16a2c23e05ad64ff49aee968",
+        "states.jsonl": "e51f7d2be65a761c02441e5c8ec6d574e97bcfd529757c79009c340412b79caf"
+      }
+    },
     "reference": {
       "task": "roboarc-fiber-bundling-09-i01",
       "reference": "/src/scripts/roboarc/oracles/fiber-bundling-09-i01/standard.npz",
@@ -250,7 +261,7 @@
       "front_oblique",
       "wrist"
     ],
-    "video_sha256": "3c3b2f35327ab5f2f6ce63d006b901c6c5ec4e523642653592cce6b93ad28945",
+    "video_sha256": "2f7902a6d82c3e0b6846b1407dde0beea27768bd7bd52a139f1aa1d3cc0bae5b",
     "recorded_forcing": {
       "count": 4,
       "longest_s": 5.8725,
@@ -319,10 +330,10 @@
       "nb_read_frames": "695",
       "decoded_frames": 695,
       "path": "standard-reference.mp4",
-      "sha256": "84f0f9dfb0b33d321de36f879fb34aa9128c2562a39c0f7d6fda2c5685648a8f",
+      "sha256": "2d197a990229f197a9a2d8e02654595053e75c5cd0f8145f6cdc3aa040ebd920",
       "reused_common_video": false
     },
     "alignment_sha256": "6acbc4158a9ddb88d39f77f20e14f9e3f11943ab284be076aa377300330209a8",
-    "audit_sha256": "dd90c9dd07c222f1192c780f6d65fbe65b009c9ade1d83b88a39e025ea4cfd32"
+    "audit_sha256": "9de405eeb876fa4534b3e6eb274ee8286ab3a048aef0b50a613cfa68a548d058"
   }
 }
