@@ -1,0 +1,188 @@
+{
+  "task": "fiber-bundling-09-i01",
+  "reference_mode": "standard",
+  "control_step": 7836,
+  "physics_step": 78358,
+  "decisive_substep": 4,
+  "time_s": 195.89500000137465,
+  "release": "grasp_slipped",
+  "input_sha256": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62",
+  "equivalence": {
+    "isaac": {
+      "exact_controls_and_state_rows": 7838,
+      "canonical_prefix_sha256": "6d39c58a857581b476d36c50a5391807d4bcb53f8f03a8ce84c351303d80be26",
+      "input_sha256": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62",
+      "receipt_sha256": "40b9662748b31a7e59034fc8c31df5412eaa548ee435da5c5c488a456ebd585f",
+      "skipped_visual_imports": [
+        "source/topogym/world/lab.py",
+        "source/topogym/world/look.py"
+      ]
+    },
+    "mujoco": {
+      "exact_matching_sample_controls": [
+        7833
+      ],
+      "baseline_trace_sha256": "e51f7d2be65a761c02441e5c8ec6d574e97bcfd529757c79009c340412b79caf",
+      "input_sha256": "cfb1675533649349599703038fef84960a0ee0cc7d2ea01af6f9be63285abc62",
+      "prefix_status_sha256": "9cea291265fc63dec1b28146c7929d31ec31811ea7676928e8ead5c59e3e49dd",
+      "renderer_preview_metadata_written": false
+    },
+    "boundary_row_metric_exception": "extra metrics field at the diagnostic stop"
+  },
+  "topology": {
+    "equality_id": 3,
+    "equality_name": "grasp/arm/fiber_bundle/trunk_07",
+    "hand_body": [
+      27,
+      "hand"
+    ],
+    "hand_owner_body": [
+      11,
+      "link7"
+    ],
+    "object_body": [
+      57,
+      "fiber_bundle::trunk_07"
+    ],
+    "object_owner_body": 57,
+    "world_gravity_m_s2": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "object_mass_kg": 0.027867183474402903,
+    "object_gravcomp": 1.0,
+    "declared_equalities": 4,
+    "initially_active_non_grasp_equalities": 3,
+    "active_grasp_welds_at_trigger": 1,
+    "active_grasp_welds_on_sensor_at_trigger": 1,
+    "active_grasp_welds_scope": "Observed manager binding and grasp equality only. Solver row count was not recorded.",
+    "authored_sensor": {
+      "link": "/World/MJCF/r3/wrench_27",
+      "parent_fixed_joint": "/World/MJCF/r3/wrench_parent_27",
+      "parent_body": "/World/MJCF/r3/b11",
+      "collision_shape_count": 0,
+      "mass_kg": 1e-06,
+      "diagonal_inertia_kg_m2": [
+        1e-09,
+        1e-09,
+        1e-09
+      ],
+      "gravity_disabled": true
+    },
+    "authored_constraint": {
+      "path": "/World/MJCF/E/e3",
+      "body0": "/World/MJCF/r3/wrench_27",
+      "body1": "/World/MJCF/r28/b57",
+      "excluded_from_articulation": true,
+      "solref": [
+        0.00125,
+        1.0
+      ],
+      "solimp": [
+        0.9,
+        0.95,
+        0.001,
+        0.5,
+        2.0
+      ]
+    },
+    "anchor_poses": {
+      "isaac": {
+        "acquired_hand_to_trunk_07": {
+          "position_m": [
+            -0.017294896664776002,
+            8.44504143154434e-05,
+            0.09300380152123389
+          ],
+          "quaternion_wxyz": [
+            -0.00025675785573930383,
+            0.9658494262313871,
+            -7.232948259459075e-05,
+            0.2591038685399155
+          ]
+        },
+        "hand_side_local_m": [
+          0,
+          0,
+          0
+        ],
+        "trunk_side_local_m": [
+          -0.03157664912734294,
+          0.00013394899341095086,
+          0.08917244511324485
+        ]
+      },
+      "mujoco": {
+        "acquired_hand_to_trunk_07": {
+          "position_m": [
+            -0.017221265491967223,
+            5.488387744212568e-07,
+            0.09283785343905315
+          ],
+          "quaternion_wxyz": [
+            1.8150334432428335e-05,
+            -0.9660021746625359,
+            5.85274079303523e-06,
+            -0.2585339400998681
+          ]
+        },
+        "hand_side_local_m": [
+          0,
+          0,
+          0
+        ],
+        "trunk_side_local_m": [
+          -0.03145232471868533,
+          4.0521825532373e-06,
+          0.08902915404510678
+        ]
+      }
+    },
+    "provenance": "Topology/parameters reconstructed using released authors and 3.14.0 compiled frozen MJCF. Live USD attribute readback and SDK tensor link index were not logged.",
+    "frozen_mjcf_sha256": "73dca838e707388b9575f7f9c0d28df291c1e1205d8996d89840375ffb6371f4"
+  },
+  "load_window": {
+    "dt_s": 0.000625,
+    "window_s": 0.02,
+    "length": 32,
+    "substep_sampling_hz": 1600,
+    "tick_report_hz": 400,
+    "strict_threshold_n": 65,
+    "isaac": "PhysX SDK sensor child's incoming parent-joint wrench, child frame, norm of xyz in N.",
+    "mujoco": "Original MuJoCo weld constraint's first three translational efc_force components, norm in N.",
+    "previous_isaac_mean_n": 64.76933109760284,
+    "physics_sdk_wrench_xyz_n": [
+      13.111976623535156,
+      -0.6329765319824219,
+      95.0133056640625
+    ],
+    "physics_sdk_instantaneous_norm_n": 95.91586303710938
+  },
+  "applied_gripper_rad": 0.7999999523162842,
+  "same_step": {
+    "isaac": {
+      "actual_fingers_rad": [
+        0.5583873391151428,
+        0.5583873391151428
+      ],
+      "position_error_m": 0.001788777714636265,
+      "angle_error_rad": 0.014507130983938847,
+      "mean_force_n": 66.6129595041275,
+      "seconds_with_no_touch": 0.0,
+      "slipped": true
+    },
+    "mujoco": {
+      "actual_fingers_rad": [
+        0.5797800975035835,
+        0.5798185187993916
+      ],
+      "position_error_m": 0.0002915927198681313,
+      "angle_error_rad": 0.002321223237084,
+      "mean_force_n": 5.78133137232517,
+      "seconds_with_no_touch": 0.0,
+      "slipped": false
+    }
+  },
+  "limitations": "This is a cross-engine proxy comparison. It does not calibrate the PhysX sensor against the MuJoCo equality load or isolate the source of the force difference."
+}
