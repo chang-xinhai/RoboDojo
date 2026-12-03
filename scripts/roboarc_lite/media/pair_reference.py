@@ -219,6 +219,7 @@ class Film:
         self.directory = directory
         manifest_name = "media.json" if target and (directory / "media.json").exists() else "manifest.json"
         self.manifest = read_json(directory / manifest_name)
+        self.renderer = self.manifest.get("renderer") or self.manifest.get("visual_renderer")
         self.capture_kind = self.manifest.get("capture_kind", "recorded_live")
         self.names = self.manifest["camera_names"]
         self.tiled = self.manifest.get("video")
@@ -272,7 +273,7 @@ class Film:
         return {
             "input_dir": str(self.directory),
             "capture_kind": self.capture_kind,
-            "renderer": self.manifest.get("renderer"),
+            "renderer": self.renderer,
             "physical_trace_qpos_sha256": self.manifest.get("physical_trace_qpos_sha256"),
             "input_frames": len(self.frames),
             "last_s": self.frames[-1]["sec"],
@@ -548,7 +549,7 @@ def compose(native_dir, target_dir, out, tolerance=1e-5, fps=None):
         target_label = (
             "Isaac Sim (target state re-render)" if right.capture_kind == "target_state_rerender" else "Isaac Sim"
         )
-        renderer_name = {"nyx": "Nyx", "mujoco": "MuJoCo raster"}.get(left.manifest.get("renderer"))
+        renderer_name = {"nyx": "Nyx", "mujoco": "MuJoCo raster"}.get(left.renderer, left.renderer)
         native_label = f"RoboARC ({renderer_name})" if renderer_name else "RoboARC"
         panels = [
             (native_label, left, action_label(ips, tps), grade_label(ips)),

@@ -1,0 +1,786 @@
+{
+  "schema_version": 1,
+  "task": "knot-untying-07-i01",
+  "hand": "left",
+  "material": 235,
+  "source_runtime": "ghcr.io/mll-lab-nu/roboarc:2.2.0",
+  "source_container_digest": "sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057",
+  "target_runtime": "Isaac Sim 6.2 / PhysX PGS with explicit arm motor and bounded shoulder/elbow friction",
+  "control_period_s": 0.025,
+  "solver_step_s": 0.000625,
+  "grasp_tick_period_s": 0.005,
+  "grasp_stability_ticks": 4,
+  "clock_definition": "One-based control, substep and tick. Reported time is the end of the solving substep. Each selector uses the final solved contact rows, with end-of-tick poses. Native solver-hook poses are pre-integration and align with the next hook row.",
+  "normal_impulse_definition": "Sum of positive reported normal loads times solver step. Includes only finger/material-235 rows from original contact capture above 1e-10 N. Native uses contact-frame normal force. PhysX uses absolute normal projection of reported contact force, without a separate tangential impulse.",
+  "scope": "Comparison of archived trajectories and two restarts. Native states restore generalized pose, velocity, controls, rest poses and GraspManager state; native solver warm starts, contact cache and equivalent PhysX solver history are not transferred. Reset readbacks report rope and generalized velocity precision; no immediate arm-pose error is available. First penetration is the first nonpositive gap among reported positive-load points.",
+  "runs": {
+    "native": {
+      "engine": "MuJoCo",
+      "runtime": "ghcr.io/mll-lab-nu/roboarc:2.2.0",
+      "runtime_hash": "sha256:96a0a895c0e4934adca39f7a370e67bf82bfb4db7ef049131a3ac0dc9d0f9057",
+      "runtime_hash_kind": "oci_image_digest",
+      "from_home": true,
+      "restore": null,
+      "first_normal_load": {
+        "12": {
+          "control": 130,
+          "substep": 21,
+          "end_time_s": 3.238125,
+          "gap_mm": 0.1999328770501116,
+          "normal_N": 0.040843474261337075,
+          "geometry_ids": [
+            23,
+            532
+          ],
+          "position_m": [
+            -0.17416569780730443,
+            0.04290467238327836,
+            0.9238991886728567
+          ]
+        },
+        "13": {
+          "control": 130,
+          "substep": 4,
+          "end_time_s": 3.2275,
+          "gap_mm": 0.1757635185676695,
+          "normal_N": 0.04780528686854981,
+          "geometry_ids": [
+            29,
+            532
+          ],
+          "position_m": [
+            -0.18104610147082592,
+            0.047015513844650504,
+            0.9244142225128296
+          ]
+        }
+      },
+      "first_loaded_penetration": {
+        "12": {
+          "control": 131,
+          "substep": 18,
+          "end_time_s": 3.26125,
+          "gap_mm": -0.0005986909473485542,
+          "normal_N": 0.046500751780117346,
+          "geometry_ids": [
+            23,
+            532
+          ],
+          "position_m": [
+            -0.17422377016136714,
+            0.042945233748514645,
+            0.9238549796108941
+          ]
+        },
+        "13": {
+          "control": 130,
+          "substep": 15,
+          "end_time_s": 3.234375,
+          "gap_mm": -0.014843505846157639,
+          "normal_N": 0.11390258770393219,
+          "geometry_ids": [
+            28,
+            532
+          ],
+          "position_m": [
+            -0.18329734703503325,
+            0.04118222743983689,
+            0.9238654134768368
+          ]
+        }
+      },
+      "first_same_substep_loaded_bilateral_penetration": {
+        "control": 131,
+        "substep": 18,
+        "end_time_s": 3.26125
+      },
+      "normal_impulses": [
+        {
+          "first_inclusive": {
+            "control": 129,
+            "substep": 1,
+            "end_time_s": 3.200625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 24,
+            "end_time_s": 3.24
+          },
+          "normal_impulse_N_s": {
+            "12": 0.0003123657446352492,
+            "13": 0.005855955811793148
+          }
+        },
+        {
+          "first_inclusive": {
+            "control": 130,
+            "substep": 1,
+            "end_time_s": 3.225625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 24,
+            "end_time_s": 3.24
+          },
+          "normal_impulse_N_s": {
+            "12": 0.0003123657446352492,
+            "13": 0.005855955811793148
+          }
+        },
+        {
+          "first_inclusive": {
+            "control": 130,
+            "substep": 1,
+            "end_time_s": 3.225625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 32,
+            "end_time_s": 3.245
+          },
+          "normal_impulse_N_s": {
+            "12": 0.0009589725244481529,
+            "13": 0.009249528932378098
+          }
+        }
+      ],
+      "selections": {
+        "646": {
+          "control": 130,
+          "substep": 8,
+          "end_time_s": 3.23,
+          "tick": 646,
+          "choice": 234,
+          "eligible_235": false
+        },
+        "647": {
+          "control": 130,
+          "substep": 16,
+          "end_time_s": 3.235,
+          "tick": 647,
+          "choice": 234,
+          "eligible_235": false
+        },
+        "648": {
+          "control": 130,
+          "substep": 24,
+          "end_time_s": 3.24,
+          "tick": 648,
+          "choice": 234,
+          "eligible_235": false
+        },
+        "649": {
+          "control": 130,
+          "substep": 32,
+          "end_time_s": 3.245,
+          "tick": 649,
+          "choice": 234,
+          "eligible_235": false
+        }
+      },
+      "first_weld": {
+        "control": 130,
+        "material": 234,
+        "registering_tick": 649,
+        "register_time_s": 3.245
+      }
+    },
+    "target_continuous": {
+      "engine": "PhysX",
+      "runtime": "Isaac Sim 6.2 / PhysX PGS with explicit arm motor and bounded shoulder/elbow friction",
+      "runtime_hash": "e4e9c69e6a55fe4325e6339bba11d1a1718c9812b569f5b38fe808df944fcea3",
+      "runtime_hash_kind": "frozen_runtime_snapshot_sha256",
+      "from_home": true,
+      "restore": null,
+      "first_normal_load": {
+        "12": {
+          "control": 130,
+          "substep": 15,
+          "end_time_s": 3.234375,
+          "gap_mm": 0.1641274429857731,
+          "normal_N": 0.1289563866335766,
+          "geometry_ids": [
+            23,
+            532
+          ],
+          "position_m": [
+            -0.17415454983711243,
+            0.0428401380777359,
+            0.9238978624343872
+          ]
+        },
+        "13": {
+          "control": 130,
+          "substep": 6,
+          "end_time_s": 3.22875,
+          "gap_mm": 0.22771349176764488,
+          "normal_N": 0.0005373143521368785,
+          "geometry_ids": [
+            29,
+            532
+          ],
+          "position_m": [
+            -0.18106159567832947,
+            0.04706253111362457,
+            0.9244139790534973
+          ]
+        }
+      },
+      "first_loaded_penetration": {
+        "12": {
+          "control": 130,
+          "substep": 22,
+          "end_time_s": 3.23875,
+          "gap_mm": -0.00226777046918869,
+          "normal_N": 0.18823395176360277,
+          "geometry_ids": [
+            23,
+            532
+          ],
+          "position_m": [
+            -0.17412032186985016,
+            0.04284697398543358,
+            0.9238920211791992
+          ]
+        },
+        "13": {
+          "control": 130,
+          "substep": 19,
+          "end_time_s": 3.236875,
+          "gap_mm": -0.01686112955212593,
+          "normal_N": 0.10014377029833031,
+          "geometry_ids": [
+            28,
+            532
+          ],
+          "position_m": [
+            -0.18321670591831207,
+            0.041106946766376495,
+            0.923864483833313
+          ]
+        }
+      },
+      "first_same_substep_loaded_bilateral_penetration": {
+        "control": 130,
+        "substep": 22,
+        "end_time_s": 3.23875
+      },
+      "normal_impulses": [
+        {
+          "first_inclusive": {
+            "control": 129,
+            "substep": 1,
+            "end_time_s": 3.200625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 24,
+            "end_time_s": 3.24
+          },
+          "normal_impulse_N_s": {
+            "12": 0.0014378101087544753,
+            "13": 0.002799977068985735
+          }
+        },
+        {
+          "first_inclusive": {
+            "control": 130,
+            "substep": 1,
+            "end_time_s": 3.225625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 24,
+            "end_time_s": 3.24
+          },
+          "normal_impulse_N_s": {
+            "12": 0.0014378101087544753,
+            "13": 0.002799977068985735
+          }
+        },
+        {
+          "first_inclusive": {
+            "control": 130,
+            "substep": 1,
+            "end_time_s": 3.225625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 32,
+            "end_time_s": 3.245
+          },
+          "normal_impulse_N_s": {
+            "12": 0.0032822365184256384,
+            "13": 0.004323958789547117
+          }
+        }
+      ],
+      "selections": {
+        "646": {
+          "control": 130,
+          "substep": 8,
+          "end_time_s": 3.23,
+          "tick": 646,
+          "choice": 234,
+          "eligible_235": false
+        },
+        "647": {
+          "control": 130,
+          "substep": 16,
+          "end_time_s": 3.235,
+          "tick": 647,
+          "choice": 234,
+          "eligible_235": false
+        },
+        "648": {
+          "control": 130,
+          "substep": 24,
+          "end_time_s": 3.24,
+          "tick": 648,
+          "choice": 235,
+          "eligible_235": true,
+          "material_235_center_offset_from_native_um": 169.9743007783422,
+          "tcp_offset_from_native_um": 5.246616353964811
+        },
+        "649": {
+          "control": 130,
+          "substep": 32,
+          "end_time_s": 3.245,
+          "tick": 649,
+          "choice": 235,
+          "eligible_235": true,
+          "material_235_center_offset_from_native_um": 202.26396447791,
+          "tcp_offset_from_native_um": 5.360602986079953
+        },
+        "650": {
+          "control": 130,
+          "substep": 40,
+          "end_time_s": 3.25,
+          "tick": 650,
+          "choice": 235,
+          "eligible_235": true
+        },
+        "651": {
+          "control": 131,
+          "substep": 8,
+          "end_time_s": 3.255,
+          "tick": 651,
+          "choice": 235,
+          "eligible_235": true
+        }
+      },
+      "first_weld": {
+        "control": 131,
+        "material": 235,
+        "registering_tick": 651,
+        "register_time_s": 3.255
+      },
+      "bilateral_loaded_penetration_lead_over_native_ms": 22.5
+    },
+    "target_from_native_128": {
+      "engine": "PhysX",
+      "runtime": "Isaac Sim 6.2 / PhysX PGS with explicit arm motor and bounded shoulder/elbow friction",
+      "runtime_hash": "e4e9c69e6a55fe4325e6339bba11d1a1718c9812b569f5b38fe808df944fcea3",
+      "runtime_hash_kind": "frozen_runtime_snapshot_sha256",
+      "from_home": false,
+      "restore": {
+        "after_control_row": 128,
+        "tick": 640,
+        "time_s": 3.2,
+        "max_material_origin_error_um": 0.08169173362075134,
+        "max_material_angle_error_deg": 1.2074182697257337e-05,
+        "max_abs_kinematic_qvel_error": 1.3404743010037024e-09,
+        "carried_native_active_welds": [],
+        "restored_grasp_phase": {
+          "left": "idle",
+          "right": "idle"
+        }
+      },
+      "first_normal_load": {
+        "12": {
+          "control": 130,
+          "substep": 14,
+          "end_time_s": 3.23375,
+          "gap_mm": 0.18692947924137115,
+          "normal_N": 0.11586158918341778,
+          "geometry_ids": [
+            23,
+            532
+          ],
+          "position_m": [
+            -0.1741601824760437,
+            0.04286539554595947,
+            0.9239034056663513
+          ]
+        },
+        "13": {
+          "control": 130,
+          "substep": 6,
+          "end_time_s": 3.22875,
+          "gap_mm": 0.2221250906586647,
+          "normal_N": 0.06446159558711755,
+          "geometry_ids": [
+            28,
+            532
+          ],
+          "position_m": [
+            -0.18185019493103027,
+            0.045423366129398346,
+            0.923882007598877
+          ]
+        }
+      },
+      "first_loaded_penetration": {
+        "12": {
+          "control": 130,
+          "substep": 24,
+          "end_time_s": 3.24,
+          "gap_mm": -0.009213108569383621,
+          "normal_N": 0.17941513667119793,
+          "geometry_ids": [
+            23,
+            532
+          ],
+          "position_m": [
+            -0.1741466522216797,
+            0.04288950562477112,
+            0.9238927960395813
+          ]
+        },
+        "13": {
+          "control": 130,
+          "substep": 20,
+          "end_time_s": 3.2375,
+          "gap_mm": -0.01746509224176407,
+          "normal_N": 0.07345296523079116,
+          "geometry_ids": [
+            28,
+            532
+          ],
+          "position_m": [
+            -0.18317696452140808,
+            0.0411246120929718,
+            0.9238666892051697
+          ]
+        }
+      },
+      "first_same_substep_loaded_bilateral_penetration": {
+        "control": 130,
+        "substep": 24,
+        "end_time_s": 3.24
+      },
+      "normal_impulses": [
+        {
+          "first_inclusive": {
+            "control": 129,
+            "substep": 1,
+            "end_time_s": 3.200625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 24,
+            "end_time_s": 3.24
+          },
+          "normal_impulse_N_s": {
+            "12": 0.001181457409275539,
+            "13": 0.00256714268588107
+          }
+        },
+        {
+          "first_inclusive": {
+            "control": 130,
+            "substep": 1,
+            "end_time_s": 3.225625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 24,
+            "end_time_s": 3.24
+          },
+          "normal_impulse_N_s": {
+            "12": 0.001181457409275539,
+            "13": 0.00256714268588107
+          }
+        },
+        {
+          "first_inclusive": {
+            "control": 130,
+            "substep": 1,
+            "end_time_s": 3.225625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 32,
+            "end_time_s": 3.245
+          },
+          "normal_impulse_N_s": {
+            "12": 0.0033799126574092235,
+            "13": 0.003231764180988064
+          }
+        }
+      ],
+      "selections": {
+        "646": {
+          "control": 130,
+          "substep": 8,
+          "end_time_s": 3.23,
+          "tick": 646,
+          "choice": 234,
+          "eligible_235": false
+        },
+        "647": {
+          "control": 130,
+          "substep": 16,
+          "end_time_s": 3.235,
+          "tick": 647,
+          "choice": 234,
+          "eligible_235": false
+        },
+        "648": {
+          "control": 130,
+          "substep": 24,
+          "end_time_s": 3.24,
+          "tick": 648,
+          "choice": 235,
+          "eligible_235": true,
+          "material_235_center_offset_from_native_um": 165.60531970857147,
+          "tcp_offset_from_native_um": 0.22870995602003485
+        },
+        "649": {
+          "control": 130,
+          "substep": 32,
+          "end_time_s": 3.245,
+          "tick": 649,
+          "choice": 235,
+          "eligible_235": true,
+          "material_235_center_offset_from_native_um": 150.84161798129037,
+          "tcp_offset_from_native_um": 1.045928023844973
+        },
+        "650": {
+          "control": 130,
+          "substep": 40,
+          "end_time_s": 3.25,
+          "tick": 650,
+          "choice": 235,
+          "eligible_235": true
+        },
+        "651": {
+          "control": 131,
+          "substep": 8,
+          "end_time_s": 3.255,
+          "tick": 651,
+          "choice": 235,
+          "eligible_235": true
+        }
+      },
+      "first_weld": {
+        "control": 131,
+        "material": 235,
+        "registering_tick": 651,
+        "register_time_s": 3.255
+      },
+      "bilateral_loaded_penetration_lead_over_native_ms": 21.25,
+      "elapsed_from_restart_to_bilateral_loaded_penetration_ms": 40.0
+    },
+    "target_from_native_129": {
+      "engine": "PhysX",
+      "runtime": "Isaac Sim 6.2 / PhysX PGS with explicit arm motor and bounded shoulder/elbow friction",
+      "runtime_hash": "e4e9c69e6a55fe4325e6339bba11d1a1718c9812b569f5b38fe808df944fcea3",
+      "runtime_hash_kind": "frozen_runtime_snapshot_sha256",
+      "from_home": false,
+      "restore": {
+        "after_control_row": 129,
+        "tick": 645,
+        "time_s": 3.225,
+        "max_material_origin_error_um": 0.034991801617487744,
+        "max_material_angle_error_deg": 1.024528375501913e-05,
+        "max_abs_kinematic_qvel_error": 1.7202778251901307e-07,
+        "carried_native_active_welds": [],
+        "restored_grasp_phase": {
+          "left": "idle",
+          "right": "idle"
+        }
+      },
+      "first_normal_load": {
+        "12": {
+          "control": 130,
+          "substep": 15,
+          "end_time_s": 3.234375,
+          "gap_mm": 0.1939595676958561,
+          "normal_N": 0.08277143341809283,
+          "geometry_ids": [
+            23,
+            532
+          ],
+          "position_m": [
+            -0.17417195439338684,
+            0.04293273389339447,
+            0.9239023923873901
+          ]
+        },
+        "13": {
+          "control": 130,
+          "substep": 3,
+          "end_time_s": 3.226875,
+          "gap_mm": 0.2142428420484066,
+          "normal_N": 0.06037449184967553,
+          "geometry_ids": [
+            29,
+            532
+          ],
+          "position_m": [
+            -0.1811274141073227,
+            0.04708351194858551,
+            0.9244247674942017
+          ]
+        }
+      },
+      "first_loaded_penetration": {
+        "12": {
+          "control": 130,
+          "substep": 27,
+          "end_time_s": 3.241875,
+          "gap_mm": -0.018930528312921524,
+          "normal_N": 0.20211231108488673,
+          "geometry_ids": [
+            23,
+            532
+          ],
+          "position_m": [
+            -0.17418473958969116,
+            0.04291290044784546,
+            0.9238798022270203
+          ]
+        },
+        "13": {
+          "control": 130,
+          "substep": 16,
+          "end_time_s": 3.235,
+          "gap_mm": -0.00430690124630928,
+          "normal_N": 0.17727878672980357,
+          "geometry_ids": [
+            28,
+            532
+          ],
+          "position_m": [
+            -0.18323102593421936,
+            0.04119198024272919,
+            0.9238641858100891
+          ]
+        }
+      },
+      "first_same_substep_loaded_bilateral_penetration": {
+        "control": 130,
+        "substep": 27,
+        "end_time_s": 3.241875
+      },
+      "normal_impulses": [
+        {
+          "first_inclusive": {
+            "control": 130,
+            "substep": 1,
+            "end_time_s": 3.225625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 24,
+            "end_time_s": 3.24
+          },
+          "normal_impulse_N_s": {
+            "12": 0.001424040302636877,
+            "13": 0.005590961289777392
+          }
+        },
+        {
+          "first_inclusive": {
+            "control": 130,
+            "substep": 1,
+            "end_time_s": 3.225625
+          },
+          "last_inclusive": {
+            "control": 130,
+            "substep": 32,
+            "end_time_s": 3.245
+          },
+          "normal_impulse_N_s": {
+            "12": 0.003532034837719312,
+            "13": 0.00883845591838261
+          }
+        }
+      ],
+      "selections": {
+        "646": {
+          "control": 130,
+          "substep": 8,
+          "end_time_s": 3.23,
+          "tick": 646,
+          "choice": 234,
+          "eligible_235": false
+        },
+        "647": {
+          "control": 130,
+          "substep": 16,
+          "end_time_s": 3.235,
+          "tick": 647,
+          "choice": 234,
+          "eligible_235": false
+        },
+        "648": {
+          "control": 130,
+          "substep": 24,
+          "end_time_s": 3.24,
+          "tick": 648,
+          "choice": 234,
+          "eligible_235": false,
+          "material_235_center_offset_from_native_um": 108.14430322908096,
+          "tcp_offset_from_native_um": 1.0428456347039559
+        },
+        "649": {
+          "control": 130,
+          "substep": 32,
+          "end_time_s": 3.245,
+          "tick": 649,
+          "choice": 235,
+          "eligible_235": true,
+          "material_235_center_offset_from_native_um": 160.90572250727394,
+          "tcp_offset_from_native_um": 1.100780567173095
+        },
+        "650": {
+          "control": 130,
+          "substep": 40,
+          "end_time_s": 3.25,
+          "tick": 650,
+          "choice": 235,
+          "eligible_235": true
+        },
+        "651": {
+          "control": 131,
+          "substep": 8,
+          "end_time_s": 3.255,
+          "tick": 651,
+          "choice": 235,
+          "eligible_235": true
+        },
+        "652": {
+          "control": 131,
+          "substep": 16,
+          "end_time_s": 3.26,
+          "tick": 652,
+          "choice": 235,
+          "eligible_235": true
+        }
+      },
+      "first_weld": {
+        "control": 131,
+        "material": 235,
+        "registering_tick": 652,
+        "register_time_s": 3.26
+      },
+      "bilateral_loaded_penetration_lead_over_native_ms": 19.375,
+      "elapsed_from_restart_to_bilateral_loaded_penetration_ms": 16.875
+    }
+  },
+  "official_actions_archive_sha256": "82c65a96cbaca655473d10a00be618a5c30871277db1574175fc63c1cf8041ac",
+  "target_runtime_snapshot_sha256": "e4e9c69e6a55fe4325e6339bba11d1a1718c9812b569f5b38fe808df944fcea3",
+  "conclusion": "Both target restarts reproduce the earlier two-finger loaded penetration and weld to material 235. Starting from the native end-of-row 129 state reproduces it in 16.875 ms and 19.375 ms earlier on the reference timeline, so pre-restart accumulated target kinematic drift is not required. Restart choice changes the exact onset and forces. Native remains on material 234."
+}
