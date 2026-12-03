@@ -113,5 +113,9 @@
     "upper": "Released RoboARC replaying the saved actions",
     "lower": "Isaac Sim replaying the same saved actions",
     "matched_time_tolerance_s": 1e-05
+  },
+  "replay_package": {
+    "file": "hedgehog-in-cage-07-replay.tar.gz",
+    "sha256": "1022a82b2630e4875da06a6977f0dd4f004e1fe22c2e4bf72853d226d796b3c6"
   }
 }

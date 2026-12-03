@@ -1,0 +1,121 @@
+{
+  "public_revision": "ddde39d2e2ec994f613d32d41f783d89f62eb541",
+  "hardware": "RTX PRO 6000",
+  "configuration": "Branch default physics, with the identical published corrected action archives, Isaac Sim 6.2",
+  "results": {
+    "cast-keyhole-03": {
+      "home_seed": 0,
+      "rows": 12421,
+      "grade": 0.0,
+      "status": "running",
+      "input_sha256": "0f4f25ee32b1bd45802a1179e345d0d5f90373ef1e3558b5339c38c661d7a3ab",
+      "source_sha256": "2a90a3d01290cf338a7c877382458974da197676db83c184ca1f33a100c78db0",
+      "recorded_configuration_grade": 1,
+      "recorded_source_sha256": "e5f3ced75ee3cff0d8c20e2ddacbd0e10085bcdb8f2919f5cda2c914ed1408fd",
+      "metrics": {
+        "all_target_inside": false,
+        "remainder_on_system_side": false,
+        "target_inside": {
+          "keyhole_silver": false
+        },
+        "quiet": false,
+        "stable_time_s": 0.0
+      },
+      "published_evidence": "cast-keyhole-03.json"
+    },
+    "hedgehog-in-cage-07": {
+      "home_seed": 0,
+      "rows": 7242,
+      "grade": 0.0,
+      "status": "running",
+      "input_sha256": "b3c069a8c6c6ea3d9a55bbbacbdfb448f11851bd5a0844d69b384dbd3d8528c9",
+      "source_sha256": "2a90a3d01290cf338a7c877382458974da197676db83c184ca1f33a100c78db0",
+      "recorded_configuration_grade": 1,
+      "recorded_source_sha256": "6ae97984603cbc9b5f45cede0ca0c615515eb3878900161cf278a7f961aa1702",
+      "metrics": {
+        "all_target_inside": false,
+        "remainder_on_system_side": true,
+        "target_inside": {
+          "owl": false
+        },
+        "quiet": false,
+        "stable_time_s": 0.0,
+        "contact_review": {
+          "pending": true,
+          "count": 4,
+          "max_depth_mm": 5.942,
+          "events": [
+            {
+              "kind": "deep",
+              "step": 2276,
+              "physics_step": 22755,
+              "ticks": 2,
+              "bodies": [
+                "the gripper's finger",
+                "the owl cage"
+              ],
+              "depth_mm": 5.942,
+              "force_n": 106.5
+            },
+            {
+              "kind": "deep",
+              "step": 2276,
+              "physics_step": 22758,
+              "ticks": 2,
+              "bodies": [
+                "the gripper's finger",
+                "the owl cage"
+              ],
+              "depth_mm": 5.732,
+              "force_n": 86.7
+            },
+            {
+              "kind": "deep",
+              "step": 2277,
+              "physics_step": 22761,
+              "ticks": 2,
+              "bodies": [
+                "the gripper's finger",
+                "the owl cage"
+              ],
+              "depth_mm": 5.446,
+              "force_n": 75.3
+            },
+            {
+              "kind": "deep",
+              "step": 6226,
+              "physics_step": 62255,
+              "ticks": 114,
+              "bodies": [
+                "the owl",
+                "the gripper's finger"
+              ],
+              "depth_mm": 5.745,
+              "force_n": 110.1
+            }
+          ]
+        }
+      },
+      "published_evidence": "hedgehog-in-cage-07.json"
+    },
+    "knot-untying-05": {
+      "home_seed": 0,
+      "rows": 2871,
+      "grade": 0.0,
+      "status": "running",
+      "input_sha256": "8487209742910f5243628df5e2c6a3c73ffa801d061078db288f63134d8c2fcf",
+      "source_sha256": "2a90a3d01290cf338a7c877382458974da197676db83c184ca1f33a100c78db0",
+      "recorded_configuration_grade": 1,
+      "recorded_source_sha256": "79a8d7bfbf446c892a9f05c2761c41e648b5d1c941933e5ed9da419905c5237b",
+      "metrics": {
+        "planar_clear": false,
+        "on_table": false,
+        "quiet": false,
+        "minimum_nonlocal_distance_m": 0.0,
+        "maximum_speed_m_s": 0.006207273337189385,
+        "stable_time_s": 0.0
+      },
+      "published_evidence": "knot-untying-05.json"
+    }
+  }
+}

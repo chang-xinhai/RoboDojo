@@ -1,0 +1,107 @@
+{
+  "hardware": {
+    "local": {
+      "gpu": "RTX 5090",
+      "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+      "loaded_simulator_libs": {
+        "libomni.physx.foundation.plugin.so": "750af37ae3113f0aa680b6daeb347744e7265f2a346223f9e50fc7aca23c0606",
+        "libcarb.so": "12285ec69e610aef5e76d6288919f470bfd5e7542e19865f41beee6c6e5ef665",
+        "libomni.physx.plugin.so": "bec514e17615e9dc4a6e381b78de4bd6e0bc7dc9ed648df5e10cba896a85ab8a",
+        "libphysxSchema.so": "938047ede0f80583fedc9f7974ea692538ebddf64fdb37ffb561d8c7eefe82a2",
+        "libomni.physx.tensors.plugin.so": "4c87a855e667d4268b788d1e9fb0af677c6fb94d14c99b73764ae6e4f042ab4c",
+        "libomni.physx.cooking.plugin.so": "d92e330712460dea73994f086910685e31b769bea6b2fb75b98489f743610c59",
+        "libPhysXGpu_64.so": "df06853fa8ddeaca0070f9a350439818ed5a949ad1c446eb4cddc1dd09739867",
+        "libomni.physx.gpu.plugin.so": "582b93ad6ba2922447535be4c5d202d17ec19901749729c1bc68265d6e01db4f"
+      }
+    },
+    "l40": {
+      "gpu": "NVIDIA L40",
+      "cpu": "Intel(R) Xeon(R) Platinum 8374C CPU @ 2.70GHz",
+      "loaded_simulator_libs": {
+        "libomni.physx.tensors.plugin.so": "4c87a855e667d4268b788d1e9fb0af677c6fb94d14c99b73764ae6e4f042ab4c",
+        "libomni.physx.foundation.plugin.so": "750af37ae3113f0aa680b6daeb347744e7265f2a346223f9e50fc7aca23c0606",
+        "libomni.physx.gpu.plugin.so": "582b93ad6ba2922447535be4c5d202d17ec19901749729c1bc68265d6e01db4f",
+        "libphysxSchema.so": "938047ede0f80583fedc9f7974ea692538ebddf64fdb37ffb561d8c7eefe82a2",
+        "libcarb.so": "12285ec69e610aef5e76d6288919f470bfd5e7542e19865f41beee6c6e5ef665",
+        "libomni.physx.cooking.plugin.so": "d92e330712460dea73994f086910685e31b769bea6b2fb75b98489f743610c59",
+        "libomni.physx.plugin.so": "bec514e17615e9dc4a6e381b78de4bd6e0bc7dc9ed648df5e10cba896a85ab8a",
+        "libPhysXGpu_64.so": "df06853fa8ddeaca0070f9a350439818ed5a949ad1c446eb4cddc1dd09739867"
+      }
+    }
+  },
+  "fresh_episodes": {
+    "bed-bolt-03": {
+      "local": {
+        "seed": 0,
+        "grade": 1,
+        "status": "success",
+        "executed_rows": 16185,
+        "input_sha256": "fe670b0e2d91b43ab29c4148cafb808f8915fa8d35517326fb78da8af0f150a9",
+        "physics_source_sha256": "7b2d178b036b5b9f563bd5d944687e8255b908954003e1cc629b119aacfc34ff",
+        "result_file_sha256": "b39b5dd305b359fbc77a6afe529bbf78b5173171f884041dcb30e3a120f29275"
+      }
+    },
+    "cast-keyhole-03": {
+      "local": {
+        "seed": 0,
+        "grade": 1,
+        "status": "success",
+        "executed_rows": 12421,
+        "input_sha256": "0f4f25ee32b1bd45802a1179e345d0d5f90373ef1e3558b5339c38c661d7a3ab",
+        "physics_source_sha256": "e5f3ced75ee3cff0d8c20e2ddacbd0e10085bcdb8f2919f5cda2c914ed1408fd",
+        "result_file_sha256": "ebeea38c3fa720447c486af0691d851a57ad7431d94464218c764395171ff2d8"
+      },
+      "l40": {
+        "seed": 0,
+        "grade": 1,
+        "status": "success",
+        "executed_rows": 12421,
+        "input_sha256": "0f4f25ee32b1bd45802a1179e345d0d5f90373ef1e3558b5339c38c661d7a3ab",
+        "physics_source_sha256": "e5f3ced75ee3cff0d8c20e2ddacbd0e10085bcdb8f2919f5cda2c914ed1408fd",
+        "result_file_sha256": "39e1452615500393ad16dcb628495ace4425730276ca498bc42e38da68e7a3db"
+      }
+    },
+    "knot-untying-05": {
+      "local": {
+        "seed": 0,
+        "grade": 1,
+        "status": "success",
+        "executed_rows": 2596,
+        "input_sha256": "8487209742910f5243628df5e2c6a3c73ffa801d061078db288f63134d8c2fcf",
+        "physics_source_sha256": "79a8d7bfbf446c892a9f05c2761c41e648b5d1c941933e5ed9da419905c5237b",
+        "result_file_sha256": "6977f979e9898de4932c3555a533d1970e9c10211b75eac5a010dcdbf8bb21bd"
+      },
+      "l40": {
+        "seed": 0,
+        "grade": 1,
+        "status": "success",
+        "executed_rows": 2596,
+        "input_sha256": "8487209742910f5243628df5e2c6a3c73ffa801d061078db288f63134d8c2fcf",
+        "physics_source_sha256": "79a8d7bfbf446c892a9f05c2761c41e648b5d1c941933e5ed9da419905c5237b",
+        "result_file_sha256": "3aadea06a6ac86bd660761a9b6bc7fd32f9f66c746b5898ee3bb587adc089500"
+      }
+    },
+    "hedgehog-in-cage-07": {
+      "local": {
+        "seed": 0,
+        "grade": 0,
+        "status": "running",
+        "executed_rows": 7242,
+        "input_sha256": "b3c069a8c6c6ea3d9a55bbbacbdfb448f11851bd5a0844d69b384dbd3d8528c9",
+        "physics_source_sha256": "6ae97984603cbc9b5f45cede0ca0c615515eb3878900161cf278a7f961aa1702",
+        "result_file_sha256": "c8e723b41107a9863c33aff903d64fe69b540b8ff30dfaab05cd66734c6c2469",
+        "identical_initial_observations_including_reset": 491
+      },
+      "l40": {
+        "seed": 0,
+        "grade": 1,
+        "status": "success",
+        "executed_rows": 7242,
+        "input_sha256": "b3c069a8c6c6ea3d9a55bbbacbdfb448f11851bd5a0844d69b384dbd3d8528c9",
+        "physics_source_sha256": "6ae97984603cbc9b5f45cede0ca0c615515eb3878900161cf278a7f961aa1702",
+        "result_file_sha256": "74289d1ad8f0fa0e3fdea8ec20418372cc89b6e8de5a320a898f20b341295593",
+        "identical_initial_observations_including_reset": 7243
+      }
+    }
+  }
+}

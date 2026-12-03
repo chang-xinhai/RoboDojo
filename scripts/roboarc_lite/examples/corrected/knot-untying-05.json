@@ -137,5 +137,9 @@
     "upper": "Released RoboARC replaying the saved actions",
     "lower": "Isaac Sim replaying the same saved actions",
     "matched_time_tolerance_s": 1e-05
+  },
+  "replay_package": {
+    "file": "knot-untying-05-replay.zip",
+    "sha256": "4e218562a11b82d5bbe822ab06cfa9a4a7db918796f1b80c0c3c04bd1f0cf513"
   }
 }

@@ -684,6 +684,7 @@ case "${command}" in
       list) shift; exec python3 "${ROOT_DIR}/scripts/roboarc_lite/list_tasks.py" "$@" ;;
       prepare) shift; exec python3 "${ROOT_DIR}/scripts/roboarc_lite/prepare_instances.py" "$@" ;;
       native) shift; exec python3 "${ROOT_DIR}/scripts/roboarc_lite/native_reference.py" "$@" ;;
+      replay-example) shift; exec "${ISAAC_PYTHON:-python3}" "${ROOT_DIR}/scripts/roboarc_lite/replay_example.py" "$@" ;;
       replay)
         shift
         packages=""
@@ -693,7 +694,7 @@ case "${command}" in
         export PYTHONPATH="${ROOT_DIR}:${packages}${PYTHONPATH:+:${PYTHONPATH}}"
         exec "${ISAAC_PYTHON:-python3}" -m scripts.roboarc_lite.replay "$@"
         ;;
-      --help|-h|'') echo 'Usage: robodojo.sh roboarc-lite {list|prepare|native|replay} [options]' ;;
+      --help|-h|'') echo 'Usage: robodojo.sh roboarc-lite {list|prepare|native|replay|replay-example} [options]' ;;
       *) echo "Unknown roboarc-lite operation: $1" >&2; exit 2 ;;
     esac ;;
   buzz-wire) run_buzz_wire "$@" ;;

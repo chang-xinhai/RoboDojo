@@ -4,6 +4,8 @@
 
 从 seed 0 的公开 `reset()` 开始，保留官方动作的 SHA-256、运行源码快照、实际加载的编译库、GPU 和求解线程。两边各自推进物理。原判首次通过时可以提前停。轨迹耗尽时读取实际成绩。每次成功都注明动作来源。原封不动的官方动作记为 **官轨回放**，Astra 从目标端观测生成全程动作记为 **独立闭环**，其余成功注明 **Astra + 官轨**、**官轨 + 脚本修正** 或 **历史 Astra 动作 + 脚本修正**。同一任务可保留多种成绩。历史成功保留当时的环境条件，当前代码的复现成绩另记。
 
+复查已修正的 Bed Bolt 03、Cast Keyhole 03、Hedgehog 07、Knot 05 时，在 `roboarc-lite prepare` 后运行 `roboarc-lite replay-example`。先比对动作、实际物理代码和编译库，再逐行比较双机状态；记录首次分叉及两台机器各自的终局分数。Hedgehog 07 的 L40 获胜记录与 RTX 5090 对照在前 491 个观测（含初态）一致，控制行 491 首次分叉。两台主机所加载的八个相关仿真库哈希相同。[命令与实测环境](examples/corrected/README.md)
+
 从 RoboExact checkout 运行。将 `ISAAC_PYTHON` 设为该环境的 Python 可执行文件，`ROBOARC_ROOT` 设为固定版本的 RoboARC checkout，`RUNS` 设为实验目录。给每次实验指定新的输出目录。
 
 ```bash

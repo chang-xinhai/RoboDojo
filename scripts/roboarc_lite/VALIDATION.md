@@ -86,3 +86,13 @@ Locate the raw traces and archived source in `isaac/<task>/` within the experime
 Each image in the paired recording comes from the matching physical clock. The full timeline also includes unmatched observations and labels the absent side. Some contact histories vary across hardware. Per-run source snapshots and separate historical recordings identify the physical conditions actually tested.
 
 See [the replay commands](../README.md#roboarc-lite-official-reference-replays) and [the recording layout](media/README.md).
+
+## Corrected controls across physics configurations
+
+The same seed-zero action archives were also replayed on RTX PRO 6000 with the default physics from commit `ddde39d`. Both the action hashes and executed lengths were checked. None of the three default-physics episodes reached success before exhausting the submitted controls. Use `roboarc-lite replay-example` to run the published configuration for each case. [Grading and configuration checksums](examples/corrected/default-physics-comparison.json) · [Commands and movies](examples/corrected/README.md)
+
+| Task | Submitted rows | Default Isaac grade | Recorded Isaac grade | Default final observation |
+| --- | ---: | ---: | ---: | --- |
+| Cast Keyhole 03 | 12,421 | 0 | 1 | Silver keyhole outside the target |
+| Hedgehog in Cage 07 | 7,242 | 0 | 1 | Owl outside the target, four contact events pending review |
+| Knot Untying 05 | 2,871 | 0 | 1 | Rope failed the planar-clear and table-support checks, peak speed 6.207 mm/s |

@@ -113,5 +113,9 @@
     "upper": "Released RoboARC replaying the saved actions",
     "lower": "Isaac Sim replaying the same saved actions",
     "matched_time_tolerance_s": 1e-05
+  },
+  "replay_package": {
+    "file": "cast-keyhole-03-replay.tar.gz",
+    "sha256": "4feb35d78cd6f986a8018fed612a4e590ce7f59974a0b0589653642f0993c058"
   }
 }

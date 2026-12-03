@@ -1,0 +1,22 @@
+diff --git a/task/RoboDojo/roboarc_lite/ikea/grippers.py b/task/RoboDojo/roboarc_lite/ikea/grippers.py
+index 53fc794..1bf39f3 100644
+--- a/task/RoboDojo/roboarc_lite/ikea/grippers.py
++++ b/task/RoboDojo/roboarc_lite/ikea/grippers.py
+@@ -66,6 +66,17 @@ class IkeaAdapter:
+             install_cells(author, geom, _bisect(points, axis=axis),
+                           suffix="threadCore", preserve_visual=True)
+         elif self.name == "stegesund":
++            # Each of the four bolt holes has sixteen angular sectors.
++            # Splitting each sector in its two widest directions preserves the
++            # bore and prevents spurious deep contacts as a moving bolt enters.
++            for sector in range(64):
++                geom = int(author.m.geom(f"shelf/g{sector:03d}").id)
++                mesh = UsdGeom.Mesh.Get(author.stage, author.shapes[geom])
++                points = np.asarray(mesh.GetPointsAttr().Get(), dtype=np.float64)
++                longest, second = np.argsort(np.ptp(points, axis=0))[-2:][::-1]
++                cells = [quarter for half in _bisect(points, int(longest))
++                         for quarter in _bisect(half, int(second))]
++                install_cells(author, geom, cells, suffix="shelfContactCell", preserve_visual=True)
+             # The full-length struts can select a face normal despite separation
+             # along an edge pair. Four exact longitudinal cells retain their union.
+             for name in ("half_A/g028", "half_B/g028"):

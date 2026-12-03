@@ -1,0 +1,690 @@
+{
+  "scope": "Same dynamic PhysX incident states, unchanged subsequent robot controls. Released geometry evaluated independently on pre-step poses. Values summarize all physical observations per window.",
+  "summary": {
+    "original": {
+      "compared_windows": 11,
+      "over_1mm": 2,
+      "max_overstatement_mm": 4.427874372619328,
+      "peak_impulse_mNs": 126.72728286038726
+    },
+    "radial": {
+      "compared_windows": 11,
+      "over_1mm": 2,
+      "max_overstatement_mm": 2.6024336750380876,
+      "peak_impulse_mNs": 78.66178510678728
+    },
+    "receiver": {
+      "compared_windows": 11,
+      "over_1mm": 1,
+      "max_overstatement_mm": 4.360908609659475,
+      "peak_impulse_mNs": 112.8213919655882
+    },
+    "radial-receiver": {
+      "compared_windows": 11,
+      "over_1mm": 1,
+      "max_overstatement_mm": 1.7205145215541033,
+      "peak_impulse_mNs": 78.32442013261809
+    },
+    "hole-rims": {
+      "compared_windows": 11,
+      "over_1mm": 0,
+      "max_overstatement_mm": 0.012008805510208338,
+      "peak_impulse_mNs": 1.0969240542301277
+    },
+    "hole-rims-axial": {
+      "compared_windows": 10,
+      "over_1mm": 1,
+      "max_overstatement_mm": 2.6340519622385905,
+      "peak_impulse_mNs": 82.84803192654891
+    },
+    "public-rims": {
+      "compared_windows": 11,
+      "over_1mm": 0,
+      "max_overstatement_mm": 0.03312459287869801,
+      "peak_impulse_mNs": 9.3879590104835
+    },
+    "public-baseline": {
+      "compared_windows": 11,
+      "over_1mm": 0,
+      "max_overstatement_mm": 0.04086798544940416,
+      "peak_impulse_mNs": 14.130569366303824
+    }
+  },
+  "windows": {
+    "original": {
+      "95560-95580": {
+        "depth_overstatement_mm": 1.6868463037725778,
+        "peak_normal_impulse_mNs": 61.515492479608724
+      },
+      "95560-95577": {
+        "depth_overstatement_mm": 0.029554798169855276,
+        "peak_normal_impulse_mNs": 1.2733933469973804
+      },
+      "95560-95565": {
+        "depth_overstatement_mm": 0.00317994779147808,
+        "peak_normal_impulse_mNs": 0.5268848910258368
+      },
+      "95560-95560": {
+        "depth_overstatement_mm": 0.011888686049983305,
+        "peak_normal_impulse_mNs": 0.7957084829145773
+      },
+      "95460-95572": {
+        "depth_overstatement_mm": 0.0038189080192292386,
+        "peak_normal_impulse_mNs": 0.836280084575095
+      },
+      "95460-95569": {
+        "depth_overstatement_mm": 0.0029532454131228616,
+        "peak_normal_impulse_mNs": 0.8146815062481094
+      },
+      "95460-95557": {
+        "depth_overstatement_mm": 0.00924412372734823,
+        "peak_normal_impulse_mNs": 0.4392250294355789
+      },
+      "95460-95541": {
+        "depth_overstatement_mm": 0.012108452547927077,
+        "peak_normal_impulse_mNs": 0.741979147162733
+      },
+      "95460-95509": {
+        "depth_overstatement_mm": 0.0046410103292498835,
+        "peak_normal_impulse_mNs": 0.8437810380191203
+      },
+      "95460-95477": {
+        "depth_overstatement_mm": 0.01242874993777017,
+        "peak_normal_impulse_mNs": 1.2144698834822503
+      },
+      "95460-95460": {
+        "depth_overstatement_mm": 4.427874372619328,
+        "peak_normal_impulse_mNs": 126.72728286038726
+      }
+    },
+    "radial": {
+      "95560-95580": {
+        "depth_overstatement_mm": 2.6024336750380876,
+        "peak_normal_impulse_mNs": 43.47639639799456
+      },
+      "95560-95577": {
+        "depth_overstatement_mm": 0.003233292256769447,
+        "peak_normal_impulse_mNs": 0.624951991842684
+      },
+      "95560-95565": {
+        "depth_overstatement_mm": 0.04174715875746171,
+        "peak_normal_impulse_mNs": 1.3613976847033367
+      },
+      "95560-95560": {
+        "depth_overstatement_mm": 0.015554384532678517,
+        "peak_normal_impulse_mNs": 3.3434018077467913
+      },
+      "95460-95572": {
+        "depth_overstatement_mm": 0.009184587197559872,
+        "peak_normal_impulse_mNs": 0.6026839677021893
+      },
+      "95460-95569": {
+        "depth_overstatement_mm": 0.04880177303836476,
+        "peak_normal_impulse_mNs": 1.6258488135874558
+      },
+      "95460-95557": {
+        "depth_overstatement_mm": 0.03689651954584573,
+        "peak_normal_impulse_mNs": 0.6106368938273928
+      },
+      "95460-95541": {
+        "depth_overstatement_mm": 1.7147948881442325,
+        "peak_normal_impulse_mNs": 78.66178510678728
+      },
+      "95460-95509": {
+        "depth_overstatement_mm": 0.004654134803230759,
+        "peak_normal_impulse_mNs": 0.8497686396586509
+      },
+      "95460-95477": {
+        "depth_overstatement_mm": 0.013121763129366637,
+        "peak_normal_impulse_mNs": 1.100045118066977
+      },
+      "95460-95460": {
+        "depth_overstatement_mm": 0.03454814164172151,
+        "peak_normal_impulse_mNs": 2.542373278726561
+      }
+    },
+    "receiver": {
+      "95560-95580": {
+        "depth_overstatement_mm": 0.004907354891092682,
+        "peak_normal_impulse_mNs": 1.823639827956981
+      },
+      "95560-95577": {
+        "depth_overstatement_mm": 0.016680799375218505,
+        "peak_normal_impulse_mNs": 1.456878678913382
+      },
+      "95560-95565": {
+        "depth_overstatement_mm": 0.00943883724360331,
+        "peak_normal_impulse_mNs": 0.5269039258199357
+      },
+      "95560-95560": {
+        "depth_overstatement_mm": 0.012445114236631645,
+        "peak_normal_impulse_mNs": 0.8597726036382126
+      },
+      "95460-95572": {
+        "depth_overstatement_mm": 0.003817653850779309,
+        "peak_normal_impulse_mNs": 0.8439024515768905
+      },
+      "95460-95569": {
+        "depth_overstatement_mm": 0.0029481532403789375,
+        "peak_normal_impulse_mNs": 0.8119538692284272
+      },
+      "95460-95557": {
+        "depth_overstatement_mm": 0.008804406782557533,
+        "peak_normal_impulse_mNs": 0.4392250294355789
+      },
+      "95460-95541": {
+        "depth_overstatement_mm": 0.012096430846959043,
+        "peak_normal_impulse_mNs": 0.741979147162733
+      },
+      "95460-95509": {
+        "depth_overstatement_mm": 0.021225783745999247,
+        "peak_normal_impulse_mNs": 0.8494112088808035
+      },
+      "95460-95477": {
+        "depth_overstatement_mm": 4.360908609659475,
+        "peak_normal_impulse_mNs": 112.8213919655882
+      },
+      "95460-95460": {
+        "depth_overstatement_mm": 0.018446407368354286,
+        "peak_normal_impulse_mNs": 1.091962086127436
+      }
+    },
+    "radial-receiver": {
+      "95560-95580": {
+        "depth_overstatement_mm": 0.0027982565971489772,
+        "peak_normal_impulse_mNs": 0.8953577538990916
+      },
+      "95560-95577": {
+        "depth_overstatement_mm": 0.0032704737932274922,
+        "peak_normal_impulse_mNs": 0.6246878901150797
+      },
+      "95560-95565": {
+        "depth_overstatement_mm": 0.023309056043485512,
+        "peak_normal_impulse_mNs": 0.796664373114824
+      },
+      "95560-95560": {
+        "depth_overstatement_mm": 0.015564776524946908,
+        "peak_normal_impulse_mNs": 3.343606339906784
+      },
+      "95460-95572": {
+        "depth_overstatement_mm": 0.009241759482368444,
+        "peak_normal_impulse_mNs": 0.6027231983075614
+      },
+      "95460-95569": {
+        "depth_overstatement_mm": 0.04995269193849455,
+        "peak_normal_impulse_mNs": 1.6157887510245568
+      },
+      "95460-95557": {
+        "depth_overstatement_mm": 0.038310479655025674,
+        "peak_normal_impulse_mNs": 0.6105184961913642
+      },
+      "95460-95541": {
+        "depth_overstatement_mm": 1.7205145215541033,
+        "peak_normal_impulse_mNs": 78.32442013261809
+      },
+      "95460-95509": {
+        "depth_overstatement_mm": 0.004650254015356443,
+        "peak_normal_impulse_mNs": 0.8536435356118367
+      },
+      "95460-95477": {
+        "depth_overstatement_mm": 0.01011388068253696,
+        "peak_normal_impulse_mNs": 1.2069238811749945
+      },
+      "95460-95460": {
+        "depth_overstatement_mm": 0.014780115836089389,
+        "peak_normal_impulse_mNs": 3.2542857760609243
+      }
+    },
+    "hole-rims": {
+      "95560-95580": {
+        "depth_overstatement_mm": 0.0003364341238216739,
+        "peak_normal_impulse_mNs": 0.6583926282168554
+      },
+      "95560-95577": {
+        "depth_overstatement_mm": 0.0021134645862880413,
+        "peak_normal_impulse_mNs": 0.6355491263853899
+      },
+      "95560-95565": {
+        "depth_overstatement_mm": 0.0015570986981823338,
+        "peak_normal_impulse_mNs": 0.532854249639136
+      },
+      "95560-95560": {
+        "depth_overstatement_mm": 0.0018643829280215116,
+        "peak_normal_impulse_mNs": 0.6550542616824877
+      },
+      "95460-95572": {
+        "depth_overstatement_mm": 0.0022610706526768245,
+        "peak_normal_impulse_mNs": 0.9498396308729257
+      },
+      "95460-95569": {
+        "depth_overstatement_mm": 0.001981542598813786,
+        "peak_normal_impulse_mNs": 0.8993442480054852
+      },
+      "95460-95557": {
+        "depth_overstatement_mm": 0.008780356056079366,
+        "peak_normal_impulse_mNs": 0.9591280296762051
+      },
+      "95460-95541": {
+        "depth_overstatement_mm": 0.012008805510208338,
+        "peak_normal_impulse_mNs": 0.7451192822131969
+      },
+      "95460-95509": {
+        "depth_overstatement_mm": 0.005032820756194429,
+        "peak_normal_impulse_mNs": 0.7656293185877748
+      },
+      "95460-95477": {
+        "depth_overstatement_mm": 0.01180998236520525,
+        "peak_normal_impulse_mNs": 1.0969240542301277
+      },
+      "95460-95460": {
+        "depth_overstatement_mm": 0.0016185402337616631,
+        "peak_normal_impulse_mNs": 1.072513998983279
+      }
+    },
+    "hole-rims-axial": {
+      "95560-95580": {
+        "depth_overstatement_mm": 0.0004047836194820116,
+        "peak_normal_impulse_mNs": 0.6617151394175461
+      },
+      "95560-95577": {
+        "depth_overstatement_mm": 0.0024040748376368457,
+        "peak_normal_impulse_mNs": 0.6329107257227082
+      },
+      "95560-95565": {
+        "depth_overstatement_mm": 0.0015678674701449377,
+        "peak_normal_impulse_mNs": 0.5312849560717348
+      },
+      "95560-95560": {
+        "depth_overstatement_mm": 0.001310944510728625,
+        "peak_normal_impulse_mNs": 0.6358524407782297
+      },
+      "95460-95572": {
+        "depth_overstatement_mm": 2.6340519622385905,
+        "peak_normal_impulse_mNs": 82.84803192654891
+      },
+      "95460-95569": {
+        "depth_overstatement_mm": 0.003151262178060594,
+        "peak_normal_impulse_mNs": 0.9136986476540739
+      },
+      "95460-95557": {
+        "depth_overstatement_mm": 0.009134130602799273,
+        "peak_normal_impulse_mNs": 0.940857352296388
+      },
+      "95460-95541": {
+        "depth_overstatement_mm": 0.012070007576928957,
+        "peak_normal_impulse_mNs": 0.7419722743548793
+      },
+      "95460-95509": {
+        "depth_overstatement_mm": 0.023782950494237606,
+        "peak_normal_impulse_mNs": 1.2143828354377733
+      },
+      "95460-95477": {
+        "depth_overstatement_mm": 0.00814766908126079,
+        "peak_normal_impulse_mNs": 0.948653402941302
+      }
+    },
+    "public-rims": {
+      "95560-95580": {
+        "depth_overstatement_mm": 0.015114125001360003,
+        "peak_normal_impulse_mNs": 2.810300618378997
+      },
+      "95560-95577": {
+        "depth_overstatement_mm": 0.012052382572156512,
+        "peak_normal_impulse_mNs": 2.9614666853342686
+      },
+      "95560-95565": {
+        "depth_overstatement_mm": 0.03312459287869801,
+        "peak_normal_impulse_mNs": 4.078149476520572
+      },
+      "95560-95560": {
+        "depth_overstatement_mm": 0.018590917683623833,
+        "peak_normal_impulse_mNs": 2.357392936758488
+      },
+      "95460-95572": {
+        "depth_overstatement_mm": 0.0036037977600607693,
+        "peak_normal_impulse_mNs": 3.259453849668699
+      },
+      "95460-95569": {
+        "depth_overstatement_mm": 0.004208307515860891,
+        "peak_normal_impulse_mNs": 9.3879590104835
+      },
+      "95460-95557": {
+        "depth_overstatement_mm": 0.011889808915788872,
+        "peak_normal_impulse_mNs": 4.546089237930418
+      },
+      "95460-95541": {
+        "depth_overstatement_mm": 0.009568568564857317,
+        "peak_normal_impulse_mNs": 3.6684255961083467
+      },
+      "95460-95509": {
+        "depth_overstatement_mm": 0.012858528084354184,
+        "peak_normal_impulse_mNs": 8.102237902615975
+      },
+      "95460-95477": {
+        "depth_overstatement_mm": 0.02012106779561891,
+        "peak_normal_impulse_mNs": 4.2172699896639525
+      },
+      "95460-95460": {
+        "depth_overstatement_mm": 0.018056046346385433,
+        "peak_normal_impulse_mNs": 6.3565607080534265
+      }
+    },
+    "public-baseline": {
+      "95560-95580": {
+        "depth_overstatement_mm": 0.04086798544940416,
+        "peak_normal_impulse_mNs": 14.130569366303824
+      },
+      "95560-95577": {
+        "depth_overstatement_mm": 0.030096910554781836,
+        "peak_normal_impulse_mNs": 7.265634767961701
+      },
+      "95560-95565": {
+        "depth_overstatement_mm": 0.02211429263763922,
+        "peak_normal_impulse_mNs": 10.73158559189353
+      },
+      "95560-95560": {
+        "depth_overstatement_mm": 0.024219273166400795,
+        "peak_normal_impulse_mNs": 10.934365024701668
+      },
+      "95460-95572": {
+        "depth_overstatement_mm": 0.002320241816626009,
+        "peak_normal_impulse_mNs": 2.6243734136004337
+      },
+      "95460-95569": {
+        "depth_overstatement_mm": 0.0019132189429084067,
+        "peak_normal_impulse_mNs": 2.0461727267887304
+      },
+      "95460-95557": {
+        "depth_overstatement_mm": 0.004892760604031404,
+        "peak_normal_impulse_mNs": 2.800040294827116
+      },
+      "95460-95541": {
+        "depth_overstatement_mm": 0.015470805345523956,
+        "peak_normal_impulse_mNs": 4.046127944132214
+      },
+      "95460-95509": {
+        "depth_overstatement_mm": 0.01195891713469889,
+        "peak_normal_impulse_mNs": 3.174845269261472
+      },
+      "95460-95477": {
+        "depth_overstatement_mm": 0.032106040977500465,
+        "peak_normal_impulse_mNs": 3.6914456956751223
+      },
+      "95460-95460": {
+        "depth_overstatement_mm": 0.022003240132729696,
+        "peak_normal_impulse_mNs": 5.966485095489811
+      }
+    }
+  },
+  "fixed_pose_controls": {
+    "experimental": [
+      {
+        "case": "95560/reproduced",
+        "source_signed_gap_mm": -0.002473021147531007,
+        "minimum_physx_reported_gap_mm": -0.002452172338962555,
+        "reported_points": 2
+      },
+      {
+        "case": "95560/2.0",
+        "source_signed_gap_mm": 1.9999999999999463,
+        "minimum_physx_reported_gap_mm": null,
+        "reported_points": 0
+      },
+      {
+        "case": "95560/0.25",
+        "source_signed_gap_mm": 0.24999999999997247,
+        "minimum_physx_reported_gap_mm": null,
+        "reported_points": 0
+      },
+      {
+        "case": "95560/0.05",
+        "source_signed_gap_mm": 0.04999999999999449,
+        "minimum_physx_reported_gap_mm": 0.05012610927224159,
+        "reported_points": 2
+      },
+      {
+        "case": "95560/0.001",
+        "source_signed_gap_mm": 0.0009999999999732445,
+        "minimum_physx_reported_gap_mm": 0.0010384246706962585,
+        "reported_points": 2
+      },
+      {
+        "case": "95560/-0.001",
+        "source_signed_gap_mm": -0.0009999999999732445,
+        "minimum_physx_reported_gap_mm": -0.0009690411388874054,
+        "reported_points": 2
+      },
+      {
+        "case": "95560/-0.05",
+        "source_signed_gap_mm": -0.050000000000050004,
+        "minimum_physx_reported_gap_mm": -0.050070229917764664,
+        "reported_points": 3
+      },
+      {
+        "case": "95560/-0.25",
+        "source_signed_gap_mm": -0.250000000000028,
+        "minimum_physx_reported_gap_mm": -0.2504810690879822,
+        "reported_points": 3
+      },
+      {
+        "case": "95560/-0.5",
+        "source_signed_gap_mm": -0.500000000000056,
+        "minimum_physx_reported_gap_mm": -0.5010142922401428,
+        "reported_points": 4
+      },
+      {
+        "case": "95560/-1.0",
+        "source_signed_gap_mm": -1.0000000000000564,
+        "minimum_physx_reported_gap_mm": -1.0020630434155464,
+        "reported_points": 4
+      },
+      {
+        "case": "95560/-2.5",
+        "source_signed_gap_mm": -2.500000000000002,
+        "minimum_physx_reported_gap_mm": -2.505179960280657,
+        "reported_points": 4
+      },
+      {
+        "case": "95460/reproduced",
+        "source_signed_gap_mm": -0.006368220992151313,
+        "minimum_physx_reported_gap_mm": -0.00649644061923027,
+        "reported_points": 1
+      },
+      {
+        "case": "95460/2.0",
+        "source_signed_gap_mm": 1.9999999999999913,
+        "minimum_physx_reported_gap_mm": null,
+        "reported_points": 0
+      },
+      {
+        "case": "95460/0.25",
+        "source_signed_gap_mm": 0.25000000000002104,
+        "minimum_physx_reported_gap_mm": null,
+        "reported_points": 0
+      },
+      {
+        "case": "95460/0.05",
+        "source_signed_gap_mm": 0.05000000000002572,
+        "minimum_physx_reported_gap_mm": 0.05098897963762283,
+        "reported_points": 1
+      },
+      {
+        "case": "95460/0.001",
+        "source_signed_gap_mm": 0.001000000000046103,
+        "minimum_physx_reported_gap_mm": 0.0010174699127674103,
+        "reported_points": 1
+      },
+      {
+        "case": "95460/-0.001",
+        "source_signed_gap_mm": -0.0009999999999905917,
+        "minimum_physx_reported_gap_mm": -0.001010950654745102,
+        "reported_points": 1
+      },
+      {
+        "case": "95460/-0.05",
+        "source_signed_gap_mm": -0.05000000000002225,
+        "minimum_physx_reported_gap_mm": -0.05096150562167168,
+        "reported_points": 1
+      },
+      {
+        "case": "95460/-0.25",
+        "source_signed_gap_mm": -0.25000000000000366,
+        "minimum_physx_reported_gap_mm": -0.25120796635746956,
+        "reported_points": 3
+      },
+      {
+        "case": "95460/-0.5",
+        "source_signed_gap_mm": -0.49643191518075613,
+        "minimum_physx_reported_gap_mm": -0.49643078818917274,
+        "reported_points": 3
+      },
+      {
+        "case": "95460/-1.0",
+        "source_signed_gap_mm": -0.9868737395413996,
+        "minimum_physx_reported_gap_mm": -0.986873172223568,
+        "reported_points": 4
+      },
+      {
+        "case": "95460/-2.5",
+        "source_signed_gap_mm": -2.45819921262333,
+        "minimum_physx_reported_gap_mm": -2.4581914767622948,
+        "reported_points": 8
+      }
+    ],
+    "public": [
+      {
+        "case": "95560/reproduced",
+        "source_signed_gap_mm": -0.002473021147531007,
+        "minimum_physx_reported_gap_mm": -0.002452172338962555,
+        "reported_points": 2
+      },
+      {
+        "case": "95560/2.0",
+        "source_signed_gap_mm": 1.9999999999999463,
+        "minimum_physx_reported_gap_mm": null,
+        "reported_points": 0
+      },
+      {
+        "case": "95560/0.25",
+        "source_signed_gap_mm": 0.24999999999997247,
+        "minimum_physx_reported_gap_mm": null,
+        "reported_points": 0
+      },
+      {
+        "case": "95560/0.05",
+        "source_signed_gap_mm": 0.04999999999999449,
+        "minimum_physx_reported_gap_mm": 0.05012610927224159,
+        "reported_points": 2
+      },
+      {
+        "case": "95560/0.001",
+        "source_signed_gap_mm": 0.0009999999999732445,
+        "minimum_physx_reported_gap_mm": 0.0010384246706962585,
+        "reported_points": 2
+      },
+      {
+        "case": "95560/-0.001",
+        "source_signed_gap_mm": -0.0009999999999732445,
+        "minimum_physx_reported_gap_mm": -0.0009690411388874054,
+        "reported_points": 2
+      },
+      {
+        "case": "95560/-0.05",
+        "source_signed_gap_mm": -0.050000000000050004,
+        "minimum_physx_reported_gap_mm": -0.050070229917764664,
+        "reported_points": 3
+      },
+      {
+        "case": "95560/-0.25",
+        "source_signed_gap_mm": -0.250000000000028,
+        "minimum_physx_reported_gap_mm": -0.2504810690879822,
+        "reported_points": 3
+      },
+      {
+        "case": "95560/-0.5",
+        "source_signed_gap_mm": -0.500000000000056,
+        "minimum_physx_reported_gap_mm": -0.5010142922401428,
+        "reported_points": 4
+      },
+      {
+        "case": "95560/-1.0",
+        "source_signed_gap_mm": -1.0000000000000564,
+        "minimum_physx_reported_gap_mm": -1.0020630434155464,
+        "reported_points": 4
+      },
+      {
+        "case": "95560/-2.5",
+        "source_signed_gap_mm": -2.500000000000002,
+        "minimum_physx_reported_gap_mm": -2.505179960280657,
+        "reported_points": 4
+      },
+      {
+        "case": "95460/reproduced",
+        "source_signed_gap_mm": -0.006368220992151313,
+        "minimum_physx_reported_gap_mm": -0.00649644061923027,
+        "reported_points": 1
+      },
+      {
+        "case": "95460/2.0",
+        "source_signed_gap_mm": 1.9999999999999913,
+        "minimum_physx_reported_gap_mm": null,
+        "reported_points": 0
+      },
+      {
+        "case": "95460/0.25",
+        "source_signed_gap_mm": 0.25000000000002104,
+        "minimum_physx_reported_gap_mm": null,
+        "reported_points": 0
+      },
+      {
+        "case": "95460/0.05",
+        "source_signed_gap_mm": 0.05000000000002572,
+        "minimum_physx_reported_gap_mm": 0.05098897963762283,
+        "reported_points": 1
+      },
+      {
+        "case": "95460/0.001",
+        "source_signed_gap_mm": 0.001000000000046103,
+        "minimum_physx_reported_gap_mm": 0.0010174699127674103,
+        "reported_points": 1
+      },
+      {
+        "case": "95460/-0.001",
+        "source_signed_gap_mm": -0.0009999999999905917,
+        "minimum_physx_reported_gap_mm": -0.001010950654745102,
+        "reported_points": 1
+      },
+      {
+        "case": "95460/-0.05",
+        "source_signed_gap_mm": -0.05000000000002225,
+        "minimum_physx_reported_gap_mm": -0.05096150562167168,
+        "reported_points": 1
+      },
+      {
+        "case": "95460/-0.25",
+        "source_signed_gap_mm": -0.25000000000000366,
+        "minimum_physx_reported_gap_mm": -0.25120796635746956,
+        "reported_points": 3
+      },
+      {
+        "case": "95460/-0.5",
+        "source_signed_gap_mm": -0.49643191518075613,
+        "minimum_physx_reported_gap_mm": -0.49643078818917274,
+        "reported_points": 3
+      },
+      {
+        "case": "95460/-1.0",
+        "source_signed_gap_mm": -0.9868737395413996,
+        "minimum_physx_reported_gap_mm": -0.986873172223568,
+        "reported_points": 4
+      },
+      {
+        "case": "95460/-2.5",
+        "source_signed_gap_mm": -2.45819921262333,
+        "minimum_physx_reported_gap_mm": -2.4581914767622948,
+        "reported_points": 8
+      }
+    ]
+  },
+  "public_patch_recommendation": "Experimental option. On the current branch the maximum overstatement across the eleven dynamic windows fell from 0.041 to 0.033 mm, but peak impulse increased in six individual windows. The branch default is retained pending a full-home task benefit."
+}

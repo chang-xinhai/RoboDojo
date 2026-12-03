@@ -15,7 +15,22 @@ Cast Keyhole 03 opened the right gripper after the full released reference. The 
 
 ## Replay
 
-Prepare the task instance with the RoboDojo CLI and use the README for the corresponding recorded runtime. These recordings contain camera RGB and mechanical state. Consult each receipt for camera names, frame counts, compiler and action hash. [Environment and native replay setup](../../../README.md#roboarc-lite-official-reference-replays)
+Use the public entry point below for any of the four examples. It loads the published controls, the recorded Isaac controller and the contact libraries used by that case. It verifies the submitted controls and source checksums and reads the original terminal grade. Set `ISAAC_PYTHON` to the interpreter in the Isaac Sim 6.2 environment. These recordings contain camera RGB and mechanical state. Each receipt lists the captured cameras and frame counts. [Environment setup](../../../README.md#roboarc-lite-official-reference-replays)
+
+```bash
+task=knot-untying-05
+bash scripts/robodojo.sh roboarc-lite prepare --task "$task" \
+  --roboarc "$ROBOARC_ROOT" --out "$RUNS/instances"
+bash scripts/robodojo.sh roboarc-lite replay-example --task "$task" \
+  --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances" \
+  --out "$RUNS/isaac-$task-corrected" --gpu 0
+```
+
+Use `--no-video` for a physics-only repeat. The ordinary `roboarc-lite replay` command uses the branch's current physics configuration. The corrected controls for Cast Keyhole 03, Hedgehog 07 and Knot 05 scored 0 with the default configuration at `ddde39d` on RTX PRO 6000. All three scored 1 in the configurations identified in the table. [Default-physics comparison](default-physics-comparison.json)
+
+Three of the four recorded configurations have also passed the public entry point on a Ryzen 9 9950X / RTX 5090 host: Bed Bolt 03 (16,185 rows), Cast Keyhole 03 (12,421) and Knot Untying 05 (2,596). Hedgehog 07 completed all 7,242 controls on that host with grade 0. Its state history first differs from the successful Xeon Platinum 8374C / L40 recording at control 491. The eight loaded PhysX/Kit library checksums checked on the two hosts match. The public entry point on the L40 host repeated the recorded grades and control counts for Hedgehog 07, Cast Keyhole 03 and Knot 05. All 7,243 observed states of the L40 Hedgehog run, including reset, matched the recording. The CPU, GPU and driver differ across these hosts. [Per-episode receipts and loaded physics libraries](hardware-verification.json)
+
+On Linux hosts where the Keyhole 03 SDK reports a missing `GLIBCXX_3.4.32`, supply a compatible C++ runtime via `--libstdcxx /path/to/libstdc++.so.6`.
 
 From the RoboDojo repository root, the following reproduces the native grade on the saved Knot 05 controls. Set `RUNS` and `ROBOARC_ROOT` as in the environment setup.
 
