@@ -1,0 +1,261 @@
+{
+  "task": "blanket-fold-04",
+  "inventory": {
+    "episode": "blanket-fold-04-i01",
+    "seed": 0,
+    "trajectory_file": "tracked-corner-lift6.npz",
+    "trajectory_sha256": "ee3c99c6d4414d952ad197494d9ecdc49e9edf32a5c28cbfa7fdc829b3ff94b5",
+    "controls": {
+      "executed": 8907,
+      "requested_f32_le_sha256": "46aec4607d010a0535b4ab8542a264a77883fdbe4852cc3b09515f407b22ba96",
+      "guard_applied_f64_le_sha256": "818b41d961e2b9af1922031cbb64e9a070307bc892511b416fc50c5ff3a71101"
+    },
+    "comparisons": {
+      "rendered_physical_times_and_cameras_equal_frames": 687,
+      "raw_camera_tables_byte_identical": true,
+      "rgb_supplement_state_boundaries_byte_identical": 8908,
+      "decompressed_state_ledgers_sha256": "c7d70e3a372a23226688e694c4f0b6f29d2371f8ac952052928fd3047ade9aa0",
+      "maximum_camera_matrix_delta": 0.0,
+      "same_sdk_material_readback_sha256": "bb5e1176f8e956101235a57afb0a43c56c7202df5ec6d1478a1d489fa6a96c95",
+      "opposed_finger_pad_collision_leaf_shapes": 12
+    },
+    "grade": 1.0,
+    "forcing": null,
+    "contact_review": null,
+    "sim_time_s": 222.6525000019587,
+    "raw_file_count": 12,
+    "raw_byte_total": 1138204830,
+    "rgb_raw": {
+      "file_count": 6,
+      "byte_total": 17628458,
+      "files": {
+        "cam_high.mp4": {
+          "bytes": 1971994,
+          "sha256": "16dc4804583d6d76182efc20238d67e1b310d8612425269d51cbad30f73b8601"
+        },
+        "cam_low.mp4": {
+          "bytes": 1746328,
+          "sha256": "59f420114632bcf06d63a8f04cb9613a4e96c6e1a4754a2e2e205cf72cab18e4"
+        },
+        "cam_left_wrist.mp4": {
+          "bytes": 4380701,
+          "sha256": "fefaccd99480ed668e11499de19d70a7f68e34d286cdece7fa3ef61ffb396d83"
+        },
+        "cam_right_wrist.mp4": {
+          "bytes": 2634109,
+          "sha256": "edffd25ca7adce60e3c18679239a76176cb4780e632b1c519fffc2bc805c7ff2"
+        },
+        "camera_frames.jsonl": {
+          "bytes": 1204978,
+          "sha256": "a2c0225d02afe70994dabe6a9e3f2ee40a84c32207d02b9409383ad02e5f443f"
+        },
+        "states.jsonl.gz": {
+          "bytes": 5690348,
+          "sha256": "a1b6dffe00a88d5e2e94613a5e89f71145fcaa73dae9d8ad9987f136e5c5351c"
+        }
+      }
+    },
+    "supplement_raw": {
+      "file_count": 6,
+      "byte_total": 1120576372,
+      "files": {
+        "camera_axial_depth.h5": {
+          "bytes": 433157706,
+          "sha256": "b4e3b8cba6ba41c157f335fec9e23915151628447d605bc4f0cc154deb501312"
+        },
+        "blanket_vbd_state.h5": {
+          "bytes": 554247433,
+          "sha256": "53af76028f8cd1b3b1e1fa4d7087f18e9770c122abf539664fcd4cdf42ba14cc"
+        },
+        "contact_wrenches.jsonl.gz": {
+          "bytes": 121734668,
+          "sha256": "179bbf74de321b281ea432633fa4d599dc890cab2404a03e8da8b5faf1ae4a78"
+        },
+        "vbd_to_physx_link_wrenches.jsonl.gz": {
+          "bytes": 4541239,
+          "sha256": "9bb0ec016a1a709bb31ca00e53cec037459e4cee3b77842f5536af4c0dd6d17b"
+        },
+        "camera_frames.jsonl": {
+          "bytes": 1204978,
+          "sha256": "a2c0225d02afe70994dabe6a9e3f2ee40a84c32207d02b9409383ad02e5f443f"
+        },
+        "states.jsonl.gz": {
+          "bytes": 5690348,
+          "sha256": "0ccd84ecbcc865e7886e6cc3a32c72aa18b1b2be61fa9d1a3d1e4698eb16df0f"
+        }
+      }
+    },
+    "rgb_provenance": {
+      "file_count": 7,
+      "byte_total": 2131777,
+      "files": {
+        "launch.json": {
+          "bytes": 1103,
+          "sha256": "74983affd6422a32419b6f0b4f4b2ebdb961195a3a31b3a6c5aeff496b66f332"
+        },
+        "scene.json": {
+          "bytes": 7602,
+          "sha256": "b8708ce457ca342b006bf0ca502c282a0fd986e803d7f6e3bb1e03ad5f9ecec1"
+        },
+        "result.json": {
+          "bytes": 2223,
+          "sha256": "be9b7fd4636afb4b9d430de19fc7aa32727b74c9d46db6e6ce3a954d18f6c0c4"
+        },
+        "media.json": {
+          "bytes": 2293,
+          "sha256": "ef62cd8135385f65cebecab91601100a223a005eff984e5d7730137b04563f16"
+        },
+        "code_identity.json": {
+          "bytes": 29926,
+          "sha256": "61b4ae9c169772876c41a699c4bbb1f36f6fecc837bd3b1270c8f4e620d06e4f"
+        },
+        "source_snapshot.zip": {
+          "bytes": 2086461,
+          "sha256": "49902c6ebd61076ab4229e633edbe081827fcf7a7b47fd68ea648f5750a062b7"
+        },
+        "sdk-material-readback.json": {
+          "bytes": 2169,
+          "sha256": "bb5e1176f8e956101235a57afb0a43c56c7202df5ec6d1478a1d489fa6a96c95"
+        }
+      }
+    },
+    "supplement_provenance": {
+      "file_count": 7,
+      "byte_total": 2133918,
+      "files": {
+        "launch.json": {
+          "bytes": 1126,
+          "sha256": "ffb5466f4908506a202312477560ab2001dac1e0fb4bcdc630520f0817995438"
+        },
+        "scene.json": {
+          "bytes": 7602,
+          "sha256": "b8708ce457ca342b006bf0ca502c282a0fd986e803d7f6e3bb1e03ad5f9ecec1"
+        },
+        "result.json": {
+          "bytes": 2223,
+          "sha256": "2ff66f1e63fc9b2f9a51b75236726b86d2e514911f1ab515a2e9a81d9496bab9"
+        },
+        "media.json": {
+          "bytes": 2191,
+          "sha256": "13793b6b533b29e56e988a6f52f43f80bc3b1d3fbb8f71bfa5e775e5bd8c0d40"
+        },
+        "code_identity.json": {
+          "bytes": 30096,
+          "sha256": "7268f8448e0514d55cf5e331b842b05afa2c876b3857f6a5e759f06db9954d63"
+        },
+        "source_snapshot.zip": {
+          "bytes": 2088511,
+          "sha256": "a6a1cfad8a37c439fc8f230a4ae8f7858150cd4ccb0fae7b77bffcf0967c3c45"
+        },
+        "sdk-material-readback.json": {
+          "bytes": 2169,
+          "sha256": "bb5e1176f8e956101235a57afb0a43c56c7202df5ec6d1478a1d489fa6a96c95"
+        }
+      }
+    },
+    "optical_tactile_images": "No optical gel or taxel-array sensor in the released blanket scene",
+    "force_modalities": [
+      "Finger slider drive efforts",
+      "VBD link force and torque",
+      "PhysX point and friction impulses"
+    ]
+  },
+  "measurements": {
+    "input_sha256": "ee3c99c6d4414d952ad197494d9ecdc49e9edf32a5c28cbfa7fdc829b3ff94b5",
+    "seed": 0,
+    "terminal_status": "success",
+    "terminal_grade": 1.0,
+    "complete_control_boundaries": 8908,
+    "depths": {
+      "cam_high": {
+        "frame_count": 687,
+        "resolution": [
+          424,
+          240
+        ],
+        "min_finite_positive_fraction": 1.0,
+        "max_finite_positive_fraction": 1.0
+      },
+      "cam_low": {
+        "frame_count": 687,
+        "resolution": [
+          424,
+          240
+        ],
+        "min_finite_positive_fraction": 1.0,
+        "max_finite_positive_fraction": 1.0
+      },
+      "cam_left_wrist": {
+        "frame_count": 687,
+        "resolution": [
+          424,
+          240
+        ],
+        "min_finite_positive_fraction": 1.0,
+        "max_finite_positive_fraction": 1.0
+      },
+      "cam_right_wrist": {
+        "frame_count": 687,
+        "resolution": [
+          424,
+          240
+        ],
+        "min_finite_positive_fraction": 1.0,
+        "max_finite_positive_fraction": 1.0
+      }
+    },
+    "sdk_contact_schema": {
+      "schema": "roboarc.physx-contact-wrenches.v1",
+      "dt_s": 0.000625,
+      "reference_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "impulse_on": "actor_a",
+      "sample": "end_of_public_solver_substep",
+      "frame": "world",
+      "components": [
+        "normal_contact_impulses",
+        "patch_friction_anchors"
+      ]
+    },
+    "sdk_contact_events": {
+      "normal_contacts": 502408,
+      "patch_friction_anchors": 502408
+    },
+    "vbd_wrench_schema": {
+      "schema": "blanket-vbd-to-physx-link-wrenches.v1",
+      "units": [
+        "N",
+        "N m"
+      ],
+      "frame": "world",
+      "sample": "loads applied before the identified PhysX solver substep",
+      "source": "VBD cloth reactions passed to PhysX per linked robot body"
+    },
+    "vbd_wrench_samples": 133996,
+    "vbd_loaded_solver_substeps": 133996,
+    "vbd_peak_link_force_n": 19.538066040880764,
+    "vbd_links": [
+      "left/gripper_link",
+      "left/left_finger_link",
+      "left/right_finger_link",
+      "right/gripper_link",
+      "right/left_finger_link",
+      "right/right_finger_link"
+    ],
+    "rgb_clock_verification": {
+      "matched_physical_frames": 687,
+      "max_camera_matrix_delta": 0.0
+    },
+    "input_hashes": {
+      "camera_axial_depth.h5": "b4e3b8cba6ba41c157f335fec9e23915151628447d605bc4f0cc154deb501312",
+      "blanket_vbd_state.h5": "53af76028f8cd1b3b1e1fa4d7087f18e9770c122abf539664fcd4cdf42ba14cc",
+      "contact_wrenches.jsonl.gz": "179bbf74de321b281ea432633fa4d599dc890cab2404a03e8da8b5faf1ae4a78",
+      "vbd_to_physx_link_wrenches.jsonl.gz": "9bb0ec016a1a709bb31ca00e53cec037459e4cee3b77842f5536af4c0dd6d17b",
+      "states.jsonl.gz": "0ccd84ecbcc865e7886e6cc3a32c72aa18b1b2be61fa9d1a3d1e4698eb16df0f",
+      "camera_frames.jsonl": "a2c0225d02afe70994dabe6a9e3f2ee40a84c32207d02b9409383ad02e5f443f"
+    }
+  }
+}

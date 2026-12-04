@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "scripts/roboarc_lite/examples"
 CASES = EXAMPLES / "corrected"
 KEYHOLE_RUNNERS = {"cast-keyhole-03": "cast-keyhole-03/reproduce.py", "cast-keyhole-05": "reproduce.py"}
-TASKS = ("bed-bolt-03", "blanket-fold-04", *KEYHOLE_RUNNERS, "hedgehog-in-cage-07", "knot-untying-05")
+TASKS = ("bed-bolt-03", "bed-bolt-05", "blanket-fold-04", *KEYHOLE_RUNNERS, "hedgehog-in-cage-07", "knot-untying-05")
 
 
 def digest(path):
@@ -97,13 +97,15 @@ def execute(args, scratch):
         git_dir = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--absolute-git-dir"], text=True).strip()
         (runtime / ".git").write_text(f"gitdir: {git_dir}\n")
         env["PYTHONPATH"] = os.pathsep.join([str(runtime), *paths])
-        if args.task in {"bed-bolt-03", "blanket-fold-04"}:
+        if args.task in {"bed-bolt-03", "bed-bolt-05", "blanket-fold-04"}:
             if args.task == "blanket-fold-04":
                 env.update(ROBOARC_REGISTERED_SDK_MATERIAL=str(scratch / "runner"),
                            ROBOARC_CHECKOUT=str(ROOT), FOLD_MATERIAL_AUDIT=str(args.out / "material-at-reset.json"),
                            ROBOARC_KIT_THREADS="4", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
                 entry = [EXAMPLES / "replay_blanket.py"]
             else:
+                if args.task == "bed-bolt-05":
+                    env.update(ROBOARC_KIT_THREADS="5", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
                 entry = ["-m", "scripts.roboarc_lite.replay"]
             cmd = [sys.executable, *entry, "--task", args.task,
                    "--roboarc", args.roboarc, "--instances", args.instances, "--trajectory", actions, "--out", args.out]

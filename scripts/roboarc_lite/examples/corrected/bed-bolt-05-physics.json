@@ -1,0 +1,247 @@
+{
+  "task": "bed-bolt-05",
+  "seed": 0,
+  "actions_sha256": "150bd7ad4dbef1b566ae4a0034176fe7075f7a5a5d69dbeb1618babe315e215f",
+  "physics_step": 425405,
+  "control_rows": 42541,
+  "original_grader_metrics": {
+    "evaluation_status": "available",
+    "seated": true,
+    "aligned": true,
+    "quiet": true,
+    "engaged": true,
+    "engaged_turns": 14.698467495148641,
+    "tip_depth_m": 0.08377483581171041,
+    "axis_angle_rad": 0.00037397678696904184,
+    "key_slipping": false,
+    "seat_depth_m": 0.085,
+    "holding_allowed": true,
+    "stable_time_s": 0.5000000000000003,
+    "goal_evaluation_complete": true,
+    "physical_goal_met": true,
+    "contact_review": null,
+    "forcing": {
+      "count": 8,
+      "longest_s": 1.67,
+      "events": [
+        {
+          "arm": "right",
+          "joint": "elbow",
+          "step": 15947,
+          "physics_step": 159464,
+          "ticks": 203,
+          "fraction": 1.0,
+          "cap_nm": 25.8,
+          "max_force_n": 109.5,
+          "pressing": "the right gripper's finger",
+          "on": "the bolt"
+        },
+        {
+          "arm": "right",
+          "joint": "elbow",
+          "step": 16236,
+          "physics_step": 162360,
+          "ticks": 214,
+          "fraction": 1.0,
+          "cap_nm": 25.8,
+          "max_force_n": 245.9,
+          "pressing": "the bolt it holds",
+          "on": "the key"
+        },
+        {
+          "arm": "right",
+          "joint": "elbow",
+          "step": 17474,
+          "physics_step": 174740,
+          "ticks": 668,
+          "fraction": 0.975,
+          "cap_nm": 25.8,
+          "max_force_n": 436.3,
+          "pressing": "the right gripper's finger",
+          "on": "the bed frame"
+        },
+        {
+          "arm": "left",
+          "joint": "forearm_roll",
+          "step": 17480,
+          "physics_step": 174798,
+          "ticks": 587,
+          "fraction": 1.0,
+          "cap_nm": 12.9,
+          "max_force_n": 198.0,
+          "pressing": "the left gripper's finger",
+          "on": "the right arm's wrist_link"
+        },
+        {
+          "arm": "right",
+          "joint": "elbow",
+          "step": 18758,
+          "physics_step": 187572,
+          "ticks": 638,
+          "fraction": 1.0,
+          "cap_nm": 25.8,
+          "max_force_n": 284.9,
+          "pressing": "the bolt it holds",
+          "on": "the key"
+        },
+        {
+          "arm": "right",
+          "joint": "elbow",
+          "step": 19328,
+          "physics_step": 193272,
+          "ticks": 261,
+          "fraction": 1.0,
+          "cap_nm": 25.8,
+          "max_force_n": 248.2,
+          "pressing": "the right gripper's finger",
+          "on": "the bed frame"
+        },
+        {
+          "arm": "right",
+          "joint": "elbow",
+          "step": 19508,
+          "physics_step": 195075,
+          "ticks": 290,
+          "fraction": 1.0,
+          "cap_nm": 25.8,
+          "max_force_n": 245.5,
+          "pressing": "the bolt it holds",
+          "on": "the key"
+        },
+        {
+          "arm": "right",
+          "joint": "elbow",
+          "step": 20747,
+          "physics_step": 207463,
+          "ticks": 259,
+          "fraction": 1.0,
+          "cap_nm": 25.8,
+          "max_force_n": 128.4,
+          "pressing": "the right gripper's finger",
+          "on": "the bolt"
+        }
+      ]
+    }
+  },
+  "official_prefix_rows": 1220,
+  "first_changed_row": 1221,
+  "action_generation": "Astra using released reference and feedback on simulated contacts, poses and joints",
+  "session": {
+    "model": "gpt-6.2-astra",
+    "effort": "xhigh",
+    "thread_id": "01a23c98-d502-7473-839e-948cb6ac11a1",
+    "sealed_log_prefix_sha256": "6353e56a44e9ed421ee8f2267b9c4708fefc779092f503e3a2a249869add6457"
+  },
+  "source_tree_sha256": "7b2d178b036b5b9f563bd5d944687e8255b908954003e1cc629b119aacfc34ff",
+  "source_snapshot_sha256": "ecc714770de1dda0c15f6122a8e268500a5febabb187f7c532582c1e040da44a",
+  "stand_phases": [
+    {
+      "first": 40464,
+      "last": 41155,
+      "phase": "stand_bridge_move"
+    },
+    {
+      "first": 41156,
+      "last": 41445,
+      "phase": "stand_bridge_settle"
+    },
+    {
+      "first": 41446,
+      "last": 42165,
+      "phase": "stand_bridge_move"
+    },
+    {
+      "first": 42166,
+      "last": 42207,
+      "phase": "stand_bridge_release"
+    },
+    {
+      "first": 42208,
+      "last": 42342,
+      "phase": "stand_bridge_withdraw"
+    },
+    {
+      "first": 42343,
+      "last": 42541,
+      "phase": "stand_bridge_rest"
+    }
+  ],
+  "force_event_tick_ranges": [
+    {
+      "step": 15947,
+      "start_physics_tick": 159265,
+      "last_physics_tick": 159467,
+      "ends_before_terminal_s": 664.845
+    },
+    {
+      "step": 16236,
+      "start_physics_tick": 162161,
+      "last_physics_tick": 162374,
+      "ends_before_terminal_s": 657.5775
+    },
+    {
+      "step": 17474,
+      "start_physics_tick": 174541,
+      "last_physics_tick": 175208,
+      "ends_before_terminal_s": 625.4925000000001
+    },
+    {
+      "step": 17480,
+      "start_physics_tick": 174599,
+      "last_physics_tick": 175185,
+      "ends_before_terminal_s": 625.5500000000001
+    },
+    {
+      "step": 18758,
+      "start_physics_tick": 187373,
+      "last_physics_tick": 188010,
+      "ends_before_terminal_s": 593.4875000000001
+    },
+    {
+      "step": 19328,
+      "start_physics_tick": 193073,
+      "last_physics_tick": 193333,
+      "ends_before_terminal_s": 580.1800000000001
+    },
+    {
+      "step": 19508,
+      "start_physics_tick": 194876,
+      "last_physics_tick": 195165,
+      "ends_before_terminal_s": 575.6
+    },
+    {
+      "step": 20747,
+      "start_physics_tick": 207264,
+      "last_physics_tick": 207522,
+      "ends_before_terminal_s": 544.7075
+    }
+  ],
+  "terminal_window_overlaps_force_event": false,
+  "task_protocol_sha256": "ab4e71c9998298e2ca0b01d10ee1c8214200a78b76dbdf4af10fdef7c725ceeb",
+  "source_monitor_sha256": "f2320e4c5508a807eb72b31e95317ef4347bbbe5dec4384a5eb34df2df11529f",
+  "native_identical_input": {
+    "grade": 0,
+    "checks": 2,
+    "physics_ticks": 425410,
+    "control_rows": 42541,
+    "final_predicate": {
+      "reason": null,
+      "metrics": {
+        "evaluation_status": "available",
+        "seated": false,
+        "aligned": false,
+        "quiet": true,
+        "engaged": false,
+        "engaged_turns": 1.4314537054671281,
+        "tip_depth_m": 0.04766128809845954,
+        "axis_angle_rad": 0.28377275418230885,
+        "key_slipping": false,
+        "seat_depth_m": 0.085,
+        "holding_allowed": true,
+        "stable_time_s": 0.0,
+        "goal_evaluation_complete": true
+      }
+    },
+    "recorder_frames": 711
+  }
+}
