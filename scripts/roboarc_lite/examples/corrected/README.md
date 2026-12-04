@@ -21,7 +21,7 @@ Cast Keyhole 03 opened the right gripper after the full released reference. The 
 
 Cast Keyhole 05 held the final command for 80 controls, ramped the right gripper from 2 to 37 mm over 16 controls and held it open for 58 more. The right hand released the silver piece on control 14,669. A physical positive control produced a deep-contact review with the same measuring code. The package includes the contact SDK and source, measured solver witnesses, raw-force moment audit and a reproduction command. [Comparison and physical positive control](cast-keyhole-05-contacts.json) · [Cast Keyhole 05 replay package](cast-keyhole-05-replay.tar.gz)
 
-The Blanket Fold 04 discovery on an RTX 5090, the repeat on an RTX PRO 6000 and a fresh RTX 5090 run via the public replay-example command produced identical state logs at all 8,908 boundaries including reset. The stock task configuration exhausted the same 9,064 controls at grade 0. The passing example uses its recorded fingertip contact and slider motor configuration. The left hand regrasped nine material nodes near the far-left corner and released them at control 8,811. At terminal confirmation the original grader measured a 30.0 mm stack, fitted outline IoU of 0.954 and a 16.36 mm conservative robot clearance. The recorded material setup preserves the two friction coefficients on all measured collision leaves. The SDK readback records the friction-memory flag changed on the twelve opposed fingertip leaves at reset. [Final grasp and settling trace](blanket-fold-04-landing.png) · [Original grade and SDK readback](blanket-fold-04-physics.json) · [SDK libraries and C++ sources](blanket-fold-04-materials.zip)
+The Blanket Fold 04 discovery on an RTX 5090, the repeat on an RTX PRO 6000 and a fresh RTX 5090 run via the public replay-example command produced identical state logs at all 8,908 boundaries including reset. The default configuration at `ddde39d` exhausted the same 9,064 controls at grade 0. The current ordinary replay command loads the fingertip contact parameters and finite slider motors at reset. It passed on both hosts at control 8,907, and all 8,908 state boundaries matched the discovery byte for byte. [Ordinary replay receipts](blanket-fold-04-default.json) The left hand regrasped nine material nodes near the far-left corner and released them at control 8,811. At terminal confirmation the original grader measured a 30.0 mm stack, fitted outline IoU of 0.954 and a 16.36 mm conservative robot clearance. The recorded material setup preserves the two friction coefficients on all measured collision leaves. The SDK readback records the friction-memory flag changed on the twelve opposed fingertip leaves at reset. [Final grasp and settling trace](blanket-fold-04-landing.png) · [Original grade and SDK readback](blanket-fold-04-physics.json) · [SDK libraries and C++ sources](blanket-fold-04-materials.zip)
 
 Four synchronized depth streams contain 687 frames per camera. The supplemental pass reproduced all 8,908 state boundaries of the RGB run byte for byte. It recorded all 2,091 cloth nodes, cloth reaction forces and moments on the six gripper links, and the PhysX point and friction-anchor impulses. The archived sensor channels are mechanical. [Synchronized RGB, depth, cloth nodes and force history](blanket-fold-04-sensors.png) · [Per-file inventory and measurements](blanket-fold-04-modalities.json)
 
@@ -38,6 +38,15 @@ bash scripts/robodojo.sh roboarc-lite prepare --task "$task" \
 bash scripts/robodojo.sh roboarc-lite replay-example --task "$task" \
   --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances" \
   --out "$RUNS/isaac-$task-corrected" --gpu 0
+```
+
+To run the same Blanket Fold 04 controls with the branch's default physics, use the prepared instances from the setup step.
+
+```bash
+ROBOARC_KIT_THREADS=4 bash scripts/robodojo.sh roboarc-lite replay \
+  --task blanket-fold-04 --roboarc "$ROBOARC_ROOT" --instances "$RUNS/instances" \
+  --trajectory scripts/roboarc_lite/examples/corrected/blanket-fold-04.npz \
+  --out "$RUNS/blanket-fold-04-default" --no-video
 ```
 
 Use `--no-video` for a physics-only repeat. The ordinary `roboarc-lite replay` command uses the branch's current physics configuration. The corrected controls for Cast Keyhole 03, Hedgehog 07 and Knot 05 scored 0 with the default configuration at `ddde39d` on RTX PRO 6000. All three scored 1 in the configurations identified in the table. [Default-physics comparison](default-physics-comparison.json)

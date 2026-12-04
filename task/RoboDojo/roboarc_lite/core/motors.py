@@ -94,5 +94,10 @@ class ScalarMotors:
             )
             torque = gear @ forces
             efforts[0, slot] = np.clip(torque, *m.jnt_actfrcrange[j]) if m.jnt_actfrclimited[j] else torque
+
+        adapter = getattr(env, "adapter", None)
+        for drive in getattr(adapter, "dry_friction", ()):
+            if drive.rails is not None and drive.rails.dry_forces is not None:
+                buffers[drive.view][2][0, drive.slots] += drive.rails.dry_forces
         for view, (_, _, efforts) in buffers.items():
             view.set_dof_actuation_forces(efforts, env._idx)

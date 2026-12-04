@@ -184,6 +184,25 @@ class DeformableAdapter:
 
 class BlanketAdapter(DeformableAdapter):
     explicit_position_hinges = True
+    fingertip_material = None
+
+    def finalize_contact_shapes(self, env):
+        super().finalize_contact_shapes(env)
+        self.sample_rail_motors = env.instance["simulator"]["task_id"] == "blanket_fold"
+        if self.sample_rail_motors:
+            from .fingertip_material import OpposedFingertipMaterial
+
+            self.fingertip_material = OpposedFingertipMaterial(env)
+            self.fingertip_material.watch()
+
+    def before_solver_restart(self, env):
+        super().before_solver_restart(env)
+        if self.fingertip_material is not None:
+            self.fingertip_material.watch()
+
+    def close(self, env):
+        if self.fingertip_material is not None:
+            self.fingertip_material.close()
 
     def author(self, env):
         from ..core.aloha_rails import replace_finger_mimics
@@ -198,11 +217,19 @@ class BlanketAdapter(DeformableAdapter):
         super().initialize(env)
         # A repeated reset creates new PhysX articulation views.
         self.dry_friction = bounded_friction_drives(env)
+        if self.fingertip_material is not None and self.fingertip_material.pending:
+            self.fingertip_material.configure()
 
     def before_substep(self, env):
         super().before_substep(env)
         for drive in self.dry_friction:
             drive.update()
+            if self.sample_rail_motors:
+                # The coupled dry-friction solution is submitted with the motor efforts.
+                damping = drive.view.get_dof_dampings().copy()
+                damping[0, drive.slots] = 0
+                drive.view.set_dof_dampings(damping, env._idx)
+                drive.rails.sample_position_motors()
 
     def observe(self, env, obs):
         super().observe(env, obs)
@@ -213,6 +240,8 @@ class BlanketAdapter(DeformableAdapter):
 
     def describe(self, env, desc):
         super().describe(env, desc)
+        if self.fingertip_material is not None:
+            desc["opposed_fingertip_material"] = self.fingertip_material.readback
         desc["blanket_finger_rail_equalities"] = [
             {"source_equality": int(eid),
              "joints": [env.model.joint(jid).name for jid in (env.model.eq_obj1id[eid], env.model.eq_obj2id[eid])],

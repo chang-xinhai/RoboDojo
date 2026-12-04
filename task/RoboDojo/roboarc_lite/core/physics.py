@@ -604,6 +604,7 @@ class MJCFPhysX:
         self._publish_rigid_transforms()
 
     def close(self):
+        self._hook("close")
         self._subscription = None
         self.sim.stop()
         self.sim.clear_instance()

@@ -85,6 +85,7 @@ def code_identity(root, out):
             root / name
             for name in (
                 "scripts/roboarc_lite/lite.json",
+                "scripts/roboarc_lite/examples/corrected/blanket-fold-04-materials.zip",
                 "task/RoboDojo/roboarc_lite/deformable/wire_splicing_01_birth.npz",
                 "task/RoboDojo/roboarc_lite/core/convex_envelope_index.json",
                 "task/RoboDojo/roboarc_lite/core/mesh_frame_aliases.json",

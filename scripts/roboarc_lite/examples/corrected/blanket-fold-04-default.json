@@ -1,0 +1,75 @@
+{
+  "task": "blanket-fold-04",
+  "source": "specified_trajectory",
+  "seed": 0,
+  "actions_sha256": "ee3c99c6d4414d952ad197494d9ecdc49e9edf32a5c28cbfa7fdc829b3ff94b5",
+  "input_rows": 9064,
+  "public_command": "roboarc-lite replay",
+  "portable_case_mode": "corrected",
+  "unchanged_official_prefix_rows": 5680,
+  "physics_runs": [
+    {
+      "hardware": "RTX PRO 6000",
+      "action_rows": 8907,
+      "state_boundaries": 8908,
+      "ordered_state_bytes": 23624970,
+      "ordered_states_sha256": "c7d70e3a372a23226688e694c4f0b6f29d2371f8ac952052928fd3047ade9aa0",
+      "result_sha256": "71360d68e9c3affea9393f78b45c5a22d17fc448ff169ccf8176d5382d0cdcdb",
+      "grade": 1.0,
+      "status": "success",
+      "sim_time_s": 222.6525000019587,
+      "runtime_sha256": "83b9ba0014e675bfcab5ee9df991ebb67ecf82636f8b46ded0adaee6989d5246",
+      "loaded_physics_sources": {
+        "scripts/roboarc_lite/examples/corrected/blanket-fold-04-materials.zip": "c2faed4711c3394324564dde29bce2af61f39415849a5d214f45dcb5b4b59cfe",
+        "task/RoboDojo/roboarc_lite/core/aloha_rails.py": "e536de2f50a6ad7f8765bc25387d9b6c5ee3b167f598221cdab3fd513b708232",
+        "task/RoboDojo/roboarc_lite/core/motors.py": "bc25ced269057339fa7405ce4d2f1802fcc646adaf778b2eb89a2e5c8a705092",
+        "task/RoboDojo/roboarc_lite/core/physics.py": "67fbdf4119a028c6235bff51c9311ed821a0dd21c4a0561654fb9f61310d9344",
+        "task/RoboDojo/roboarc_lite/deformable/__init__.py": "90e156d5f929556db2301d124df9f695d8d485091286df90a22eb64be47594bd",
+        "task/RoboDojo/roboarc_lite/deformable/fingertip_material.py": "a7391b8e83fc0c622c0bc5f7bc5aa202574ef6d61bf0bca2988c97062c5d2cc9"
+      },
+      "observed_collision_leaves": 104,
+      "opposed_leaf_count": 12,
+      "kit_worker_threads": 4,
+      "physics_threads": 1
+    },
+    {
+      "hardware": "RTX 5090",
+      "action_rows": 8907,
+      "state_boundaries": 8908,
+      "ordered_state_bytes": 23624970,
+      "ordered_states_sha256": "c7d70e3a372a23226688e694c4f0b6f29d2371f8ac952052928fd3047ade9aa0",
+      "result_sha256": "ad0112118292baae7a66d855f6dc9f2e7e1d9eed315aad024d1de7a90e3715d4",
+      "grade": 1.0,
+      "status": "success",
+      "sim_time_s": 222.6525000019587,
+      "runtime_sha256": "320b442772dcb5db1d5cb6340bb7edaab24203f0c85c361f364114ad5c12dddf",
+      "loaded_physics_sources": {
+        "scripts/roboarc_lite/examples/corrected/blanket-fold-04-materials.zip": "c2faed4711c3394324564dde29bce2af61f39415849a5d214f45dcb5b4b59cfe",
+        "task/RoboDojo/roboarc_lite/core/aloha_rails.py": "e536de2f50a6ad7f8765bc25387d9b6c5ee3b167f598221cdab3fd513b708232",
+        "task/RoboDojo/roboarc_lite/core/motors.py": "069fcba70e12835000a4e95457c3435a4fa489ab5c67bcd3c4e948299819bde3",
+        "task/RoboDojo/roboarc_lite/core/physics.py": "67fbdf4119a028c6235bff51c9311ed821a0dd21c4a0561654fb9f61310d9344",
+        "task/RoboDojo/roboarc_lite/deformable/__init__.py": "90e156d5f929556db2301d124df9f695d8d485091286df90a22eb64be47594bd",
+        "task/RoboDojo/roboarc_lite/deformable/fingertip_material.py": "a7391b8e83fc0c622c0bc5f7bc5aa202574ef6d61bf0bca2988c97062c5d2cc9"
+      },
+      "observed_collision_leaves": 104,
+      "opposed_leaf_count": 12,
+      "kit_worker_threads": 4,
+      "physics_threads": 1
+    }
+  ],
+  "recorded_case_states_sha256": "c7d70e3a372a23226688e694c4f0b6f29d2371f8ac952052928fd3047ade9aa0",
+  "repeated_reset": {
+    "count": 2,
+    "compared_boundaries_per_reset": 16,
+    "identical": true,
+    "measured_shapes": 104,
+    "opposed_shapes": 12,
+    "audit_sha256": "2aa3f5eeba1e0b0339e0ddfec8675d440d2124e5489a59c03528c577bf25e9b2"
+  },
+  "historical_default": {
+    "revision": "ddde39d2e2ec994f613d32d41f783d89f62eb541",
+    "grade": 0.0,
+    "executed_rows": 9064,
+    "runtime_sha256": "2a90a3d01290cf338a7c877382458974da197676db83c184ca1f33a100c78db0"
+  }
+}

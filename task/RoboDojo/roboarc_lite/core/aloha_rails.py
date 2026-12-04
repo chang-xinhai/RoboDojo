@@ -71,6 +71,15 @@ class AlohaRailResponse:
         if not rails:
             raise ValueError("No ALOHA finger pair belongs to the arm's dry-friction articulation")
         self.eids, self.first, self.second = np.array(rails).T
+        self.sample_positions = drive.env.adapter.sample_rail_motors
+        self.dry_forces = None
+        self.explicit_motor_force = np.zeros(view.max_dofs, dtype=np.float32)
+        self.rail_servos = [
+            (slot, joint, int(env.author.motors.servos[joint]))
+            for slot, joint in sorted(local.items())
+            if slot in self.first or slot in self.second
+            if env.author.motors.servos[joint] >= 0
+        ]
         self.jacobian = np.zeros((len(rails), view.max_dofs))
         indices = np.arange(len(rails))
         self.jacobian[indices, self.first] = 1
@@ -81,10 +90,44 @@ class AlohaRailResponse:
                 and np.all((width > 0) & (midpoint > 0) & (midpoint < 1) & (power >= 1))):
             raise ValueError("Expected valid positive-time-constant ALOHA slider impedance")
 
+    def sample_position_motors(self):
+        """Evaluate the source slider's affine position force at the pre-integration state."""
+        drive, model = self.drive, self.drive.env.model
+        view = drive.view
+        # The passive joint viscosity remains a separate native property.
+        stiffness = view.get_dof_stiffnesses().copy()
+        damping = view.get_dof_dampings().copy()
+        speed_target = view.get_dof_velocity_targets().copy()
+        current_effort = view.get_dof_actuation_forces().copy()
+        pos, vel = view.get_dof_positions()[0], view.get_dof_velocities()[0]
+        self.explicit_motor_force.fill(0)
+        for slot, joint, act in self.rail_servos:
+            gear = model.actuator_gear[act, 0]
+            gain, bias = model.actuator_gainprm[act, 0], model.actuator_biasprm[act]
+            q = pos[slot] + model.qpos0[model.jnt_qposadr[joint]]
+            position_force = gear * (gain * drive.env._motor_controls[act] + bias[0] + bias[1] * gear * q)
+            kv = -bias[2] * gear**2
+            requested = position_force - kv * vel[slot]
+            lo, hi = np.sort(model.actuator_forcerange[act] * gear)
+            stiffness[0, slot] = 0
+            saturated = model.actuator_forcelimited[act] and (requested <= lo or requested >= hi)
+            if saturated or kv == 0:
+                # Clipping in the source removes this motor's velocity derivative for the current substep.
+                damping[0, slot] = 0
+                self.explicit_motor_force[slot] = np.clip(requested, lo, hi) if saturated else requested
+                current_effort[0, slot] += self.explicit_motor_force[slot]
+            else:
+                damping[0, slot] = kv
+                speed_target[0, slot] = position_force / kv
+        view.set_dof_stiffnesses(stiffness, drive.idx)
+        view.set_dof_dampings(damping, drive.idx)
+        view.set_dof_velocity_targets(speed_target, drive.idx)
+        view.set_dof_actuation_forces(current_effort, drive.idx)
+
     def read_efforts(self):
         """Actual paired slider forces in newtons, excluding their separate native position servos."""
         view = self.drive.view
-        values = view.get_dof_actuation_forces()[0]
+        values = view.get_dof_actuation_forces()[0] - self.explicit_motor_force
         model = self.drive.env.model
         return {
             model.joint(int(model.eq_obj1id[eid])).name: float(values[first])
@@ -142,6 +185,8 @@ class AlohaRailResponse:
             dry_bias -= cross_mass @ np.linalg.solve(rail_system, rail_bias)
 
         friction = bounded_friction(dry_system, dry_bias, self.friction_limits)
+        if self.sample_positions:
+            self.dry_forces = friction.copy()
         if active.any():
             rail_force[active] = np.linalg.solve(rail_system, -rail_bias - cross_mass.T @ friction)
             applied = applied + jacobian.T @ rail_force[active]
