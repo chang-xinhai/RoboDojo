@@ -170,14 +170,11 @@
     ],
     "mu": 0.3,
     "material": {
-      "effective_mass_kg": 0.058648509554848155,
-      "load_N": 4.0,
-      "compression_mm": 0.0025298880032605803,
-      "normal_N": 3.9999999998620295,
       "stiffness_N_m": 85970.27884505557,
       "damping_Ns_m": 11.974946990051686
     },
-    "released_margin": true
+    "released_margin": true,
+    "contact_offset_per_shape_m": 1e-07
   },
   "released_thresholds": {
     "position_mm": 0.6,

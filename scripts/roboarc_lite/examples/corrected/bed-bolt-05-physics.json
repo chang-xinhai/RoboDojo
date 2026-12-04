@@ -243,5 +243,166 @@
       }
     },
     "recorder_frames": 711
+  },
+  "verified_public_target_modalities": {
+    "seed": 0,
+    "host": "local GeForce RTX 5090",
+    "states_per_full_replay": 42542,
+    "controls_per_full_replay": 42541,
+    "all_original_grades": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "full_replay_labels": [
+      "RGB",
+      "physics-only",
+      "depth and raw solver contact"
+    ],
+    "canonical_state_sha256": "20ab8dcc212e9e2db0a0b1515e48649662a1fd9a72c306b0cd55970dfd4fc6a8",
+    "requested_f32_le_sha256": "6fa656e519d0182e099628f4f19d6a37d8803e127f0dfe341e667d406ec91249",
+    "applied_f64_le_sha256": "67903bc50a5946644ab86446a97998f15050fddcbe98d8c82e5e3cdc3a703360",
+    "full_states_gzip_sha256": {
+      "rgb": "abfec72f5f096c7f465eff2b5aa6f6a4c0f46624a76e888323e4a1cd5d8f0977",
+      "physics_only": "cd4dccdbefc41ecdcfd96f3f9ed37d00174eeb4b4c286169c23040d874968189",
+      "depth_and_contacts": "26bcbd59401888cb7520a11ecee00dba7fb5c10968d6fcf8ecfc7857761311ee"
+    },
+    "result_sha256": {
+      "rgb": "1295a9fd753fa1a9406e0b5b6ab730d3fb876d8148104d4f02847bc2c1ea364a",
+      "physics_only": "cc0052bc141b0b5f299e52ba6e121f3bd8d812b725b23f6c4de522cdf3f028e6",
+      "depth_and_contacts": "711ad935bf62f4ef87960dc1df58b78467b42f4e30c98021ee9914797e021756"
+    },
+    "rgb_frames_per_camera": 711,
+    "rgb_video_sha256": {
+      "cam_high": "ef9e12de0bdcedde0621788d991b1600f73f3deb9e9e706bda4d63e4b72c9698",
+      "cam_low": "679c8cad294f2cfca0cac12bf5db1f624d9e5291e085122b8f265b02c960ed65",
+      "cam_left_wrist": "8026f7fc7c20a03feceda1da8c433bb27efa67f0437d5edd0208eba302d1a65c",
+      "cam_right_wrist": "ef7eeca76c02b1d89a02a0a7f2b1692877dfe5b161c0591ec8594147dad78a0c"
+    },
+    "rgb_frame_clock_sha256": "c10c27d895f145ffaf9e77ab723582f63d9e67c811866db903d144a8e0102fff",
+    "calibrated_depth_frames_per_camera": 711,
+    "axial_depth_float32_m_h5_sha256": "cd8e1f5e7ba366d7ae4b42cde35f3a37b0cdfe6a95dcfe2c219c009516cb0273",
+    "depth_frame_clock_sha256": "c10c27d895f145ffaf9e77ab723582f63d9e67c811866db903d144a8e0102fff",
+    "solver_dt_s": 0.000625,
+    "solver_substeps": 1701620,
+    "sdk_headers": 9403250,
+    "normal_contact_points": 18146157,
+    "patch_friction_anchors": 14846121,
+    "raw_solver_contacts_h5_sha256": "97cac50d76deaa34a619a4b6bc6ed60722e546bf28198843fb826fd5979ec685",
+    "physical_hand_link_channels": [
+      "left/gripper_base",
+      "left/gripper_link",
+      "left/left_finger_link",
+      "left/right_finger_link",
+      "right/gripper_base",
+      "right/gripper_link",
+      "right/left_finger_link",
+      "right/right_finger_link"
+    ],
+    "optical_taxel": "No optical/taxel sensor array in the released task model; contact-only hand channels and per-point impulses are supplied.",
+    "terminal_contact_counts_per_200_physics_ticks": {
+      "robot_key": 0,
+      "robot_bolt": 0,
+      "tool_bolt": 0,
+      "two_fixed_supports": 200
+    },
+    "terminal_fixed_support_resultant_n": {
+      "key_rest": {
+        "median": 0.6144762827481658,
+        "max": 0.8526651460190608
+      },
+      "stand_l": {
+        "median": 0.5964378978196445,
+        "max": 0.8218678711018054
+      }
+    },
+    "terminal_speeds": {
+      "key": {
+        "linear_velocity_m_s": 0.000185899162445269,
+        "angular_velocity_rad_s": 0.008270316367610529
+      },
+      "bolt": {
+        "linear_velocity_m_s": 7.184128263161513e-05,
+        "angular_velocity_rad_s": 0.013776210068597918
+      }
+    },
+    "source_forcing_last_half_second": 0,
+    "local_measurement_index": {
+      "workspace_relative_path": "roboarc-lite-experiment/review-1130/round2/hybrid-dec03/bed-bolt-05/measurement-index.json",
+      "sha256": "1aa8d09aacfe71546353d657c05030c86e39f0deac6762aa37ea757238128175"
+    }
+  },
+  "verified_cross_host_replays": {
+    "task": "bed-bolt-05",
+    "seed": 0,
+    "grade": 1,
+    "hosts": [
+      "RTX 5090",
+      "RTX PRO 6000 Blackwell"
+    ],
+    "runs": [
+      {
+        "folder": "public-original-grip-stand",
+        "commit": "4732c1a116b04772dd184bb8b1aca245d8e236cc",
+        "runtime": "7b2d178b036b5b9f563bd5d944687e8255b908954003e1cc629b119aacfc34ff",
+        "input_sha256": "150bd7ad4dbef1b566ae4a0034176fe7075f7a5a5d69dbeb1618babe315e215f",
+        "recorded_states_sha256": "abfec72f5f096c7f465eff2b5aa6f6a4c0f46624a76e888323e4a1cd5d8f0977",
+        "result_sha256": "1295a9fd753fa1a9406e0b5b6ab730d3fb876d8148104d4f02847bc2c1ea364a",
+        "final_time_s": 1063.5125000131254,
+        "status": "success"
+      },
+      {
+        "folder": "public-physics-original-grip-stand",
+        "commit": "4732c1a116b04772dd184bb8b1aca245d8e236cc",
+        "runtime": "7b2d178b036b5b9f563bd5d944687e8255b908954003e1cc629b119aacfc34ff",
+        "input_sha256": "150bd7ad4dbef1b566ae4a0034176fe7075f7a5a5d69dbeb1618babe315e215f",
+        "recorded_states_sha256": "cd4dccdbefc41ecdcfd96f3f9ed37d00174eeb4b4c286169c23040d874968189",
+        "result_sha256": "cc0052bc141b0b5f299e52ba6e121f3bd8d812b725b23f6c4de522cdf3f028e6",
+        "final_time_s": 1063.5125000131254,
+        "status": "success"
+      },
+      {
+        "folder": "public-sensory-original-grip-stand",
+        "commit": "4732c1a116b04772dd184bb8b1aca245d8e236cc",
+        "runtime": "7b2d178b036b5b9f563bd5d944687e8255b908954003e1cc629b119aacfc34ff",
+        "input_sha256": "150bd7ad4dbef1b566ae4a0034176fe7075f7a5a5d69dbeb1618babe315e215f",
+        "recorded_states_sha256": "26bcbd59401888cb7520a11ecee00dba7fb5c10968d6fcf8ecfc7857761311ee",
+        "result_sha256": "711ad935bf62f4ef87960dc1df58b78467b42f4e30c98021ee9914797e021756",
+        "final_time_s": 1063.5125000131254,
+        "status": "success"
+      },
+      {
+        "folder": "public-example-from-home",
+        "commit": "716dc0b6cf2346ea1606446ece7859586dcbdd94",
+        "runtime": "7b2d178b036b5b9f563bd5d944687e8255b908954003e1cc629b119aacfc34ff",
+        "input_sha256": "150bd7ad4dbef1b566ae4a0034176fe7075f7a5a5d69dbeb1618babe315e215f",
+        "recorded_states_sha256": "99a411fd156f6baafc1b53e767724063cdcdc7bf3a3796e0a49399ce594492ef",
+        "result_sha256": "21169865b0be5cf802426573bc123f302735499d04c502a022a2b041a0c94653",
+        "final_time_s": 1063.5125000131254,
+        "status": "success"
+      },
+      {
+        "folder": "stock716-from-home",
+        "commit": "716dc0b6cf2346ea1606446ece7859586dcbdd94",
+        "runtime": "71b6a7edb1babd582057fbc4c4dcfbc66aed3a5cf831b6577f1db9fef1f9959f",
+        "input_sha256": "150bd7ad4dbef1b566ae4a0034176fe7075f7a5a5d69dbeb1618babe315e215f",
+        "recorded_states_sha256": "f3bd859ca492f97d69cca645d90332973aae570da522683157d8bb2d420ac27e",
+        "result_sha256": "00056b39b36ce537c0a8193a4b22e557f85a35866ab34d3e8b412b22eeda0c6e",
+        "final_time_s": 1063.5125000131254,
+        "status": "success"
+      }
+    ],
+    "rows_compared_including_reset": 42542,
+    "common_fields_canonical_sha256": "20ab8dcc212e9e2db0a0b1515e48649662a1fd9a72c306b0cd55970dfd4fc6a8",
+    "additional_fields_by_run": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "common_gating_metric_samples_equal": 711,
+    "terminal_status": "success",
+    "executed_actions": 42541
   }
 }
