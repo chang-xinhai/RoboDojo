@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "scripts/roboarc_lite/examples"
 CASES = EXAMPLES / "corrected"
 KEYHOLE_RUNNERS = {"cast-keyhole-03": "cast-keyhole-03/reproduce.py", "cast-keyhole-05": "reproduce.py"}
+VARIANTS = {"ikea-ikea365": "140405", "fiber-bundling-09": "frozen"}
 TASKS = ("bed-bolt-03", "bed-bolt-05", "blanket-fold-04", *KEYHOLE_RUNNERS, "fiber-bundling-09", "hedgehog-in-cage-07", "ikea-ikea365", "knot-untying-05")
 
 
@@ -57,7 +58,10 @@ def verify_result(case, out):
 
 
 def execute(args, scratch):
-    case = read(CASES / f"{args.task}.json")
+    primary = read(CASES / f"{args.task}.json")
+    case = read(CASES / f"{args.task}-{args.variant}.json") if args.variant else primary
+    if case["isaac"]["source_sha256"] != primary["isaac"]["source_sha256"]:
+        raise ValueError("The selected example requires a different physics configuration")
     actions = CASES / case["actions_file"]
     if digest(actions) != case["actions_sha256"]:
         raise ValueError("The published controls differ from the graded submission")
@@ -102,7 +106,7 @@ def execute(args, scratch):
     else:
         restored = scratch / "record"
         subprocess.run([sys.executable, EXAMPLES / "recorded-runtimes.pyz", args.task, "corrected", restored], check=True)
-        if digest(restored / "actions.npz") != case["actions_sha256"]:
+        if digest(restored / "actions.npz") != primary["actions_sha256"]:
             raise ValueError("Archived runtime and example identify different controls")
         runtime = scratch / case["isaac"]["source_sha256"]
         (restored / "runtime").rename(runtime)
@@ -164,10 +168,13 @@ def main():
     parser.add_argument("--instances", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--gpu", type=int, default=int(os.environ.get("ROBOARC_ISAAC_GPU", 0)))
+    parser.add_argument("--variant", choices=sorted(VARIANTS.values()), help="Select another verified input for this task")
     parser.add_argument("--no-video", action="store_true", help="Run the physical task without recording RGB")
     parser.add_argument("--libstdcxx", type=Path,
                         help="Compatible libstdc++.so.6 for the Cast Keyhole contact SDKs on older Linux installations")
     args = parser.parse_args()
+    if args.variant and args.variant != VARIANTS.get(args.task):
+        parser.error(f"--variant {args.variant} does not apply to {args.task}")
     if args.libstdcxx and args.task not in KEYHOLE_RUNNERS:
         parser.error("--libstdcxx applies to the Cast Keyhole contact SDKs")
     args.roboarc, args.instances, args.out = [p.resolve() for p in (args.roboarc, args.instances, args.out)]

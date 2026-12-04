@@ -1,0 +1,442 @@
+{
+  "task": "ikea-ikea365",
+  "method": "astra_reference",
+  "author": "GPT-6.2 Astra Extra High",
+  "seed": 0,
+  "grade": 1,
+  "actions_sha256": "eda3a47fe4f79c979ca1048f08104e7857226c3e53c9e943ca7c34bf7ce9fa45",
+  "basis_sha256": "81781f77b2deb2a93bc726dfd45a0b342e0c3374ba885716fe898d2e6ddf1281",
+  "runtime": "22d4d8b3c63328acf825c3efd27dbe3a62d5c103e766d3e82d9a16b4d1de62e4",
+  "input_rows": 140405,
+  "executed_rows": 140405,
+  "unchanged_prefix_rows": 34400,
+  "native_grade": 0,
+  "movie_sha256": "28694444112bf10d36293fdfe351ed0181c245e1f734c5f1f55c91c4455b1f8e",
+  "paired_frames": 750,
+  "max_abs_clock_error_s": 4.7823505155975e-09,
+  "actions_file": "ikea-ikea365-140405.npz",
+  "movie_file": "ikea-ikea365-140405.mp4",
+  "mandatory_settle_rows": 400,
+  "independent_target_repeats": 2,
+  "target_trace_sha256": {
+    "qpos.npy": "70d67349ec00d8d5ea65a1e569a5342fbd24e235a5dac3773b7cb9e67effc0a6",
+    "qvel.npy": "89a78daeef917c1c65017265c3524d6e9b75a79b070637ec6a93a00e418913a0",
+    "applied.npy": "759322bb36e9b052f575ad7ae2cff13cb60395ccc83f5399b8ef54c303e0c15b"
+  },
+  "target_endpoints": {
+    "end": {
+      "goal": true,
+      "success": true,
+      "terminal": {
+        "released": true,
+        "robot_part_contacts": [],
+        "at_rest": true,
+        "max_part_speed_m_s": 0.0012268398453081388,
+        "max_part_angular_rad_s": 0.03049876047643423,
+        "fastest_part": "same_screw",
+        "breakdown": null,
+        "max_part_depth_mm": 0.706
+      },
+      "report": {
+        "failures": [],
+        "screw_vs_member_a": {
+          "gap_m": 1.1239837254087898e-05,
+          "lateral_m": 1.857410360175581e-05,
+          "angle_deg": 0.1639897041160781,
+          "speed_m_s": 0.0002990086871216099,
+          "passed": true
+        },
+        "screw_vs_member_b": {
+          "gap_m": 1.0849354839515639e-05,
+          "lateral_m": 0.00018320917861529542,
+          "angle_deg": 0.1672330275329962,
+          "speed_m_s": 0.0002990086871216099,
+          "passed": true
+        },
+        "member_b_vs_member_a": {
+          "gap_m": 3.907358230587721e-07,
+          "lateral_m": 0.0001926238539317917,
+          "angle_deg": 0.07093041675059639,
+          "speed_m_s": 0.0010756782098937387,
+          "passed": true
+        },
+        "retention_screw": true,
+        "retention_members": true,
+        "hardware_fraction": 1.0,
+        "structure_fraction": 1.0,
+        "released": true,
+        "settled": true,
+        "bench_signed_N": 2.4350913502697584,
+        "member_a_up_z": -0.9999999507032296,
+        "bowl_contact_N": 1.3277535887986271,
+        "bowl_supported": true,
+        "success": true,
+        "operations_accepted": [
+          "remove_same_screw",
+          "park_same_screw",
+          "cross_members",
+          "return_same_screw",
+          "reinstall_same_screw",
+          "turn_stand",
+          "place_bowl"
+        ],
+        "operation_events": [
+          {
+            "key": "remove_same_screw",
+            "t": 64.30999999995058,
+            "metrics": {
+              "gap_m": 0.010012819214058454,
+              "lateral_m": 0.00017988585380475738,
+              "turns": 9.180494706557239,
+              "engaged_contact_s": 62.419999999979474
+            }
+          },
+          {
+            "key": "park_same_screw",
+            "t": 96.04249999992172,
+            "metrics": {
+              "distance_m": 0.1968081368972525,
+              "speed_m_s": 0.011760267838640126
+            }
+          },
+          {
+            "key": "cross_members",
+            "t": 106.89999999991184,
+            "metrics": {
+              "gap_m": 5.662358232927506e-07,
+              "lateral_m": 6.640677333801869e-05,
+              "angle_deg": 0.006006348642519536,
+              "speed_m_s": 0.009692065094948465,
+              "travel_m": 0.24990147430857657,
+              "contact_N": 0.21593713673732365
+            }
+          },
+          {
+            "key": "return_same_screw",
+            "t": 117.11249999990255,
+            "metrics": {
+              "position_error_m": 5.644993539127356e-06,
+              "speed_m_s": 0.011826342633413048,
+              "tilt_deg": 0.028158490465392715
+            }
+          },
+          {
+            "key": "reinstall_same_screw",
+            "t": 285.32250000332664,
+            "metrics": {
+              "gap_m": 1.118860838712028e-05,
+              "lateral_m": 1.875270349679907e-05,
+              "tilt_deg": 0.1655381676399606,
+              "speed_m_s": 0.008537104467436257,
+              "travel_m": 0.014986143487897783,
+              "contact_member_a_N": 5.719464452436106,
+              "contact_member_b_N": 3.260137253371089,
+              "turns": -12.136059330185688,
+              "through_gap_m": 1.0845622354064546e-05,
+              "through_lateral_m": 0.00018292531410013502
+            }
+          },
+          {
+            "key": "turn_stand",
+            "t": 308.4100000038306,
+            "metrics": {
+              "lift_m": 0.26968181133270264,
+              "up_z": -0.9506686132004183,
+              "max_relative_drift_m": 4.201824808708529e-06,
+              "max_relative_angle_deg": 0.00799101290096313
+            }
+          },
+          {
+            "key": "place_bowl",
+            "t": 344.49000000461814,
+            "metrics": {
+              "support_contact_N": 0.1564499525723979
+            }
+          }
+        ],
+        "all_operations_accepted": true,
+        "next_operation": null,
+        "strict_support": {
+          "verified": true,
+          "windows": [
+            {
+              "phase": "gravity",
+              "measured_N": 2.6486606127972196,
+              "expected_N": 2.648700087309,
+              "momentum_derivative_N": [
+                -0.00020450822920962733,
+                -0.00039190255685561096,
+                0.00010920246566542961
+              ],
+              "residual_N": [
+                -4.813782855436747e-05,
+                -9.71492788542776e-05,
+                -0.00014867697744564272
+              ],
+              "tolerance_N": 0.05297400174618,
+              "robot_touch": false,
+              "verified": true
+            },
+            {
+              "phase": "loaded",
+              "measured_N": 4.648096017230231,
+              "expected_N": 4.648700087309,
+              "momentum_derivative_N": [
+                0.00013221610120147276,
+                0.00038086040401209744,
+                -0.0004688775752468571
+              ],
+              "residual_N": [
+                -1.6226897564824755e-05,
+                2.0807769515477888e-05,
+                -0.00013519250352175773
+              ],
+              "tolerance_N": 0.09297400174618,
+              "robot_touch": false,
+              "verified": true
+            }
+          ],
+          "test_load_N": 2.0
+        }
+      },
+      "sim_time_s": 351.0125000047605,
+      "rows": 140405,
+      "total_control_ticks": 140405,
+      "physics_steps": 561620
+    },
+    "settled": {
+      "goal": true,
+      "success": true,
+      "terminal": {
+        "released": true,
+        "robot_part_contacts": [],
+        "at_rest": true,
+        "max_part_speed_m_s": 0.0009580395601790935,
+        "max_part_angular_rad_s": 0.04604942926233459,
+        "fastest_part": "same_screw",
+        "breakdown": null,
+        "max_part_depth_mm": 0.706
+      },
+      "report": {
+        "failures": [],
+        "screw_vs_member_a": {
+          "gap_m": 1.1284551680833707e-05,
+          "lateral_m": 1.8578128484548627e-05,
+          "angle_deg": 0.16401379792161594,
+          "speed_m_s": 0.00032752784269763887,
+          "passed": true
+        },
+        "screw_vs_member_b": {
+          "gap_m": 1.089399196714534e-05,
+          "lateral_m": 0.00018324261635547083,
+          "angle_deg": 0.16725957368500446,
+          "speed_m_s": 0.00032752784269763887,
+          "passed": true
+        },
+        "member_b_vs_member_a": {
+          "gap_m": 3.9081270724021274e-07,
+          "lateral_m": 0.000192631541764465,
+          "angle_deg": 0.07092150206782459,
+          "speed_m_s": 0.0010258942502439925,
+          "passed": true
+        },
+        "retention_screw": true,
+        "retention_members": true,
+        "hardware_fraction": 1.0,
+        "structure_fraction": 1.0,
+        "released": true,
+        "settled": true,
+        "bench_signed_N": 2.486125063072109,
+        "member_a_up_z": -0.9999999504972392,
+        "bowl_contact_N": 1.4569837586319223,
+        "bowl_supported": true,
+        "success": true,
+        "operations_accepted": [
+          "remove_same_screw",
+          "park_same_screw",
+          "cross_members",
+          "return_same_screw",
+          "reinstall_same_screw",
+          "turn_stand",
+          "place_bowl"
+        ],
+        "operation_events": [
+          {
+            "key": "remove_same_screw",
+            "t": 64.30999999995058,
+            "metrics": {
+              "gap_m": 0.010012819214058454,
+              "lateral_m": 0.00017988585380475738,
+              "turns": 9.180494706557239,
+              "engaged_contact_s": 62.419999999979474
+            }
+          },
+          {
+            "key": "park_same_screw",
+            "t": 96.04249999992172,
+            "metrics": {
+              "distance_m": 0.1968081368972525,
+              "speed_m_s": 0.011760267838640126
+            }
+          },
+          {
+            "key": "cross_members",
+            "t": 106.89999999991184,
+            "metrics": {
+              "gap_m": 5.662358232927506e-07,
+              "lateral_m": 6.640677333801869e-05,
+              "angle_deg": 0.006006348642519536,
+              "speed_m_s": 0.009692065094948465,
+              "travel_m": 0.24990147430857657,
+              "contact_N": 0.21593713673732365
+            }
+          },
+          {
+            "key": "return_same_screw",
+            "t": 117.11249999990255,
+            "metrics": {
+              "position_error_m": 5.644993539127356e-06,
+              "speed_m_s": 0.011826342633413048,
+              "tilt_deg": 0.028158490465392715
+            }
+          },
+          {
+            "key": "reinstall_same_screw",
+            "t": 285.32250000332664,
+            "metrics": {
+              "gap_m": 1.118860838712028e-05,
+              "lateral_m": 1.875270349679907e-05,
+              "tilt_deg": 0.1655381676399606,
+              "speed_m_s": 0.008537104467436257,
+              "travel_m": 0.014986143487897783,
+              "contact_member_a_N": 5.719464452436106,
+              "contact_member_b_N": 3.260137253371089,
+              "turns": -12.136059330185688,
+              "through_gap_m": 1.0845622354064546e-05,
+              "through_lateral_m": 0.00018292531410013502
+            }
+          },
+          {
+            "key": "turn_stand",
+            "t": 308.4100000038306,
+            "metrics": {
+              "lift_m": 0.26968181133270264,
+              "up_z": -0.9506686132004183,
+              "max_relative_drift_m": 4.201824808708529e-06,
+              "max_relative_angle_deg": 0.00799101290096313
+            }
+          },
+          {
+            "key": "place_bowl",
+            "t": 344.49000000461814,
+            "metrics": {
+              "support_contact_N": 0.1564499525723979
+            }
+          }
+        ],
+        "all_operations_accepted": true,
+        "next_operation": null,
+        "strict_support": {
+          "verified": true,
+          "windows": [
+            {
+              "phase": "gravity",
+              "measured_N": 2.6484744292934015,
+              "expected_N": 2.648700087309,
+              "momentum_derivative_N": [
+                8.58259955333156e-05,
+                0.0002573552117855846,
+                -0.00024290531414882923
+              ],
+              "residual_N": [
+                7.930849535795417e-05,
+                -5.232007534297333e-05,
+                1.7247298550455834e-05
+              ],
+              "tolerance_N": 0.05297400174618,
+              "robot_touch": false,
+              "verified": true
+            },
+            {
+              "phase": "loaded",
+              "measured_N": 4.648242919708347,
+              "expected_N": 4.648700087309,
+              "momentum_derivative_N": [
+                5.9635955200824085e-05,
+                4.4483203281949177e-05,
+                -0.00044944843706895505
+              ],
+              "residual_N": [
+                -1.5965778011320638e-05,
+                1.6970065290639494e-05,
+                -7.719163584330379e-06
+              ],
+              "tolerance_N": 0.09297400174618,
+              "robot_touch": false,
+              "verified": true
+            }
+          ],
+          "test_load_N": 2.0
+        }
+      },
+      "sim_time_s": 352.01250000478234,
+      "rows": 140405,
+      "total_control_ticks": 140805,
+      "physics_steps": 563220
+    }
+  },
+  "recorded_camera_modalities": [
+    "rgb"
+  ],
+  "rendered_native_home": "4e9e040022202b3e368d3f36c7f1ac64121cbd21f0345ed82f76f4f674b1483b",
+  "native_reward": {
+    "success": 0,
+    "all_success": 0,
+    "deterministic": 1,
+    "goal_at_end": 0,
+    "released_at_end": 1,
+    "at_rest_at_end": 1,
+    "goal_after_settle": 0,
+    "released_after_settle": 1,
+    "at_rest_after_settle": 1,
+    "sim_breakdown": 0,
+    "max_part_depth_mm": 0.9,
+    "settle_s": 1.0,
+    "instance_ok": 1,
+    "instance_exact": 1,
+    "runtime_binding_ok": 1,
+    "n_actions": 140405,
+    "sim_steps": 561620,
+    "sim_time_s": 351.0125000047605,
+    "replays": 2,
+    "replay_wall_s": 103.3,
+    "video_rendered": 1,
+    "grader_error": 0,
+    "infra_error": 0
+  },
+  "native_end_sha256": "658daa7a2a6aa5bbeeb6b7583c5cb0b731aeaf6019a138095e8fcb831244af0e",
+  "native_operations_at_end": [
+    [
+      "remove_same_screw",
+      "park_same_screw"
+    ],
+    [
+      "remove_same_screw",
+      "park_same_screw"
+    ]
+  ],
+  "panel_order": [
+    "released RoboARC",
+    "RoboDojo Isaac Sim"
+  ],
+  "full_frame_count": 750,
+  "timeline_sha256": "5014c881fdd0b6f5081ed6e47485cc7ffaed0b91890331e6d80448202fa3c575",
+  "pair_audit_sha256": "d172ec132bafd63e1e4646e16c78626225023909b6640eee8445a420b3860124",
+  "both_engine_input_sha256": "eda3a47fe4f79c979ca1048f08104e7857226c3e53c9e943ca7c34bf7ce9fa45",
+  "isaac": {
+    "source_sha256": "22d4d8b3c63328acf825c3efd27dbe3a62d5c103e766d3e82d9a16b4d1de62e4",
+    "grade": 1,
+    "compiler_version": "3.14.0",
+    "compiled_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d"
+  }
+}
