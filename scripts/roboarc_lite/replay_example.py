@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "scripts/roboarc_lite/examples"
 CASES = EXAMPLES / "corrected"
 KEYHOLE_RUNNERS = {"cast-keyhole-03": "cast-keyhole-03/reproduce.py", "cast-keyhole-05": "reproduce.py"}
-TASKS = ("bed-bolt-03", "bed-bolt-05", "blanket-fold-04", *KEYHOLE_RUNNERS, "hedgehog-in-cage-07", "ikea-ikea365", "knot-untying-05")
+TASKS = ("bed-bolt-03", "bed-bolt-05", "blanket-fold-04", *KEYHOLE_RUNNERS, "fiber-bundling-09", "hedgehog-in-cage-07", "ikea-ikea365", "knot-untying-05")
 
 
 def digest(path):
@@ -119,6 +119,12 @@ def execute(args, scratch):
                    "--out", args.out, "--ikea-sampled-usd"]
             if args.no_video:
                 cmd.append("--no-record")
+        elif args.task == "fiber-bundling-09":
+            env.update(ROBOARC_KIT_THREADS="3", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+            cmd = [sys.executable, EXAMPLES / "replay_fiber.py", "--roboarc", args.roboarc,
+                   "--instances", args.instances, "--trajectory", actions, "--out", args.out]
+            if args.no_video:
+                cmd.append("--no-video")
         elif args.task in {"bed-bolt-03", "bed-bolt-05", "blanket-fold-04"}:
             if args.task == "blanket-fold-04":
                 env.update(ROBOARC_REGISTERED_SDK_MATERIAL=str(scratch / "runner"),

@@ -1,0 +1,152 @@
+{
+  "task": "fiber-bundling-09",
+  "method": "reference_script",
+  "author": "Codex 实测闭环脚本",
+  "description": "保留官轨前段，按纤维和护套的实测轴线纠正穿环位置。原判确认 16 股纤维通过，护套前端越环，布线、弯曲和稳定时间均合格。",
+  "seed": 0,
+  "grade": 1,
+  "actions_sha256": "c61f179cc84cc444705228a34bb4e197610a57f967cf35585be1f823cd2ca61d",
+  "input_rows": 14756,
+  "executed_rows": 14756,
+  "control_columns": 8,
+  "basis_sha256": "1cb13efa19711a18beb589fab6fb8f9008110bf76a20ea0eb7ed6a9def0cb75a",
+  "unchanged_prefix_rows": 8604,
+  "changed_or_appended_rows_executed": 6152,
+  "sim_time_s": 368.89000000515074,
+  "native_grade": null,
+  "actions_file": "fiber-bundling-09.npz",
+  "success_criterion": "Unmodified Fiber Bundling task grader, continuous from release seed zero.",
+  "isaac": {
+    "grade": 1,
+    "source_sha256": "dd13a724c0683066de6a6384e5e5a464a5f2fef8e3792f4766356eedf5186e4f",
+    "terminal": "success",
+    "compiler_version": "3.14.0",
+    "compiled_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
+    "compiler_witness": "Measured at fresh reset of the independent RTX 5090 replay using these published controls and the same 97-file migration runtime.",
+    "metrics": {
+      "strands_complete": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "maximum_bend_deg": 22.39608664484376,
+      "front_sheath_clear": true,
+      "thresholds_calibrated": false,
+      "episode_contact_coverage_complete": true,
+      "evaluation_status": "available",
+      "goal_evaluation_complete": true,
+      "lay": {
+        "strand": 0,
+        "angle_deg": -137.9,
+        "error_deg": 2.1,
+        "within": true
+      },
+      "routes": [
+        {
+          "name": "formboard_peg_0",
+          "side": "left",
+          "required": "left",
+          "gap_m": -1e-05,
+          "below_top": true,
+          "routed": true
+        }
+      ],
+      "passage_reached": true,
+      "stable_time_s": 0.5000000000000003,
+      "physical_goal_met": true,
+      "contact_review": null,
+      "forcing": null
+    }
+  },
+  "control_evidence": {
+    "source": "Reference plus measured scripted correction",
+    "public_initial_seed": 0,
+    "terminal_grade": 1.0,
+    "terminal_status": "success",
+    "terminal_control": 14756,
+    "physical_time_s": 368.89000000515074,
+    "physical_ticks": 147556,
+    "trajectory_archive_sha256": "c61f179cc84cc444705228a34bb4e197610a57f967cf35585be1f823cd2ca61d",
+    "undisputed_prefix_sha256": "6615751217abc7d2901d2f767c3b636cc2a0e049d4a5accd7b59c94553e349ec",
+    "controller_sha256": "152512252e4bc4c4db48744436506c7062462d1e4b51fb50d229a5461b279e24",
+    "requested_actions_f32_le_sha256": "389a8805a005f20e0f872a2c509a9e9b9fe703a195af291c9f496dee652d7541",
+    "solver_applied_controls_f64_le_sha256": "7f4adbeef9ba3524dffe1a50f595071233ac566a5969498c46b0742f8166054b",
+    "raw_control_ledger_sha256": "75fd1b932f9ffa4dffe996705a2be9682801f20d21fd2cfb1c49874e8ccf9f61",
+    "original_grader_receipt_sha256": "d67bb1c7b3f2c77244b001c1089f3b9dc269a3ccb2b5f3602a33565b2958a001",
+    "original_metrics": {
+      "strands_complete": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "maximum_bend_deg": 22.39608664484376,
+      "front_sheath_clear": true,
+      "thresholds_calibrated": false,
+      "episode_contact_coverage_complete": true,
+      "evaluation_status": "available",
+      "goal_evaluation_complete": true,
+      "lay": {
+        "strand": 0,
+        "angle_deg": -137.9,
+        "error_deg": 2.1,
+        "within": true
+      },
+      "routes": [
+        {
+          "name": "formboard_peg_0",
+          "side": "left",
+          "required": "left",
+          "gap_m": -1e-05,
+          "below_top": true,
+          "routed": true
+        }
+      ],
+      "passage_reached": true,
+      "stable_time_s": 0.5000000000000003,
+      "physical_goal_met": true,
+      "contact_review": null,
+      "forcing": null
+    }
+  },
+  "upstream": {
+    "runtime_id": "dd13a724c0683066de6a6384e5e5a464a5f2fef8e3792f4766356eedf5186e4f",
+    "runtime_snapshot": "runtime-dd13a724c0683066de6a6384e5e5a464a5f2fef8e3792f4766356eedf5186e4f.tar.gz",
+    "runtime_snapshot_sha256": "3d15e7831b574dbd02725a91c1d7b8b9b2719d6d41b7808d279abf4b681c62eb",
+    "source_roboarc_commit": "f74441ed963badb984ee49b5452a047dcaf8f848",
+    "source_fiber_grader_sha256": {
+      "source/topogym/tasks/fiber_bundling/common.py": "bbcd65a6588971b848fdbb491f8cc34dfd6533fd67cf70dda638c5a2450517f9",
+      "source/topogym/tasks/fiber_bundling/redesign/tasks.py": "18ebddfcc8dcfd718ce970254e208941e410341fcb87aca21b67657850b02b45"
+    },
+    "reference_input_sha256": "1cb13efa19711a18beb589fab6fb8f9008110bf76a20ea0eb7ed6a9def0cb75a",
+    "published_seed": 0,
+    "controller_input_hz": 40,
+    "simulation_tick_hz": 400
+  },
+  "dual_engine_recording": "in_progress"
+}
