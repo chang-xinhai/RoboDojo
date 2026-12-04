@@ -1,0 +1,722 @@
+{
+  "task": "ikea-stegesund",
+  "whole_task_verified": false,
+  "handoff": {
+    "origin": "Resumed target state with the first fastener held by the left fingers at 108888.",
+    "start": 108888,
+    "end": 128640,
+    "window_actions_sha256": "446f9f831986f39bff0703da6d7baa881fd5398af21d260d4a46a8694c0e97ad",
+    "result_sha256": "2375ac02c1eab19cfe07e0a76e402912eb05100f670845b1c5df80c86eac1f08",
+    "progress_sha256": "328a6ab2e32a74c7157efdbe1ce8c33f6b81bf12af81c070f86ea90b892ebb68",
+    "original": {
+      "goal": false,
+      "success": false,
+      "terminal": {
+        "released": false,
+        "robot_part_contacts": [
+          [
+            "right/left_finger",
+            "half_A"
+          ]
+        ],
+        "at_rest": false,
+        "max_part_speed_m_s": 0.03921974845336928,
+        "max_part_angular_rad_s": 0.2026728349859895,
+        "fastest_part": "bolt_1",
+        "breakdown": null,
+        "max_part_depth_mm": 4.811
+      },
+      "report": {
+        "success": false,
+        "assembled": {
+          "half_B": {
+            "pos_mm": 6.645,
+            "rot_deg": 0.808,
+            "ok": false
+          },
+          "shelf": {
+            "pos_mm": 133.673,
+            "rot_deg": 135.895,
+            "ok": false
+          },
+          "rod": {
+            "pos_mm": 1070.478,
+            "rot_deg": 89.768,
+            "ok": false
+          },
+          "bolt_1": {
+            "axial_mm": -137.95,
+            "lateral_mm": 237.649,
+            "tilt_deg": 76.279,
+            "ok": false
+          },
+          "bolt_2": {
+            "axial_mm": 87.817,
+            "lateral_mm": 339.144,
+            "tilt_deg": 48.119,
+            "ok": false
+          },
+          "bolt_3": {
+            "axial_mm": -347.527,
+            "lateral_mm": 179.718,
+            "tilt_deg": 131.881,
+            "ok": false
+          },
+          "bolt_4": {
+            "axial_mm": -325.85,
+            "lateral_mm": 317.025,
+            "tilt_deg": 131.88,
+            "ok": false
+          },
+          "stand_upright_tilt_deg": 89.918,
+          "all_ok": false
+        },
+        "fasteners": {
+          "bolt_1": {
+            "armed": true,
+            "welded": false
+          },
+          "bolt_2": {
+            "armed": false,
+            "welded": false
+          },
+          "bolt_3": {
+            "armed": false,
+            "welded": false
+          },
+          "bolt_4": {
+            "armed": false,
+            "welded": false
+          }
+        }
+      },
+      "sim_time_s": 321.6000000041185,
+      "rows": 128640,
+      "total_control_ticks": 128640,
+      "physics_steps": 514560
+    },
+    "two_hand_sample": {
+      "row": 112408,
+      "reference": 85000,
+      "phase": "open",
+      "grip_N": [
+        107.19642008727473,
+        16.99616976236901
+      ],
+      "jaws": [
+        53.69999999999985,
+        113.67999999999768
+      ],
+      "position_error_mm": 0.16466056606150156,
+      "angle_error_deg": 0.031158252157824924,
+      "bolt_in_shelf_mm": [
+        55.32100147868992,
+        215.11369572400164,
+        52.87027410853949
+      ],
+      "half": {
+        "pos_mm": 0.256,
+        "rot_deg": 0.031,
+        "ok": true
+      },
+      "shelf": {
+        "pos_mm": 0.177,
+        "rot_deg": 0.022,
+        "ok": true
+      },
+      "fastener": {
+        "armed": false,
+        "welded": false
+      }
+    },
+    "first_receiving_hand_only": {
+      "row": 114088,
+      "reference": 85600,
+      "phase": "deliver",
+      "grip_N": [
+        0.0,
+        17.258249323861342
+      ],
+      "jaws": [
+        178.20000000000104,
+        113.67999999999768
+      ],
+      "position_error_mm": 11.0741641482133,
+      "angle_error_deg": 11.916957451003423,
+      "bolt_in_shelf_mm": [
+        61.18157285987517,
+        215.495316182196,
+        52.164606857549806
+      ],
+      "half": {
+        "pos_mm": 0.256,
+        "rot_deg": 0.031,
+        "ok": true
+      },
+      "shelf": {
+        "pos_mm": 0.176,
+        "rot_deg": 0.022,
+        "ok": true
+      },
+      "fastener": {
+        "armed": false,
+        "welded": false
+      }
+    },
+    "first_armed_sample": {
+      "row": 126928,
+      "reference": 93712,
+      "phase": "deliver",
+      "grip_N": [
+        0.0,
+        17.714092535286028
+      ],
+      "jaws": [
+        178.20000000000104,
+        113.67999999999768
+      ],
+      "position_error_mm": 0.03525296731802929,
+      "angle_error_deg": 1.781807593694774,
+      "bolt_in_shelf_mm": [
+        -161.64779280101376,
+        77.00522090533444,
+        65.11804072190128
+      ],
+      "half": {
+        "pos_mm": 0.255,
+        "rot_deg": 0.031,
+        "ok": true
+      },
+      "shelf": {
+        "pos_mm": 0.174,
+        "rot_deg": 0.022,
+        "ok": true
+      },
+      "fastener": {
+        "armed": true,
+        "welded": false
+      }
+    }
+  },
+  "first_bolt_release": {
+    "origin": "Separate branch beginning after real contact at 127500 in the handoff trajectory.",
+    "start": 127500,
+    "end": 129856,
+    "window_actions_sha256": "78ed3f50b98fdf3108b7b938fb66ab025cddab672d87a5cbc858b70439c5da0c",
+    "result_sha256": "c111c3a29b4de077701f9a900b9c91a0142194cf576125447f7a1f06e283c6c7",
+    "progress_sha256": "040f0fe5741980cf78bfdc92a86a7981fad26ce9d6a31aa10b92f573c5e03311",
+    "original": {
+      "goal": false,
+      "success": false,
+      "terminal": {
+        "released": true,
+        "robot_part_contacts": [],
+        "at_rest": true,
+        "max_part_speed_m_s": 0.0010455635553130813,
+        "max_part_angular_rad_s": 0.04847742337237761,
+        "fastest_part": "bolt_1",
+        "breakdown": null,
+        "max_part_depth_mm": 0.381
+      },
+      "report": {
+        "success": false,
+        "assembled": {
+          "half_B": {
+            "pos_mm": 0.197,
+            "rot_deg": 0.024,
+            "ok": true
+          },
+          "shelf": {
+            "pos_mm": 0.492,
+            "rot_deg": 0.184,
+            "ok": true
+          },
+          "rod": {
+            "pos_mm": 1071.323,
+            "rot_deg": 89.998,
+            "ok": false
+          },
+          "bolt_1": {
+            "axial_mm": 21.398,
+            "lateral_mm": 1.197,
+            "tilt_deg": 1.851,
+            "ok": false
+          },
+          "bolt_2": {
+            "axial_mm": -338.779,
+            "lateral_mm": 259.038,
+            "tilt_deg": 90.0,
+            "ok": false
+          },
+          "bolt_3": {
+            "axial_mm": 57.003,
+            "lateral_mm": 276.8,
+            "tilt_deg": 90.0,
+            "ok": false
+          },
+          "bolt_4": {
+            "axial_mm": 56.614,
+            "lateral_mm": 199.044,
+            "tilt_deg": 90.0,
+            "ok": false
+          },
+          "stand_upright_tilt_deg": 90.002,
+          "all_ok": false
+        },
+        "fasteners": {
+          "bolt_1": {
+            "armed": true,
+            "welded": false
+          },
+          "bolt_2": {
+            "armed": false,
+            "welded": false
+          },
+          "bolt_3": {
+            "armed": false,
+            "welded": false
+          },
+          "bolt_4": {
+            "armed": false,
+            "welded": false
+          }
+        }
+      },
+      "sim_time_s": 324.64000000418486,
+      "rows": 129856,
+      "total_control_ticks": 129856,
+      "physics_steps": 519424
+    }
+  },
+  "rod": {
+    "origin": "Separate branch after the uninterrupted two-piece target assembly, with the frame flat and bolts unfastened.",
+    "start": 100738,
+    "end": 114770,
+    "window_actions_sha256": "7d382235be751e9dd6c4eef32eeafe005b9be0b2da3e05f73ed38ba3fdedb498",
+    "result_sha256": "34d51a0f048064bcdd3ef3a9e03910adb3527ec4fb61b38b188da29c6224a314",
+    "progress_sha256": "7c96139f62fcb515d5452d6d7bcc3be99e0ef6ad6256a6ce40b2f7010043d5dd",
+    "original": {
+      "goal": false,
+      "success": false,
+      "terminal": {
+        "released": false,
+        "robot_part_contacts": [
+          [
+            "left/left_finger",
+            "rod"
+          ],
+          [
+            "left/right_finger",
+            "rod"
+          ]
+        ],
+        "at_rest": false,
+        "max_part_speed_m_s": 0.044516893556058736,
+        "max_part_angular_rad_s": 0.005772335030363742,
+        "fastest_part": "rod",
+        "breakdown": null,
+        "max_part_depth_mm": 0.381
+      },
+      "report": {
+        "success": false,
+        "assembled": {
+          "half_B": {
+            "pos_mm": 0.271,
+            "rot_deg": 0.033,
+            "ok": true
+          },
+          "shelf": {
+            "pos_mm": 0.174,
+            "rot_deg": 0.021,
+            "ok": true
+          },
+          "rod": {
+            "pos_mm": 756.862,
+            "rot_deg": 89.983,
+            "ok": false
+          },
+          "bolt_1": {
+            "axial_mm": -342.875,
+            "lateral_mm": 327.658,
+            "tilt_deg": 90.0,
+            "ok": false
+          },
+          "bolt_2": {
+            "axial_mm": -342.31,
+            "lateral_mm": 258.511,
+            "tilt_deg": 90.0,
+            "ok": false
+          },
+          "bolt_3": {
+            "axial_mm": 60.332,
+            "lateral_mm": 276.402,
+            "tilt_deg": 90.0,
+            "ok": false
+          },
+          "bolt_4": {
+            "axial_mm": 59.742,
+            "lateral_mm": 198.524,
+            "tilt_deg": 90.0,
+            "ok": false
+          },
+          "stand_upright_tilt_deg": 90.0,
+          "all_ok": false
+        },
+        "fasteners": {
+          "bolt_1": {
+            "armed": false,
+            "welded": false
+          },
+          "bolt_2": {
+            "armed": false,
+            "welded": false
+          },
+          "bolt_3": {
+            "armed": false,
+            "welded": false
+          },
+          "bolt_4": {
+            "armed": false,
+            "welded": false
+          }
+        }
+      },
+      "sim_time_s": 286.9250000033616,
+      "rows": 114770,
+      "total_control_ticks": 114770,
+      "physics_steps": 459080
+    },
+    "first": {
+      "row": 100738,
+      "reference": 370400,
+      "phase": "approach",
+      "segment": 0,
+      "bilateral_grip_N": 0.0,
+      "rod_world_mm": [
+        -119.97304111719131,
+        0.016817646610434167,
+        10.94705704599619
+      ],
+      "hand_world_mm": [
+        502.4759243459058,
+        505.7467395847925,
+        488.65806590370346
+      ],
+      "jaw": 195.0,
+      "goal_error_mm": 80.00000000000001,
+      "drift_in_hand_mm": null,
+      "half": {
+        "pos_mm": 0.293,
+        "rot_deg": 0.036,
+        "ok": true
+      },
+      "shelf": {
+        "pos_mm": 0.169,
+        "rot_deg": 0.017,
+        "ok": true
+      }
+    },
+    "held": {
+      "row": 114770,
+      "reference": 372800,
+      "phase": "held",
+      "segment": 3,
+      "bilateral_grip_N": 16.948362620865357,
+      "rod_world_mm": [
+        401.6847014427185,
+        1.5496802516281605,
+        607.2637438774109
+      ],
+      "hand_world_mm": [
+        401.62663858067464,
+        1.582953033363748,
+        710.6535966040358
+      ],
+      "jaw": 136.59999999999917,
+      "goal_error_mm": 1.2633376158095473,
+      "drift_in_hand_mm": 0.003373136879142915,
+      "half": {
+        "pos_mm": 0.271,
+        "rot_deg": 0.033,
+        "ok": true
+      },
+      "shelf": {
+        "pos_mm": 0.174,
+        "rot_deg": 0.021,
+        "ok": true
+      }
+    }
+  },
+  "seating": {
+    "origin": "Native pre-seat state imported at control 128085. All trials start armed, unwelded and without accumulated dwell.",
+    "trials": {
+      "hold": {
+        "trial": {
+          "mode": "hold",
+          "source": "pre-seat exchange from released native trajectory, diagnostic",
+          "input_checkpoint": "/tmp/astra-steg-thread-dec04/row-128085.pickle",
+          "input_checkpoint_sha": "523af60bc98e874267c58d690cb95b47f92fac5107a39a2fda661fb456214983",
+          "initial_row": 128085,
+          "initial_fastener": [
+            "bolt_1",
+            true,
+            false,
+            null
+          ],
+          "physical_end": 131585,
+          "status": {
+            "bolt_1": {
+              "armed": true,
+              "welded": false
+            },
+            "bolt_2": {
+              "armed": false,
+              "welded": false
+            },
+            "bolt_3": {
+              "armed": false,
+              "welded": false
+            },
+            "bolt_4": {
+              "armed": false,
+              "welded": false
+            }
+          },
+          "events": [],
+          "max_eligible_substeps": 0,
+          "head_contact_substeps": 403,
+          "total_substeps": 14000,
+          "last_substep": [
+            526340.0,
+            0.007087144661151941,
+            1.1251602017642217,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "measurements_sha256": "8d26008be5412f6248141d28826127c6707539159a9db9c621d8173e57ec5fc0",
+        "result_sha256": "12fdb4a55a14e0202d665827faf5cdfa5511c48e2ee45c5bab32dea4217cbe1f"
+      },
+      "release": {
+        "trial": {
+          "mode": "release",
+          "source": "pre-seat exchange from released native trajectory, diagnostic",
+          "input_checkpoint": "/tmp/astra-steg-thread-dec04/row-128085.pickle",
+          "input_checkpoint_sha": "523af60bc98e874267c58d690cb95b47f92fac5107a39a2fda661fb456214983",
+          "initial_row": 128085,
+          "initial_fastener": [
+            "bolt_1",
+            true,
+            false,
+            null
+          ],
+          "physical_end": 131585,
+          "status": {
+            "bolt_1": {
+              "armed": true,
+              "welded": false
+            },
+            "bolt_2": {
+              "armed": false,
+              "welded": false
+            },
+            "bolt_3": {
+              "armed": false,
+              "welded": false
+            },
+            "bolt_4": {
+              "armed": false,
+              "welded": false
+            }
+          },
+          "events": [],
+          "max_eligible_substeps": 6,
+          "head_contact_substeps": 12357,
+          "total_substeps": 14000,
+          "last_substep": [
+            526340.0,
+            0.0004612629704615491,
+            0.039639330910798354,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "measurements_sha256": "254ea67849baa1e8dc3e289feb137f0d3d6dfdfe8f9d8de142d3853a94600ffa",
+        "result_sha256": "2ec9dd06959c53d3f9dba6e8a8928f8fabefcca8c311c8917fa50cacb1535db4"
+      },
+      "press": {
+        "trial": {
+          "mode": "press",
+          "source": "pre-seat exchange from released native trajectory, diagnostic",
+          "input_checkpoint": "/tmp/astra-steg-thread-dec04/row-128085.pickle",
+          "input_checkpoint_sha": "523af60bc98e874267c58d690cb95b47f92fac5107a39a2fda661fb456214983",
+          "initial_row": 128085,
+          "initial_fastener": [
+            "bolt_1",
+            true,
+            false,
+            null
+          ],
+          "physical_end": 131585,
+          "status": {
+            "bolt_1": {
+              "armed": true,
+              "welded": false
+            },
+            "bolt_2": {
+              "armed": false,
+              "welded": false
+            },
+            "bolt_3": {
+              "armed": false,
+              "welded": false
+            },
+            "bolt_4": {
+              "armed": false,
+              "welded": false
+            }
+          },
+          "events": [],
+          "max_eligible_substeps": 0,
+          "head_contact_substeps": 9364,
+          "total_substeps": 14000,
+          "last_substep": [
+            526340.0,
+            0.0010438795850883874,
+            0.6340946508511333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "measurements_sha256": "d2ba5b08e3acd345f27021b7a2929c958dcf16370226fd87fd5d72598913a280",
+        "result_sha256": "8f2faebd41e5f667c240cacff5c4bea420861ca86c384d10560e5e80ef9f4a57"
+      },
+      "seat-extract": {
+        "trial": {
+          "mode": "seat-extract",
+          "source": "pre-seat exchange from released native trajectory, diagnostic",
+          "input_checkpoint": "/tmp/astra-steg-thread-dec04/row-128085.pickle",
+          "input_checkpoint_sha": "523af60bc98e874267c58d690cb95b47f92fac5107a39a2fda661fb456214983",
+          "initial_row": 128085,
+          "reference_row": 128085,
+          "initial_fastener": [
+            "bolt_1",
+            true,
+            false,
+            null
+          ],
+          "physical_end": 129258,
+          "status": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": false,
+              "welded": false
+            },
+            "bolt_3": {
+              "armed": false,
+              "welded": false
+            },
+            "bolt_4": {
+              "armed": false,
+              "welded": false
+            }
+          },
+          "events": [
+            {
+              "time": 323.1450000041522,
+              "fastener": "bolt_1",
+              "host": "shelf",
+              "clamped": [
+                "half_A"
+              ]
+            }
+          ],
+          "max_eligible_substeps": 81,
+          "head_contact_substeps": 1338,
+          "total_substeps": 4692,
+          "last_substep": [
+            517032.0,
+            6.14149699633897e-05,
+            0.009592222416754738,
+            1.0,
+            81.0,
+            1.0
+          ]
+        },
+        "measurements_sha256": "f70467eed41f050a8841713b42696804c06673e20a293a8be29a919e92acd687",
+        "result_sha256": "04fa6757fccbf806b66803aa3fcd88afcb3e4c9d334ee312f1b5303eee6467dd"
+      },
+      "fixed_replay": {
+        "result": {
+          "mode": "hold",
+          "source": "pre-seat exchange from released native trajectory, diagnostic",
+          "input_checkpoint": "/tmp/astra-steg-thread-dec04/row-128085.pickle",
+          "input_checkpoint_sha": "523af60bc98e874267c58d690cb95b47f92fac5107a39a2fda661fb456214983",
+          "initial_row": 128085,
+          "reference_row": 128085,
+          "fixed_requests": {
+            "path": "/tmp/astra-steg-thread-dec04/preseat-128085-seat-extract/measured.npz",
+            "sha256": "f70467eed41f050a8841713b42696804c06673e20a293a8be29a919e92acd687"
+          },
+          "initial_fastener": [
+            "bolt_1",
+            true,
+            false,
+            null
+          ],
+          "physical_end": 129258,
+          "status": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": false,
+              "welded": false
+            },
+            "bolt_3": {
+              "armed": false,
+              "welded": false
+            },
+            "bolt_4": {
+              "armed": false,
+              "welded": false
+            }
+          },
+          "events": [
+            {
+              "time": 323.1450000041522,
+              "fastener": "bolt_1",
+              "host": "shelf",
+              "clamped": [
+                "half_A"
+              ]
+            }
+          ],
+          "max_eligible_substeps": 81,
+          "head_contact_substeps": 1338,
+          "total_substeps": 4692,
+          "last_substep": [
+            517032.0,
+            6.14149699633897e-05,
+            0.009592222416754738,
+            1.0,
+            81.0,
+            1.0
+          ]
+        },
+        "measurements_sha256": "f70467eed41f050a8841713b42696804c06673e20a293a8be29a919e92acd687",
+        "bitwise_equal_fields": [
+          "requests",
+          "substeps"
+        ]
+      }
+    }
+  }
+}
