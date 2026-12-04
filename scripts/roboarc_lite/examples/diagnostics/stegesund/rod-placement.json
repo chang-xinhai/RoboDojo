@@ -1,0 +1,200 @@
+{
+  "task": "ikea-stegesund",
+  "whole_task_verified": false,
+  "origin": "All three runs use the four original welds from a native upright diagnostic. The held-object run additionally restores the measured target state at row 372500.",
+  "shared_observed_fields_at_372500": [
+    "qpos",
+    "qvel",
+    "ctrl",
+    "eq_active",
+    "xfrc_applied"
+  ],
+  "shared_observed_fields_bitwise_equal": true,
+  "same_14400_control_bytes_sha256": "8c15408b507c68040f2ea86acff76292b7eb2d81d34d3ca8f07700ef5d80edf1",
+  "feedback_9900_control_file_sha256": "662e15745094218c465c605f3af51e0638b3eb02fe3c18d4eec4e3babae59a06",
+  "runs": [
+    {
+      "method": "official_after_upright",
+      "observations": {
+        "nominal": {
+          "rod": {
+            "pos_mm": 0.115,
+            "rot_deg": 1.982,
+            "ok": false
+          },
+          "success": false,
+          "released": true,
+          "at_rest": true,
+          "fasteners": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_3": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_4": {
+              "armed": true,
+              "welded": true
+            }
+          }
+        },
+        "settled": {
+          "rod": {
+            "pos_mm": 0.115,
+            "rot_deg": 1.982,
+            "ok": false
+          },
+          "success": false,
+          "released": true,
+          "at_rest": true,
+          "fasteners": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_3": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_4": {
+              "armed": true,
+              "welded": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "feedback_after_held_checkpoint",
+      "observations": {
+        "nominal": {
+          "rod": {
+            "pos_mm": 0.105,
+            "rot_deg": 0.142,
+            "ok": true
+          },
+          "success": true,
+          "released": true,
+          "at_rest": true,
+          "fasteners": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_3": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_4": {
+              "armed": true,
+              "welded": true
+            }
+          }
+        },
+        "settled": {
+          "rod": {
+            "pos_mm": 0.105,
+            "rot_deg": 0.142,
+            "ok": true
+          },
+          "success": true,
+          "released": true,
+          "at_rest": true,
+          "fasteners": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_3": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_4": {
+              "armed": true,
+              "welded": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "same_requests_uninterrupted_after_upright",
+      "observations": {
+        "nominal": {
+          "rod": {
+            "pos_mm": 0.291,
+            "rot_deg": 2.215,
+            "ok": false
+          },
+          "success": false,
+          "released": true,
+          "at_rest": true,
+          "fasteners": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_3": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_4": {
+              "armed": true,
+              "welded": true
+            }
+          }
+        },
+        "settled": {
+          "rod": {
+            "pos_mm": 0.291,
+            "rot_deg": 2.218,
+            "ok": false
+          },
+          "success": false,
+          "released": true,
+          "at_rest": true,
+          "fasteners": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_3": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_4": {
+              "armed": true,
+              "welded": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}

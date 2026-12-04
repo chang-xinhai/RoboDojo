@@ -1,0 +1,216 @@
+{
+  "task": "ikea-kyrre",
+  "scope": "Measured physical checkpoints joined through exact public actions. A continuous home run is separate.",
+  "input_and_checkpoints": {
+    "scope": "Measured physical checkpoints joined through exact public actions. A continuous home run is separate.",
+    "stats": {
+      "rows": 162376,
+      "shape": [
+        162376,
+        16
+      ],
+      "dtype": "float64"
+    },
+    "file": "board-at-native-162376.npz",
+    "sha256": "130ea58c592a68a1658b9ce598b3ae1c0c8d7442a62ed1c0d38aa1cfba942dfc",
+    "raw_ctrl_sha256": "bd00e03d433dc02f90298e8a2c2e935c9ba9e00bc4192c0b61fa07dcbe6150b1",
+    "initial_manifest": "first-lineage.json",
+    "initial_file_sha256": "377798bf25fbe16a226990fcdd0c963027c2fb0c95dabd850c3ea9a4db94fe66",
+    "segments": [
+      {
+        "run": "return-fixture-near",
+        "legacy_default_entry_identified_from_recorded_start_raw_first_target_and_known_branch": true,
+        "input_checkpoint": "first-success-136780.pkl",
+        "input_checkpoint_sha256": "6ea1ff777c4a0428581862de9723b2138c93178240295f9c9763413931262219",
+        "passed_to_row": 141084,
+        "start_exclusive": 136780,
+        "submitted_source_sha256": "64ab1baa45c7c70e1a2d273e50669bbd31cbe831f60b1d12f9bdeef8eec0d2c9",
+        "result_sha256": "1e496918ccba87765e208cbc415dd326da3df25099b6d3858465a7bbc4abe37c",
+        "output_checkpoint": "return-fixture-near/physical-141084.pkl",
+        "output_checkpoint_sha256": "bfad5e97405dd52e7393427ccfcfc029d22697d3b65c0097889e72b6aabc6972",
+        "raw_submitted_sha256": "87fda614a0a24a37fd8ed43ced09da0d9d05cd6b9c5c2faa185ba39020362ad5",
+        "source_applied_tail_verified": true
+      },
+      {
+        "run": "return-fixture-grip",
+        "legacy_default_entry_identified_from_recorded_start_raw_first_target_and_known_branch": false,
+        "input_checkpoint": "return-fixture-near/physical-141084.pkl",
+        "input_checkpoint_sha256": "bfad5e97405dd52e7393427ccfcfc029d22697d3b65c0097889e72b6aabc6972",
+        "passed_to_row": 148284,
+        "start_exclusive": 141084,
+        "submitted_source_sha256": "bef1321b20b48c89132e03107873c03f7ae7f0bbf53f354a18ee976f2dba254c",
+        "result_sha256": "31351d77ee89ed8da4dfbe3d2a49a0a51aa2e79d8590df6ae19e801d01fd9a9a",
+        "output_checkpoint": "return-fixture-grip/physical-148284.pkl",
+        "output_checkpoint_sha256": "b493785664a871d7d0204882d8dd969e70087dd3be66cd607040f4f7b2d8f2f4",
+        "raw_submitted_sha256": "2fce80c742e509b5fb1ef251a82b42f880d6b0ba13da29e412b073f5af679dd4",
+        "source_applied_tail_verified": true
+      },
+      {
+        "run": "level-suspended-stool",
+        "legacy_default_entry_identified_from_recorded_start_raw_first_target_and_known_branch": false,
+        "input_checkpoint": "return-fixture-grip/physical-148284.pkl",
+        "input_checkpoint_sha256": "b493785664a871d7d0204882d8dd969e70087dd3be66cd607040f4f7b2d8f2f4",
+        "passed_to_row": 153148,
+        "start_exclusive": 148284,
+        "submitted_source_sha256": "0570c31c2865c61c1e06375870038dd918b79c34c267d8d62bd23e5371bff0a2",
+        "result_sha256": "a540b0ccbe06b5050fab7a773abb96eba7e563ec4adfe4c4a645d3b26a99a38b",
+        "output_checkpoint": "level-suspended-stool/physical-153148.pkl",
+        "output_checkpoint_sha256": "e8324aa17a7948d048a64644451498d07ef0e46f2332450f8a5458005ba33ca6",
+        "raw_submitted_sha256": "91380165a8f6b5e2f104e983ae25bcc6027f6091a3736b5af8699e99b47c268d",
+        "source_applied_tail_verified": true
+      },
+      {
+        "run": "return-board-to-native",
+        "legacy_default_entry_identified_from_recorded_start_raw_first_target_and_known_branch": false,
+        "input_checkpoint": "level-suspended-stool/physical-153148.pkl",
+        "input_checkpoint_sha256": "e8324aa17a7948d048a64644451498d07ef0e46f2332450f8a5458005ba33ca6",
+        "passed_to_row": 162376,
+        "start_exclusive": 153148,
+        "submitted_source_sha256": "d72a4c529d2882d78cbda0190cb4f4ea4ba71cf3bf3e8d6bd9ff4cceedfd270f",
+        "result_sha256": "ec3de2ee7a36d32398dd06fb259ddc1a8df5c3b36442910c9ecf3be2c432245b",
+        "output_checkpoint": "return-board-to-native/physical-162376.pkl",
+        "output_checkpoint_sha256": "100d5a70c082a90fc35798cef647346a1dfe4cb5fd98c3a712d3de9bdfe833ce",
+        "raw_submitted_sha256": "708152961f94da0551c5b0c9948afe8e640080cc0843de65402bd8b38333d86f",
+        "source_applied_tail_verified": true
+      }
+    ]
+  },
+  "incoming_state": "level-suspended-stool/physical-153148.pkl",
+  "physical_result": {
+    "from_home": false,
+    "entry": "level-suspended-stool/physical-153148.pkl",
+    "start": 153148,
+    "end": 162376,
+    "reason": "released on actual support",
+    "note": {
+      "row": 162372,
+      "phase": "withdraw",
+      "seat": [
+        -0.0006227649282664061,
+        0.00304109463468194,
+        0.10999999940395355
+      ],
+      "target": [
+        0.1800695312741852,
+        -0.2015467281381353,
+        0.33907900120463297
+      ],
+      "tilt_deg": 1.2663509647306462e-05,
+      "payload_grip_N": 0.0,
+      "slip_mm": 27.52977880277295,
+      "contacts_N": {
+        "seat/world": 14.482122115770878
+      },
+      "first": true,
+      "yaw": -0.024727333801360923
+    },
+    "original": {
+      "goal": false,
+      "success": false,
+      "terminal": {
+        "released": true,
+        "robot_part_contacts": [],
+        "at_rest": true,
+        "max_part_speed_m_s": 3.8480115282836246e-05,
+        "max_part_angular_rad_s": 0.009222507502963263,
+        "fastest_part": "130915_1_2",
+        "breakdown": null,
+        "max_part_depth_mm": 4.823
+      },
+      "report": {
+        "failures": [],
+        "welds": {
+          "s1-leg-1": true,
+          "s1-screw-1-1": true,
+          "s1-screw-1-2": false,
+          "s1-leg-2": false,
+          "s1-screw-2-1": false,
+          "s1-screw-2-2": false,
+          "s1-leg-3": false,
+          "s1-screw-3-1": false,
+          "s1-screw-3-2": false
+        },
+        "welds_engaged": 2,
+        "operations": {
+          "s1-leg-1": {
+            "gap_m": 0.0001585286698311667,
+            "lateral_m": 0.0007235629365352025,
+            "axis_deg": 0.09853562776240359,
+            "passed": true
+          },
+          "s1-screw-1-1": {
+            "gap_m": 0.000383863722411318,
+            "lateral_m": 0.00011744260513983844,
+            "axis_deg": 0.5334363763508269,
+            "passed": true
+          },
+          "s1-screw-1-2": {
+            "gap_m": -0.011257317800627874,
+            "lateral_m": 0.14243243936999486,
+            "axis_deg": 79.58359765827313,
+            "passed": false
+          },
+          "s1-leg-2": {
+            "gap_m": -0.01999998742901082,
+            "lateral_m": 0.36267944967866567,
+            "axis_deg": 1.2634696163675251e-05,
+            "passed": false
+          },
+          "s1-screw-2-1": {
+            "gap_m": -0.011273189965681843,
+            "lateral_m": 0.3337833487466242,
+            "axis_deg": 79.54507686126381,
+            "passed": false
+          },
+          "s1-screw-2-2": {
+            "gap_m": -0.011251947006517769,
+            "lateral_m": 0.46533799857951125,
+            "axis_deg": 79.60477710376063,
+            "passed": false
+          },
+          "s1-leg-3": {
+            "gap_m": -0.01999998044518628,
+            "lateral_m": 0.4244185189739502,
+            "axis_deg": 1.1066171232981577e-05,
+            "passed": false
+          },
+          "s1-screw-3-1": {
+            "gap_m": 0.01199996618926263,
+            "lateral_m": 0.352685859437893,
+            "axis_deg": 179.99997576124738,
+            "passed": false
+          },
+          "s1-screw-3-2": {
+            "gap_m": -0.011275829405626603,
+            "lateral_m": 0.4696126511109047,
+            "axis_deg": 79.53876065334038,
+            "passed": false
+          }
+        },
+        "heads": [],
+        "max_relative_drift_m": 0.0,
+        "max_relative_angle_deg": 0.0,
+        "all_welds": false,
+        "operations_ok": false,
+        "heads_ok": false,
+        "rigid": false,
+        "released": true,
+        "instant_ok": false,
+        "hold_s": 0.0,
+        "success": false,
+        "mechanism": {
+          "metrics": {},
+          "engaged_at": {
+            "s1-leg-1": 16.76999999999381,
+            "s1-screw-1-1": 341.9500000045627
+          }
+        }
+      },
+      "sim_time_s": 405.94000000595946,
+      "rows": 162376,
+      "total_control_ticks": 162376,
+      "physics_steps": 649504
+    }
+  },
+  "source_result_sha256": "ec3de2ee7a36d32398dd06fb259ddc1a8df5c3b36442910c9ecf3be2c432245b"
+}

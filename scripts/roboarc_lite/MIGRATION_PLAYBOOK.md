@@ -182,3 +182,11 @@ Bed Bolt 03 的钥匙静置在两处支承上，两处载荷的转矩会抵消�
 ### Fiber Bundling 09 的终局稳定时间
 
 核对完成股数、过环、最大弯角和绞角后，最后再读两个引擎自己的稳定计时。14,756 行的同一输入在 Isaac 刚好达到 0.5000 秒；原版两次均为 0.4775 秒。另一份预先冻结的 14,885 行输入在两端都通过，Isaac 和原版分别在第 14,717、14,719 行提前结束。将每个输入的散列、评分和录像放在一起，保留各自的真实终帧。异机重复时逐字段核对关节、纤维、控制和时钟。[原版与 Isaac 均通过的记录](examples/corrected/fiber-bundling-09-frozen.json) · [另一输入的异机数据比对](examples/corrected/fiber-bundling-09-cross-host.json)
+
+### 实际握点与多步装配
+
+- 线材按材料段编号比较握点。Wire Splicing 01 在原版开始形成双股绕线时，右手同时支撑红线的两个分支，左手主动移动蓝线。记录卷绕圈数、卷住双股和折尾各自首次通过的行号，可以还原操作顺序。[双手夹点、真实夹距与原判](examples/diagnostics/wire-splicing-01/first-wrap-materials.json)
+- 一只手取工具时，检查另一只手中的零件有没有沿指垫滑动。STEGESUND 对同一夹持状态做了两次 4,600 行实验。用右腕约束实测手掌并适度合指，左手拿起钥匙时右手仍有 43.81 N 双侧夹持。[两组指垫载荷](examples/diagnostics/stegesund/first-bolt-and-key-grips.png)
+- 螺纹中途需要换腕时，记录开爪、载荷归零、重新双垫承载的完整过程。SVALLET 把右手与灯泡的相对姿态对齐至原生握点后，在原碰撞形状上继续拧到累计 6.328 圈。[换腕后的角位移与指垫力](examples/diagnostics/svallet/regrip-and-continue.png)
+- IKEA 家具在第一颗锁住后，后续抓取仍依赖家具在桌面上的绝对位置。KYRRE 实际搬回工作区，保留了两个已激活的原版约束，撤手后桌面承力 14.48 N。存档含每段的起点与控制散列。[放回桌面时的完整原判](examples/diagnostics/kyrre/recentered-seat.json)
+- 将卸载动作接回上一步连续执行，核对零件松手后的位置和角度。STEGESUND 的同一组 9,900 行横杆动作在实测夹持存档上通过，但从上一步连续取杆再回放，静置末角差为 2.218°。两个实验在夹持边界的关节位置、速度和实际控制完全相同。[三种放杆方式的分段原判](examples/diagnostics/stegesund/rod-placement.json)
