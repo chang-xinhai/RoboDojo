@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "scripts/roboarc_lite/examples"
 CASES = EXAMPLES / "corrected"
 KEYHOLE_RUNNERS = {"cast-keyhole-03": "cast-keyhole-03/reproduce.py", "cast-keyhole-05": "reproduce.py"}
-TASKS = ("bed-bolt-03", "bed-bolt-05", "blanket-fold-04", *KEYHOLE_RUNNERS, "hedgehog-in-cage-07", "knot-untying-05")
+TASKS = ("bed-bolt-03", "bed-bolt-05", "blanket-fold-04", *KEYHOLE_RUNNERS, "hedgehog-in-cage-07", "ikea-ikea365", "knot-untying-05")
 
 
 def digest(path):
@@ -40,9 +40,15 @@ def verify_result(case, out):
     if (compiler["runtime_version"] != expected["compiler_version"]
             or compiler["packaged_library_sha256"] != expected["compiled_library_sha256"]):
         raise ValueError("The loaded scene compiler differs from the published run")
-    if result.get("grade") != 1 or result.get("status") != "success":
+    if case["task"].startswith("ikea-"):
+        passed = result["end"]["success"] and result["settled"]["success"]
+        rows = result["action_rows_executed"]
+    else:
+        passed = result.get("status") == "success"
+        rows = result["executed_rows"]
+    if result.get("grade") != 1 or not passed:
         raise SystemExit(f"{case['task']} finished with grade {result.get('grade')}. See {out / 'result.json'}")
-    print(f"{case['task']} passed after {result['executed_rows']:,} controls. Results in {out}")
+    print(f"{case['task']} passed after {rows:,} controls. Results in {out}")
 
 
 def execute(args, scratch):
@@ -63,7 +69,10 @@ def execute(args, scratch):
                 package.extractall(scratch / "runner", filter="data")
 
     prepared = args.instances.parent
-    if not (args.instances / (args.task + "-i01") / "instance.json").is_file():
+    ikea = args.task.startswith("ikea-")
+    instance = (prepared / "ikea/scenes" / args.task.removeprefix("ikea-") / "scene.xml" if ikea
+                else args.instances / (args.task + "-i01") / "instance.json")
+    if not instance.is_file():
         raise FileNotFoundError(f"Prepare {args.task} with roboarc-lite prepare --out {args.instances}")
     source_paths = [prepared / "source-geometry" / x for x in ("mujoco", "tetgen", "fcl")]
     source_paths.append(prepared / "ikea/source-python")
@@ -97,7 +106,7 @@ def execute(args, scratch):
         git_dir = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--absolute-git-dir"], text=True).strip()
         (runtime / ".git").write_text(f"gitdir: {git_dir}\n")
         env["PYTHONPATH"] = os.pathsep.join([str(runtime), *paths])
-        if args.task in {"bed-bolt-03", "bed-bolt-05", "blanket-fold-04"}:
+        if ikea or args.task in {"bed-bolt-03", "bed-bolt-05", "blanket-fold-04"}:
             if args.task == "blanket-fold-04":
                 env.update(ROBOARC_REGISTERED_SDK_MATERIAL=str(scratch / "runner"),
                            ROBOARC_CHECKOUT=str(ROOT), FOLD_MATERIAL_AUDIT=str(args.out / "material-at-reset.json"),
@@ -106,9 +115,13 @@ def execute(args, scratch):
             else:
                 if args.task == "bed-bolt-05":
                     env.update(ROBOARC_KIT_THREADS="5", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+                if ikea:
+                    env.update(ROBOARC_KIT_THREADS="3", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
                 entry = ["-m", "scripts.roboarc_lite.replay"]
             cmd = [sys.executable, *entry, "--task", args.task,
                    "--roboarc", args.roboarc, "--instances", args.instances, "--trajectory", actions, "--out", args.out]
+            if ikea:
+                cmd.append("--ikea-sampled-usd")
             if args.no_video:
                 cmd.append("--no-video")
         elif args.task == "hedgehog-in-cage-07":

@@ -2,7 +2,7 @@
 
 ## Follow-up validation
 
-Across the 30 seed-zero tasks, 23 have a successful Isaac trajectory. Eleven passed official replay, five more passed an independent Astra episode, three passed with Astra corrections to the reference and four with scripted corrections to the reference. Each task contributes once. [Corrected trajectories and dual-engine recordings](examples/corrected/README.md) The original RoboARC verifier passed all 30 official references. The historical baseline below gives the results of the first comparison. [Recordings and frozen runtime index](examples/reference/README.md)
+Across the 30 seed-zero tasks, 24 have a successful Isaac trajectory. Eleven passed official replay, five more passed an independent Astra episode, four passed with Astra corrections to the reference and four with scripted corrections to the reference. Each task contributes once. [Corrected trajectories and dual-engine recordings](examples/corrected/README.md) The original RoboARC verifier passed all 30 official references. The historical baseline below gives the results of the first comparison. [Recordings and frozen runtime index](examples/reference/README.md)
 
 Cast Keyhole 05 passed from home after 14,741 controls on the recorded L40 configuration. Both arms replayed the full 14,587-row release. The right gripper then opened while the left retained the gold piece. The silver piece reached the receiving side, all required connections remained intact and the original grader confirmed 0.500 seconds of continuous stability. All 14,588 shared control boundaries, including reset, matched the preceding physics run on the recorded physical fields. The receiving adapter uses the unique solver witness for a certified contact pair, and retains ambiguous reports. A separate positive-control run triggered the original deep-contact review at 7.576 mm. [Grades, cameras and controls](examples/corrected/cast-keyhole-05.json) · [Replay package with contact observations and controls](examples/corrected/cast-keyhole-05-replay.tar.gz)
 
@@ -14,7 +14,7 @@ Restoring a sensor grasp from the released weld data now recovers the hand-frame
 
 In IKEA 365+, member B moved inside the left gripper during an early collision with member A. With only A's initial orientation restored in a 100-control diagnostic, first contact moved from control 34,942 to 35,039. The released run first loaded the same parts at 35,037. The example includes both uninterrupted pose traces and distinguishes those measurements from the short PhysX contact tests. [Beam placement measurements and reproducible check](examples/diagnostics/ikea365/README.md)
 
-The repository includes complete paired movies for each verified official-reference case. Each recording has its own source revision, input hash, compiler, runtime fingerprint, clock alignment and original target metrics. The runtime archive restores the recorded code and submitted controls for all 23 successful cases. [Official-reference recordings and restore command](examples/reference/README.md)
+The repository includes complete paired movies for each verified official-reference case. Each recording has its own source revision, input hash, compiler, runtime fingerprint, clock alignment and original target metrics. The runtime archive restores the recorded code and submitted controls for all 24 successful cases. [Official-reference recordings and restore command](examples/reference/README.md)
 
 Across recorded seed-zero runs, the PhysX port has passed the published controls for Cast Coil 05/06, Lock Picking 04, Slotted Post Ring 02, Clock Assembling 01, Orbits 01, Blanket Flatten 04, Blanket Fold 01, 3D Buzz Wire 02, Hedgehog in Cage 06 and Interlocked Claws 08. These eleven passes span several frozen revisions and hosts. Hedgehog 06 and Claws 08 both passed on an RTX PRO 6000. Their separate RTX 5090 reference runs exhausted the controls with insufficient continuous settling time.
 
@@ -69,7 +69,7 @@ Locate the raw traces and archived source in `isaac/<task>/` within the experime
 | `bed-bolt-03` | 15,540 | 15,540 | 1 | 0 | 707 | `b24f026ba314db756080` | [Astra + reference](examples/corrected/bed-bolt-03.json) |
 | `bed-bolt-05` | 15,310 | 15,310 | 1 | 0 | 696 | `d5f8319acf5362a4f06c` | [Astra + reference](examples/corrected/bed-bolt-05.json) |
 | `clock-assembling-01` | 8,047 | 8,047 | 1 | 0 | 671 | `f83b8f801a836c72d724` | [Official replay](examples/reference/clock-assembling-01.json) |
-| `ikea-ikea365` | 96,747 | 96,747 | 1 | 0 | 749 | `e7cc02462ce9d8997a75` | [Open · diagnostic](examples/diagnostics/ikea365/README.md) |
+| `ikea-ikea365` | 96,747 | 96,747 | 1 | 0 | 749 | `e7cc02462ce9d8997a75` | [Astra + reference](examples/corrected/ikea-ikea365.json) |
 | `ikea-kyrre` | 733,558 | 733,558 | 1 | 0 | 751 | `5dee953ad3e49da9069d` | Open |
 | `ikea-stegesund` | 379,529 | 379,529 | 1 | 0 | 751 | `d22098b1ab3033fb00ee` | [Open · diagnostic](examples/diagnostics/stegesund/README.md) |
 | `ikea-svallet` | 69,414 | 69,414 | 1 | 0 | 744 | `bea8e52f33ae1be79835` | Open |
