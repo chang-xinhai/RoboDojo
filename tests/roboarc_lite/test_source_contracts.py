@@ -21,6 +21,29 @@ from task.RoboDojo.roboarc_lite.core.motors import ScalarMotors
 
 
 class ReplayProvenanceTest(unittest.TestCase):
+    def test_archived_ikea_result_checks_launch_actions_and_both_endpoints(self):
+        from scripts.roboarc_lite.replay_example import verify_result
+
+        case = {
+            "task": "ikea-ikea365", "actions_sha256": "controls",
+            "isaac": {"source_sha256": "tree", "compiler_version": "3.14.0", "compiled_library_sha256": "lib"},
+        }
+        identity = {"sha256": "tree", "model_compiler": {"runtime_version": "3.14.0", "packaged_library_sha256": "lib"}}
+        result = {"grade": 1, "action_rows_executed": 12, "end": {"success": True}, "settled": {"success": True}}
+        with tempfile.TemporaryDirectory() as scratch:
+            out = Path(scratch)
+            (out / "code_identity.json").write_text(json.dumps(identity))
+            (out / "launch.json").write_text(json.dumps({"input_sha256": "controls"}))
+            (out / "result.json").write_text(json.dumps(result))
+            with patch("builtins.print"):
+                verify_result(case, out)
+            (out / "result.json").write_text(json.dumps({**result, "settled": {"success": False}}))
+            with self.assertRaises(SystemExit):
+                verify_result(case, out)
+            (out / "result.json").write_text(json.dumps({**result, "input_sha256": "different"}))
+            with self.assertRaisesRegex(ValueError, "different controls"):
+                verify_result(case, out)
+
     def test_closed_console_preserves_completed_result(self):
         from scripts.roboarc_lite.replay import save_result
 

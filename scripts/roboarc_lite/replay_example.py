@@ -32,6 +32,11 @@ def verify_result(case, out):
     identity = read(out / "code_identity.json")
     expected = case["isaac"]
     measured_actions = result.get("input_sha256", result.get("candidate_sha256"))
+    if case["task"].startswith("ikea-") and (out / "launch.json").is_file():
+        launch_actions = read(out / "launch.json")["input_sha256"]
+        if measured_actions is not None and measured_actions != launch_actions:
+            raise ValueError("The IKEA launch and result identify different controls")
+        measured_actions = launch_actions
     if measured_actions != case["actions_sha256"]:
         raise ValueError("The simulator recorded a different input trajectory")
     if identity["sha256"] != expected["source_sha256"]:
@@ -106,7 +111,15 @@ def execute(args, scratch):
         git_dir = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--absolute-git-dir"], text=True).strip()
         (runtime / ".git").write_text(f"gitdir: {git_dir}\n")
         env["PYTHONPATH"] = os.pathsep.join([str(runtime), *paths])
-        if ikea or args.task in {"bed-bolt-03", "bed-bolt-05", "blanket-fold-04"}:
+        if ikea:
+            # This recorded IKEA module accepts a corrected trajectory directly.
+            env.update(ROBOARC_KIT_THREADS="3", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+            cmd = [sys.executable, "-m", "task.RoboDojo.roboarc_lite.ikea.replay", "--task", args.task,
+                   "--roboarc", args.roboarc, "--instances", args.instances, "--trajectory", actions,
+                   "--out", args.out, "--ikea-sampled-usd"]
+            if args.no_video:
+                cmd.append("--no-record")
+        elif args.task in {"bed-bolt-03", "bed-bolt-05", "blanket-fold-04"}:
             if args.task == "blanket-fold-04":
                 env.update(ROBOARC_REGISTERED_SDK_MATERIAL=str(scratch / "runner"),
                            ROBOARC_CHECKOUT=str(ROOT), FOLD_MATERIAL_AUDIT=str(args.out / "material-at-reset.json"),
@@ -115,13 +128,9 @@ def execute(args, scratch):
             else:
                 if args.task == "bed-bolt-05":
                     env.update(ROBOARC_KIT_THREADS="5", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
-                if ikea:
-                    env.update(ROBOARC_KIT_THREADS="3", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
                 entry = ["-m", "scripts.roboarc_lite.replay"]
             cmd = [sys.executable, *entry, "--task", args.task,
                    "--roboarc", args.roboarc, "--instances", args.instances, "--trajectory", actions, "--out", args.out]
-            if ikea:
-                cmd.append("--ikea-sampled-usd")
             if args.no_video:
                 cmd.append("--no-video")
         elif args.task == "hedgehog-in-cage-07":
