@@ -2,27 +2,126 @@
   "task": "fiber-bundling-09",
   "method": "reference_script",
   "author": "Codex 实测闭环脚本",
-  "description": "保留官轨前段，按纤维和护套的实测轴线纠正穿环位置。原判确认 16 股纤维通过，护套前端越环，布线、弯曲和稳定时间均合格。",
+  "description": "从官方动作前缀出发，依据实测纤维、护套与环的位姿修正送线和退出动作。",
   "seed": 0,
   "grade": 1,
   "actions_sha256": "c61f179cc84cc444705228a34bb4e197610a57f967cf35585be1f823cd2ca61d",
   "input_rows": 14756,
   "executed_rows": 14756,
   "control_columns": 8,
-  "basis_sha256": "1cb13efa19711a18beb589fab6fb8f9008110bf76a20ea0eb7ed6a9def0cb75a",
   "unchanged_prefix_rows": 8604,
   "changed_or_appended_rows_executed": 6152,
   "sim_time_s": 368.89000000515074,
-  "native_grade": null,
+  "native_grade": 0,
+  "paired_frames": 703,
+  "full_frames": 705,
+  "max_abs_clock_error_s": 5.204640274314443e-09,
   "actions_file": "fiber-bundling-09.npz",
-  "success_criterion": "Unmodified Fiber Bundling task grader, continuous from release seed zero.",
+  "movie_file": "fiber-bundling-09.mp4",
+  "success_criterion": "Unmodified task grader on a fresh seed-zero Isaac Sim episode",
+  "controller_basis": {
+    "archive_sha256": "1cb13efa19711a18beb589fab6fb8f9008110bf76a20ea0eb7ed6a9def0cb75a",
+    "source": "released privileged reference"
+  },
+  "native": {
+    "grade": 0,
+    "source_revision": "f74441ed963badb984ee49b5452a047dcaf8f848",
+    "verifier_sha256": "4d7b2e03124c1bf3ac63534fab95dfd56ae3151a6aa6c8bd348d07e163477c58",
+    "reward": {
+      "success": 0,
+      "success_pending_review": 0,
+      "review_events": 0,
+      "review_max_depth_mm": 0.0,
+      "forcing_events": 4,
+      "all_success": 0,
+      "deterministic": 1,
+      "gpu_backend": 1,
+      "infra_error": 0,
+      "simulator_instability": 0,
+      "instance_ok": 1,
+      "instance_exact": 1,
+      "initial_state_generated": 0,
+      "instance_realized": 0,
+      "assets_exact": 1,
+      "runtime_binding_ok": 1,
+      "n_actions": 14756,
+      "submitted_actions": 14756,
+      "sim_steps": 14756,
+      "physics_steps": 147560,
+      "sim_time_s": 368.89999999993836,
+      "final_reward": 0.0,
+      "replay_wall_s": 6051.7,
+      "replays": 2,
+      "grader_error": 0,
+      "video_rendered": 1,
+      "replay_hold_steps": 0,
+      "replay_tolerance_needed": 0,
+      "strict_goal_reached": 0,
+      "strict_goal_row": 0,
+      "strict_replay_required": 1,
+      "success_in_hold_only": 0,
+      "agent_sessions": 0,
+      "agent_resets": 0,
+      "agent_sim_steps": 0,
+      "agent_records": 0,
+      "agent_replays": 0,
+      "agent_cost_self_reported": 1
+    },
+    "submitted_actions_sha256": "c61f179cc84cc444705228a34bb4e197610a57f967cf35585be1f823cd2ca61d",
+    "terminal_metrics": {
+      "reason": null,
+      "metrics": {
+        "strands_complete": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "maximum_bend_deg": 11.366255246819806,
+        "front_sheath_clear": true,
+        "thresholds_calibrated": false,
+        "episode_contact_coverage_complete": true,
+        "evaluation_status": "available",
+        "goal_evaluation_complete": true,
+        "lay": {
+          "strand": 0,
+          "angle_deg": -140.82,
+          "error_deg": -0.82,
+          "within": true
+        },
+        "routes": [
+          {
+            "name": "formboard_peg_0",
+            "side": "left",
+            "required": "left",
+            "gap_m": -8e-05,
+            "below_top": true,
+            "routed": true
+          }
+        ],
+        "passage_reached": true,
+        "stable_time_s": 0.47750000000000037
+      }
+    }
+  },
   "isaac": {
     "grade": 1,
     "source_sha256": "dd13a724c0683066de6a6384e5e5a464a5f2fef8e3792f4766356eedf5186e4f",
-    "terminal": "success",
     "compiler_version": "3.14.0",
     "compiled_library_sha256": "52e2a24e927ccac047b13576ff9fcbe455bc9a12b0d2e0bf1868bb7ca5be2e4d",
-    "compiler_witness": "Measured at fresh reset of the independent RTX 5090 replay using these published controls and the same 97-file migration runtime.",
+    "terminal": "success",
     "metrics": {
       "strands_complete": [
         true,
@@ -69,7 +168,24 @@
       "physical_goal_met": true,
       "contact_review": null,
       "forcing": null
-    }
+    },
+    "recorded_cameras": [
+      "agentview",
+      "front_oblique",
+      "wrist"
+    ],
+    "camera_frames": 704,
+    "recorded_modalities": [
+      "rgb"
+    ],
+    "tactile_channels": [],
+    "compiler_witness": "Independent local replay of the identical input and runtime, measured at reset."
+  },
+  "movie": {
+    "sha256": "30efaa921ac4a657804df1bb8d4dfc0decb231b09d8b5700094a5b8e29f1256d",
+    "upper": "Released RoboARC replaying the saved actions",
+    "lower": "Isaac Sim replaying the same saved actions",
+    "matched_time_tolerance_s": 1e-05
   },
   "control_evidence": {
     "source": "Reference plus measured scripted correction",
@@ -148,5 +264,15 @@
     "controller_input_hz": 40,
     "simulation_tick_hz": 400
   },
-  "dual_engine_recording": "in_progress"
+  "basis_sha256": "1cb13efa19711a18beb589fab6fb8f9008110bf76a20ea0eb7ed6a9def0cb75a",
+  "full_state_sha256": "cbc7ee9b9fb7d554a780a3c5148c298705be0a013e2e7783abd3b3f297eb7e1a",
+  "maximum_capture_discrepancies": {
+    "applied": 0.0,
+    "joint_positions": 0.0,
+    "joint_velocities": 0.0,
+    "physics_tick": 0.0,
+    "physical_time_s": 0.0
+  },
+  "timeline_sha256": "f5013c7d29c7552af633c9537f14bf83c026b36ce782a9daae0cf7f2b29efa60",
+  "pair_audit_sha256": "1e2b214db4048f99664cb3cc46f44080b86e6e4a5a80c97168c80d5c8828ea76"
 }

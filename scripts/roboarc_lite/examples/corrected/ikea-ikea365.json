@@ -2,19 +2,60 @@
   "task": "ikea-ikea365",
   "method": "astra_reference",
   "author": "GPT-6.2 Astra Extra High",
-  "description": "Astra 沿用官轨前 34,400 行，依次装好支架与螺钉，放碗并撤手。连续初态运行完成七项操作，两个原判时刻均松手、静稳并通过 2 N 加载。",
+  "description": "Astra 根据实测卡扣和承载状态修正官方参考轨迹，先后装配七处，撤手并保持一秒。",
   "seed": 0,
   "grade": 1,
   "actions_sha256": "b3605e0b432bd5d18dec0cc0f3a308a4c2dbc00d336d3ed110cfdfd1198fa05b",
   "input_rows": 163289,
   "executed_rows": 163289,
   "control_columns": 16,
-  "basis_sha256": "81781f77b2deb2a93bc726dfd45a0b342e0c3374ba885716fe898d2e6ddf1281",
   "unchanged_prefix_rows": 34400,
   "changed_or_appended_rows_executed": 128889,
   "sim_time_s": 409.2225000060311,
   "native_grade": 0,
+  "paired_frames": 749,
+  "full_frames": 749,
+  "max_abs_clock_error_s": 6.03108674113173e-09,
   "actions_file": "ikea-ikea365.npz",
+  "movie_file": "ikea-ikea365.mp4",
+  "success_criterion": "Unmodified task grader on a fresh seed-zero Isaac Sim episode",
+  "controller_basis": {
+    "archive_sha256": "81781f77b2deb2a93bc726dfd45a0b342e0c3374ba885716fe898d2e6ddf1281",
+    "source": "released privileged reference"
+  },
+  "native": {
+    "grade": 0,
+    "source_revision": null,
+    "verifier_sha256": "e2386cfb5fcdfebc048a3b8bbdc91a624a4dccf738d2fc99f4c5e3d210322492",
+    "reward": {
+      "success": 0,
+      "all_success": 0,
+      "deterministic": 1,
+      "goal_at_end": 0,
+      "released_at_end": 1,
+      "at_rest_at_end": 1,
+      "goal_after_settle": 0,
+      "released_after_settle": 1,
+      "at_rest_after_settle": 1,
+      "sim_breakdown": 0,
+      "max_part_depth_mm": 0.734,
+      "settle_s": 1.0,
+      "instance_ok": 1,
+      "instance_exact": 1,
+      "runtime_binding_ok": 1,
+      "n_actions": 163289,
+      "sim_steps": 653156,
+      "sim_time_s": 408.2225000060093,
+      "replays": 2,
+      "replay_wall_s": 128.7,
+      "video_rendered": 1,
+      "grader_error": 0,
+      "infra_error": 0
+    },
+    "submitted_actions_sha256": "b3605e0b432bd5d18dec0cc0f3a308a4c2dbc00d336d3ed110cfdfd1198fa05b",
+    "source_image": "ghcr.io/mll-lab-nu/roboarc-ikea@sha256:2c56d9226aaf97a325b610d464a1cd81e87db1a6285e923539397f493e21136b",
+    "home_sha256": "4e9e040022202b3e368d3f36c7f1ac64121cbd21f0345ed82f76f4f674b1483b"
+  },
   "isaac": {
     "grade": 1,
     "source_sha256": "22d4d8b3c63328acf825c3efd27dbe3a62d5c103e766d3e82d9a16b4d1de62e4",
@@ -198,7 +239,7 @@
           }
         },
         "sim_time_s": 408.2225000060093,
-        "rows": 162889,
+        "rows": 163289,
         "total_control_ticks": 163289,
         "physics_steps": 653156
       },
@@ -378,15 +419,33 @@
           }
         },
         "sim_time_s": 409.2225000060311,
-        "rows": 162889,
+        "rows": 163289,
         "total_control_ticks": 163689,
         "physics_steps": 654756
       }
-    }
+    },
+    "recorded_cameras": [
+      "assembly"
+    ],
+    "camera_frames": 749,
+    "recorded_modalities": [
+      "rgb"
+    ],
+    "tactile_channels": [],
+    "settled_control_ticks": 400
   },
-  "controller_status_counter_offset_rows": 400,
+  "movie": {
+    "sha256": "7cc98c101e6aba76f0dba22369e4e8eac7045648309c67e0e43826a4a08c7935",
+    "upper": "Released RoboARC replaying the saved actions",
+    "lower": "Isaac Sim replaying the same saved actions",
+    "matched_time_tolerance_s": 1e-05
+  },
   "physical_final_rows": {
     "end": 163289,
     "settled": 163689
-  }
+  },
+  "controller_status_counter_offset_rows": 400,
+  "basis_sha256": "81781f77b2deb2a93bc726dfd45a0b342e0c3374ba885716fe898d2e6ddf1281",
+  "timeline_sha256": "06aebee64ca806296d96104cc71970181fe79fd6886c4e7041b4337ae9459af4",
+  "pair_audit_sha256": "ab3ed82fa63ca36020d3b9b1215272ffba73b8b9219b25ffc77edf14862c1f1a"
 }

@@ -9,10 +9,10 @@ Each episode starts at the released seed-zero home state and runs until the orig
 | Blanket Fold 04 | Scripted material-point corrections | 5,680 | Exhausted at 9,064 (grade 0) | 8,907 | [Controls](blanket-fold-04.npz) · [Grade and runtime](blanket-fold-04.json) · [Dual-engine recording](blanket-fold-04.mp4) · [Physical measurements](blanket-fold-04-physics.json) |
 | Cast Keyhole 03 | GPT-6.2 Astra Extra High | 12,202 | 12,202 | 12,421 | [Movie](cast-keyhole-03.mp4) · [Controls](cast-keyhole-03.npz) · [Grade and runtime](cast-keyhole-03.json) |
 | Cast Keyhole 05 | Scripted right-gripper release | 14,587 | 14,587 | 14,741 | [Movie](cast-keyhole-05.mp4) · [Controls](cast-keyhole-05.npz) · [Grade and runtime](cast-keyhole-05.json) |
-| Fiber Bundling 09 | Scripted ring and sheath alignment from measured fiber geometry | 8,604 | Verification in progress | 14,756 | [Controls](fiber-bundling-09.npz) · [Grader, action ledger and runtime](fiber-bundling-09.json) |
+| Fiber Bundling 09 | Scripted ring and sheath alignment from measured fiber geometry | 8,604 | Exhausted at 14,756 (grade 0) | 14,756 | [Dual-engine recording](fiber-bundling-09.mp4) · [Controls](fiber-bundling-09.npz) · [Grader, action ledger and runtime](fiber-bundling-09.json) |
 | Fiber Bundling 09 (frozen input) | Scripted ring and sheath alignment | 8,604 | 14,719 | 14,717 | [Dual-engine recording](fiber-bundling-09-frozen.mp4) · [Controls](fiber-bundling-09-frozen.npz) · [Original graders and physics](fiber-bundling-09-frozen.json) |
 | Hedgehog in Cage 07 | Scripted hold | 7,224 | 7,224 | 7,242 | [Movie](hedgehog-in-cage-07.mp4) · [Controls](hedgehog-in-cage-07.npz) · [Grade and runtime](hedgehog-in-cage-07.json) |
-| IKEA 365+ | GPT-6.2 Astra Extra High | 34,400 | Exhausted at 163,289 (grade 0) | 163,289 + 400 held controls | [Controls](ikea-ikea365.npz) · [Original endpoint and support checks](ikea-ikea365.json) |
+| IKEA 365+ | GPT-6.2 Astra Extra High | 34,400 | Exhausted at 163,289 (grade 0) | 163,289 + 400 held controls | [Dual-engine recording](ikea-ikea365.mp4) · [Controls](ikea-ikea365.npz) · [Original endpoint and support checks](ikea-ikea365.json) |
 | IKEA 365+ (shorter episode) | GPT-6.2 Astra Extra High | 34,400 | Exhausted at 140,405 (grade 0) | 140,405 + 400 held controls | [Dual-engine recording](ikea-ikea365-140405.mp4) · [Controls](ikea-ikea365-140405.npz) · [Both grades and support loads](ikea-ikea365-140405.json) |
 | Knot Untying 05 | Scripted wrist correction | 2,040 | 2,391 | 2,596 | [Movie](knot-untying-05.mp4) · [Controls](knot-untying-05.npz) · [Grade and runtime](knot-untying-05.json) |
 
@@ -45,7 +45,11 @@ bash scripts/robodojo.sh roboarc-lite replay-example --task "$task" \
   --out "$RUNS/isaac-$task-corrected" --gpu 0
 ```
 
-Use `--task fiber-bundling-09 --variant frozen` to reproduce the 14,885-row submission. The released simulator passed twice at row 14,719. Its telemetry recorded four forcing events and zero review events. Isaac passed at row 14,717 with a maximum strand bend of 22.394°. The film covers 701 matched instants and preserves the two distinct terminal frames.
+Use `--task fiber-bundling-09 --variant frozen` to reproduce the 14,885-row submission. This is the example that passes both engines. The released simulator passed twice at row 14,719. Its telemetry recorded four forcing events and zero review events. Isaac passed at row 14,717 with a maximum strand bend of 22.394°. The film covers 701 matched instants and preserves the two distinct terminal frames.
+
+The default Fiber Bundling 09 replay captures 704 images per camera. Isaac passed on the last submitted row. On the same controls all native geometric checks passed, including the 11.366° maximum bend. The native stability clock reached 0.4775 s, nine physics ticks short of its 0.500 s threshold. The default film retains 703 matching instants and the two terminal observations. [Default input and both terminal grades](fiber-bundling-09.json)
+
+On the default IKEA 365+ episode, both public Isaac runs produced identical positions, velocities and applied controls at all 163,690 boundaries. The native verifier completed two of seven operations in two fresh runs. The dual-engine film covers 749 matching instants from reset through 409.2225 s. [Main recording](ikea-ikea365.mp4)
 
 Use `--task ikea-ikea365 --variant 140405` in the replay example command for the shorter IKEA 365+ episode. Its two independent Isaac runs produced identical complete position, velocity and applied-control histories. The released simulator accepted the first two assembly operations. Isaac accepted all seven at the end of the actions and after the one-second hold. The film covers all 750 instants from reset through the hold.
 
