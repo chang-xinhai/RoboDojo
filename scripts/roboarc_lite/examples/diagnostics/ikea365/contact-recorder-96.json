@@ -1,0 +1,135 @@
+{
+  "task": "roboarc-ikea-ikea365-i00",
+  "input_sha256": "eda3a47fe4f79c979ca1048f08104e7857226c3e53c9e943ca7c34bf7ce9fa45",
+  "controls": 96,
+  "physics_steps": 384,
+  "physical_clock_s": 0.23999999999999763,
+  "whole_episode": false,
+  "seed": 0,
+  "compiled_home_sha256": "4e9e040022202b3e368d3f36c7f1ac64121cbd21f0345ed82f76f4f674b1483b",
+  "state_files": {
+    "qpos": {
+      "shape": [
+        97,
+        53
+      ],
+      "sha256": "7b78056e964ba1b4c02e818d7926ea526fed3a79c0ab20b2f23569fbbde3cf8d"
+    },
+    "qvel": {
+      "shape": [
+        97,
+        48
+      ],
+      "sha256": "e93c171d863330bde97d9a20e7a9fac799945ccd4425d16958bac3a4bfe06d10"
+    },
+    "applied": {
+      "shape": [
+        97,
+        16
+      ],
+      "sha256": "14b2263c8fd7efab5836886faa2b44c9d9b8e4a74eaff6f7c4ab18117f6c83d8"
+    }
+  },
+  "matching_sensor_datasets": {
+    "solver_contacts.h5": {
+      "clock": {
+        "shape": [
+          384,
+          4
+        ],
+        "dtype": "uint32"
+      },
+      "friction": {
+        "shape": [
+          226944,
+          6
+        ],
+        "dtype": "float64"
+      },
+      "hand_link_world_wrench": {
+        "shape": [
+          384,
+          4,
+          6
+        ],
+        "dtype": "float64"
+      },
+      "hand_world_wrench": {
+        "shape": [
+          384,
+          2,
+          6
+        ],
+        "dtype": "float64"
+      },
+      "headers": {
+        "shape": [
+          114816,
+          3
+        ],
+        "dtype": "uint32"
+      },
+      "normals": {
+        "shape": [
+          414720,
+          9
+        ],
+        "dtype": "float64"
+      },
+      "pair_paths": {
+        "shape": [
+          299,
+          4
+        ],
+        "dtype": "object"
+      },
+      "path_map_json": {
+        "shape": [],
+        "dtype": "object"
+      },
+      "sim_time_s": {
+        "shape": [
+          384
+        ],
+        "dtype": "float64"
+      }
+    },
+    "camera_axial_depth.h5": {
+      "assembly": {
+        "shape": [
+          2,
+          288,
+          512
+        ],
+        "dtype": "float32"
+      },
+      "control_step": {
+        "shape": [
+          2
+        ],
+        "dtype": "int64"
+      },
+      "frame": {
+        "shape": [
+          2
+        ],
+        "dtype": "int64"
+      },
+      "physics_step": {
+        "shape": [
+          2
+        ],
+        "dtype": "int64"
+      },
+      "sim_time_s": {
+        "shape": [
+          2
+        ],
+        "dtype": "float64"
+      }
+    }
+  },
+  "matching_frame_timeline_sha256": "492893d85ddc0d197d609c830e0ac851b434a6ee7947ce270ed0b3c89f256fe5",
+  "sensor_source": "Two independent runs from published home. One reads Python-bound per-contact objects, the other copies the same public PhysX SDK full-contact callback in a C++ observer. No physics settings changed.",
+  "timing_note": "Python was profiled in the 96-row run. Use the uninstrumented full-run first 3,000 timed rows for throughput comparisons."
+}

@@ -1,0 +1,26 @@
+{
+  "input_sha256": "eda3a47fe4f79c979ca1048f08104e7857226c3e53c9e943ca7c34bf7ce9fa45",
+  "controls": 4000,
+  "solver_steps": 16000,
+  "normal_records": 17550096,
+  "friction_records": 9557333,
+  "header_records": 4846165,
+  "distinct_pairs_in_original_table": 307,
+  "depth_frames_at_matching_clock": null,
+  "depth_source": "Independent completed depth-only run from published reset. All 4,001 state boundaries match. The completed 96-control runs also matched pixelwise. Full-capture pixel comparison through 4,000 is written after the standalone full-depth file closes.",
+  "prefix_sha256": {
+    "clock": "c54b200923cda4cf7c5bd37646fe57e416cf355c226d74348fd11a67ae9a4fee",
+    "sim_time_s": "c0a845852ce63343f7c5e2fd2d67fd0aba726fe421d38294775561f8b26095be",
+    "headers": "d228024f9d48902920289c2a01fbb15436f09e00df7789f4bc8c68c1c75d6723",
+    "normals": "5d36f416fb51035bdeaffb0fe55a8284139dc28cb3ec5963dc584857ea858b3c",
+    "friction": "5f6637faf35d931567a1b261dc4badf600beeaf8820b3c45ae1d8cc30577004c",
+    "hand_link_world_wrench": "2ace45338fe5dc37f0015e0fb60055e0ec9ed3388b34fa0841f31ad30ed3144b",
+    "hand_world_wrench": "bdbff60222f6d65523c597fbf0b4813824cfff4c547dac86920b3552d1f4a109",
+    "qpos": "56d58e1719ff71af4c6658bb4d30e8fe6636bee9934a94c32705163e3c879f18",
+    "qvel": "9d0a5aa658a58f9bbff93a6fd0183992d11bf860d26edf2d69e5c416d46931c2",
+    "applied": "a00fdbbcdc8f55e4ca45292a8aa4a4e34e0fb8101e0004d141be42c9d7ca4ac2"
+  },
+  "python_observer_retired_at_partial_file": true,
+  "excluded_tail": "The Python observer was stopped after its last committed progress at control 4,000. The final partial HDF5 chunks beyond this certified boundary contain invalid values and are excluded. Its incomplete depth file was replaced for comparison by a separate completed depth-only run of 4,000 controls. The completed independent 96-control comparison checks every channel through close.",
+  "scope": "Committed sensor blocks in the partial Python observer, compared with the same immutable early blocks of the independent C++ observer. Both started from published home. The C++ run continues past this interval."
+}
