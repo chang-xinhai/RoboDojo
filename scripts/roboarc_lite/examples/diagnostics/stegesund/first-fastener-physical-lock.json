@@ -1,0 +1,345 @@
+{
+  "task": "ikea-stegesund",
+  "whole_task_verified": false,
+  "scope": "Physical first-fastener event and frozen repeat from a measured target checkpoint.",
+  "original": {
+    "method": "Astra + reference",
+    "model": "GPT-6.2 Astra Extra High",
+    "session": "01a23c99-12f8-7a72-a38e-7d0b2aec7610",
+    "physical_row": 169158,
+    "submitted_rows": 169158,
+    "physics_steps": 676632,
+    "time_s": 422.89500000632955,
+    "state_file": "prop-key-free-167984/physical-end.pkl",
+    "state_sha256": "5a64640d085a34435e41d55d5298f3d715e645e6c469603c7f189ba3175a1bba",
+    "lineage_file": "first-lock-169158/trajectory.npz",
+    "lineage_sha256": "f7b22be86e8dc742ceb0f253e2bb391db06c5904f4e4b63a8b768e50579753e2",
+    "lineage_scope": "Released-home action lineage, including the recorded approach restores and the discoverer restores at 164184 and 167984. Independent fixed continuing replay from 127500 running separately.",
+    "original_events": [
+      {
+        "time": 422.89500000632955,
+        "fastener": "bolt_1",
+        "host": "shelf",
+        "clamped": [
+          "half_A"
+        ]
+      }
+    ],
+    "mech": {
+      "bolt_1": {
+        "armed": true,
+        "welded": true
+      },
+      "bolt_2": {
+        "armed": false,
+        "welded": false
+      },
+      "bolt_3": {
+        "armed": false,
+        "welded": false
+      },
+      "bolt_4": {
+        "armed": false,
+        "welded": false
+      }
+    },
+    "active_equalities": {
+      "left/finger_coupling": true,
+      "right/finger_coupling": true,
+      "seat__bolt_1": true,
+      "seat__bolt_1__half_A": true,
+      "seat__bolt_2": false,
+      "seat__bolt_2__half_A": false,
+      "seat__bolt_3": false,
+      "seat__bolt_3__half_B": false,
+      "seat__bolt_4": false,
+      "seat__bolt_4__half_B": false
+    },
+    "last_substep": [
+      676632.0,
+      6.147756902235424e-05,
+      0.04068020960761837,
+      1.0,
+      81.0,
+      1.0
+    ],
+    "first_of_last_original_quiet": [
+      676552.0,
+      9.548208845045917e-05,
+      0.03901038517571771,
+      1.0,
+      1.0,
+      0.0
+    ],
+    "head_geoms_actual_contact": [
+      [
+        [
+          "bolt_1/g000",
+          "half_A/g017"
+        ],
+        0.060336233689523976,
+        [
+          -0.0016230416399872869,
+          -0.0015879539433103047
+        ]
+      ]
+    ],
+    "socket_sum_contact_force_N": 4.9510601718535385,
+    "right_pad_tool_contact_N": [
+      0.0,
+      0.0
+    ],
+    "grip_targets": [
+      131.14285714285714,
+      255.0
+    ],
+    "tool_tip_bolt_frame_mm": [
+      0.06617084505092101,
+      0.03760325302568216,
+      3.932434624821134
+    ],
+    "screw_outward_axis_world": [
+      0.004198597975883012,
+      -0.9999479661281275,
+      -0.009297139950405653
+    ],
+    "screw_outward_axis_shelf": [
+      -0.999954944989771,
+      -0.009291247993547526,
+      -0.001944402536992005
+    ],
+    "screw_shelf_mm": [
+      -141.2883334375807,
+      76.7050813420877,
+      64.93906858193976
+    ],
+    "board_relative_shelf_mm": [
+      0.6857784517543849,
+      0.13770938395178858,
+      2.1431296307856593
+    ],
+    "board_relative_rotvec_deg": [
+      0.1627031829651749,
+      -1.0637699318116551,
+      -0.001014626534394876
+    ],
+    "shelf_height_mm": 84.85780656337738,
+    "shelf_tilt_deg": 0.16253719209237713,
+    "net_twist_report": "full-turn-and-extract/progress.jsonl",
+    "consecutive_eligible_substeps": 81,
+    "first_to_latch_elapsed_s": 0.05,
+    "original_assembled_report": {
+      "half_B": {
+        "pos_mm": 0.504,
+        "rot_deg": 0.062,
+        "ok": true
+      },
+      "shelf": {
+        "pos_mm": 2.254,
+        "rot_deg": 1.076,
+        "ok": false
+      },
+      "rod": {
+        "pos_mm": 1073.968,
+        "rot_deg": 90.002,
+        "ok": false
+      },
+      "bolt_1": {
+        "axial_mm": 0.595,
+        "lateral_mm": 0.301,
+        "tilt_deg": 0.544,
+        "ok": true
+      },
+      "bolt_2": {
+        "axial_mm": -322.505,
+        "lateral_mm": 261.515,
+        "tilt_deg": 90.0,
+        "ok": false
+      },
+      "bolt_3": {
+        "axial_mm": 40.934,
+        "lateral_mm": 278.547,
+        "tilt_deg": 90.0,
+        "ok": false
+      },
+      "bolt_4": {
+        "axial_mm": 40.75,
+        "lateral_mm": 201.517,
+        "tilt_deg": 90.0,
+        "ok": false
+      },
+      "stand_upright_tilt_deg": 90.0,
+      "all_ok": false
+    },
+    "scope": "Physically assembled and genuinely locked first screw with real half_A contact. Shelf assembly position/rotation fail the published tolerance at this weld; this is an atomic terminal skill."
+  },
+  "fit": {
+    "half_B": {
+      "pos_mm": 0.504,
+      "rot_deg": 0.062,
+      "ok": true
+    },
+    "shelf": {
+      "pos_mm": 2.254,
+      "rot_deg": 1.076,
+      "ok": false
+    },
+    "rod": {
+      "pos_mm": 1073.968,
+      "rot_deg": 90.002,
+      "ok": false
+    },
+    "bolt_1": {
+      "axial_mm": 0.595,
+      "lateral_mm": 0.301,
+      "tilt_deg": 0.544,
+      "ok": true
+    },
+    "bolt_2": {
+      "axial_mm": -322.505,
+      "lateral_mm": 261.515,
+      "tilt_deg": 90.0,
+      "ok": false
+    },
+    "bolt_3": {
+      "axial_mm": 40.934,
+      "lateral_mm": 278.547,
+      "tilt_deg": 90.0,
+      "ok": false
+    },
+    "bolt_4": {
+      "axial_mm": 40.75,
+      "lateral_mm": 201.517,
+      "tilt_deg": 90.0,
+      "ok": false
+    },
+    "stand_upright_tilt_deg": 90.0,
+    "all_ok": false
+  },
+  "independent_terminal_replay": {
+    "initial_row": 167984,
+    "physical_end": 169158,
+    "source_state": "ab095b2037684028b51bc0615bb6c8d150de6588a68bb30830faf8b9dde5b91f",
+    "fixed_requests": "8e271d52537236d500a74b86d83e744dcb9b50aae6de00330418e4cd27bf4e1e",
+    "result.json": [
+      "6c530b7fa340741deb66128b8d76eb03550ab535b471c9c16370644c4c5aa6c1",
+      "e5a409076c0cd68466db563e2b6c86b0b35936c3120ef036a0eaf98feaefa416"
+    ],
+    "physical-end.pkl": [
+      "5a64640d085a34435e41d55d5298f3d715e645e6c469603c7f189ba3175a1bba",
+      "5a64640d085a34435e41d55d5298f3d715e645e6c469603c7f189ba3175a1bba"
+    ],
+    "measured.npz": [
+      "8304cf2549501c06d8f355a2efef744eaf3550e88e2c58588ba3e814e3251fef",
+      "8304cf2549501c06d8f355a2efef744eaf3550e88e2c58588ba3e814e3251fef"
+    ],
+    "requests": {
+      "shape": [
+        1174,
+        16
+      ],
+      "array_equal": true,
+      "max_abs": 0.0
+    },
+    "substeps": {
+      "shape": [
+        4696,
+        6
+      ],
+      "array_equal": true,
+      "max_abs": 0.0
+    },
+    "original_events": [
+      [
+        {
+          "time": 422.89500000632955,
+          "fastener": "bolt_1",
+          "host": "shelf",
+          "clamped": [
+            "half_A"
+          ]
+        }
+      ],
+      [
+        {
+          "time": 422.89500000632955,
+          "fastener": "bolt_1",
+          "host": "shelf",
+          "clamped": [
+            "half_A"
+          ]
+        }
+      ]
+    ]
+  },
+  "earlier_start": {
+    "mode": "hold",
+    "options": {
+      "name": "fixed-first-lock-from-164184",
+      "row": 0,
+      "mode": "hold",
+      "rows": 3500,
+      "target": "/tmp/astra-steg-thread-dec04/full-turn-and-extract/physical-164184.pkl",
+      "requests": "/tmp/astra-steg-thread-dec04/first-lock-169158/input-from-164184.npz",
+      "feed_mm": 0.2,
+      "unwind": 0.032,
+      "preload_mm": 0.15,
+      "pull_rate_mm": 0.008,
+      "wait": 400,
+      "left_controls": null,
+      "scale_left": 1.0,
+      "travel_mm": 0.25,
+      "rate_um": 0.15,
+      "jaw_delta": 0.0,
+      "key_support_N": 0.0
+    },
+    "source": "target checkpoint from genuinely executed Isaac approach",
+    "input_checkpoint": "/tmp/astra-steg-thread-dec04/full-turn-and-extract/physical-164184.pkl",
+    "input_checkpoint_sha": "c702d0cf19fe63edcc35fba2c3aeca5d0a0783a4cba1bb29a4396c9d8719c92d",
+    "initial_row": 164184,
+    "reference_row": 0,
+    "fixed_requests": {
+      "path": "/tmp/astra-steg-thread-dec04/first-lock-169158/input-from-164184.npz",
+      "sha256": "1d79e193aa7b30b93cf37718d1b0218f2b14b637a0d817022bfe0a383b42d59e"
+    },
+    "initial_fastener": [
+      "bolt_1",
+      true,
+      false,
+      null
+    ],
+    "physical_end": 169158,
+    "status": {
+      "bolt_1": {
+        "armed": true,
+        "welded": false
+      },
+      "bolt_2": {
+        "armed": false,
+        "welded": false
+      },
+      "bolt_3": {
+        "armed": false,
+        "welded": false
+      },
+      "bolt_4": {
+        "armed": false,
+        "welded": false
+      }
+    },
+    "events": [],
+    "max_eligible_substeps": 1,
+    "head_contact_substeps": 18018,
+    "total_substeps": 19896,
+    "last_substep": [
+      676632.0,
+      0.00021757657588476016,
+      0.02861628204409313,
+      1.0,
+      0.0,
+      0.0
+    ]
+  },
+  "packet": "first-fastener-replay.zip",
+  "sha256": "ecad2c9ed3ef24bade5225af803a231b1c342327f35e2de27dfdeac51c485587"
+}

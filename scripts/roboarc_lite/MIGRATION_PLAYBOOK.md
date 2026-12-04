@@ -190,3 +190,7 @@ Bed Bolt 03 的钥匙静置在两处支承上，两处载荷的转矩会抵消�
 - 螺纹中途需要换腕时，记录开爪、载荷归零、重新双垫承载的完整过程。SVALLET 把右手与灯泡的相对姿态对齐至原生握点后，在原碰撞形状上继续拧到累计 6.328 圈。[换腕后的角位移与指垫力](examples/diagnostics/svallet/regrip-and-continue.png)
 - IKEA 家具在第一颗锁住后，后续抓取仍依赖家具在桌面上的绝对位置。KYRRE 实际搬回工作区，保留了两个已激活的原版约束，撤手后桌面承力 14.48 N。存档含每段的起点与控制散列。[放回桌面时的完整原判](examples/diagnostics/kyrre/recentered-seat.json)
 - 将卸载动作接回上一步连续执行，核对零件松手后的位置和角度。STEGESUND 的同一组 9,900 行横杆动作在实测夹持存档上通过，但从上一步连续取杆再回放，静置末角差为 2.218°。两个实验在夹持边界的关节位置、速度和实际控制完全相同。[三种放杆方式的分段原判](examples/diagnostics/stegesund/rod-placement.json)
+
+- 对会冻结当前相对位姿的装配件，在触发焊接当步同时运行原版装配几何检查。STEGESUND 的首栓在真实木面承压并锁住时，栓自身合格，层板仍偏出 2.254 mm。冻结控制从最后一次恢复点可逐子步复现；把起点提前后要重新验收。[首栓状态和实测接触面](examples/diagnostics/stegesund/first-fastener-physical-lock.json)
+- 放杆之前保留实际取杆过程。在连续取杆形成的握姿上闭环调整下放、调平和张爪，随后从同一直立起点再执行冻结的动作。两次 Isaac 的终态散列一致。[原版与 Isaac 的 371 对同步画面](examples/diagnostics/stegesund/rod-placement-paired.mp4)
+- 比较螺距时，取相同回腕相位且夹指已经卸载的样本。KYRRE 的六个样本中座板净支撑为 0.059–0.148 N，拟合获得 0.565 mm/圈。另一次从发布初态执行 136,780 行拼接输入，只锁住第一条腿。[六个样本与从家位复验的原判](examples/diagnostics/kyrre/second-thread-pitch.json)

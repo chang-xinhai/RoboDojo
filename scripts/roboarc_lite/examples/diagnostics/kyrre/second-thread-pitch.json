@@ -1,0 +1,211 @@
+{
+  "task": "ikea-kyrre",
+  "whole_task_verified": false,
+  "continuous_home": {
+    "from_home": true,
+    "seed": 0,
+    "input_sha256": "377798bf25fbe16a226990fcdd0c963027c2fb0c95dabd850c3ea9a4db94fe66",
+    "rows": 136780,
+    "events": {
+      "s1-leg-1": 6708
+    },
+    "original": {
+      "goal": false,
+      "success": false,
+      "terminal": {
+        "released": false,
+        "robot_part_contacts": [
+          [
+            "right_left_finger",
+            "hex_key"
+          ],
+          [
+            "right_right_finger",
+            "hex_key"
+          ]
+        ],
+        "at_rest": false,
+        "max_part_speed_m_s": 0.04012912445390645,
+        "max_part_angular_rad_s": 0.42046741506779584,
+        "fastest_part": "hex_key",
+        "breakdown": null,
+        "max_part_depth_mm": 4.823
+      },
+      "report": {
+        "failures": [],
+        "welds": {
+          "s1-leg-1": true,
+          "s1-screw-1-1": false,
+          "s1-screw-1-2": false,
+          "s1-leg-2": false,
+          "s1-screw-2-1": false,
+          "s1-screw-2-2": false,
+          "s1-leg-3": false,
+          "s1-screw-3-1": false,
+          "s1-screw-3-2": false
+        },
+        "welds_engaged": 1,
+        "operations": {
+          "s1-leg-1": {
+            "gap_m": 0.0001497994302110884,
+            "lateral_m": 0.0009101266225243262,
+            "axis_deg": 0.08367001406948943,
+            "passed": false
+          },
+          "s1-screw-1-1": {
+            "gap_m": 0.0008435010844341474,
+            "lateral_m": 0.005748604232841804,
+            "axis_deg": 6.839809093141264,
+            "passed": false
+          },
+          "s1-screw-1-2": {
+            "gap_m": -0.04125695042683462,
+            "lateral_m": 0.2068749749232963,
+            "axis_deg": 79.58368301721718,
+            "passed": false
+          },
+          "s1-leg-2": {
+            "gap_m": -0.04999726342700717,
+            "lateral_m": 0.6078780095318587,
+            "axis_deg": 0.00037416429144261886,
+            "passed": false
+          },
+          "s1-screw-2-1": {
+            "gap_m": -0.04127272564254538,
+            "lateral_m": 0.11866536796282266,
+            "axis_deg": 79.54499614057075,
+            "passed": false
+          },
+          "s1-screw-2-2": {
+            "gap_m": -0.04125235107608171,
+            "lateral_m": 0.18534213285083875,
+            "axis_deg": 79.60511021400406,
+            "passed": false
+          },
+          "s1-leg-3": {
+            "gap_m": -0.04999691690232074,
+            "lateral_m": 0.6679740098704635,
+            "axis_deg": 0.00037535855171009065,
+            "passed": false
+          },
+          "s1-screw-3-1": {
+            "gap_m": -0.018000341338820502,
+            "lateral_m": 0.13545763349529982,
+            "axis_deg": 179.99960418773836,
+            "passed": false
+          },
+          "s1-screw-3-2": {
+            "gap_m": -0.04127555759782308,
+            "lateral_m": 0.3411584212040736,
+            "axis_deg": 79.53916729366988,
+            "passed": false
+          }
+        },
+        "heads": [],
+        "max_relative_drift_m": 0.0,
+        "max_relative_angle_deg": 0.0,
+        "all_welds": false,
+        "operations_ok": false,
+        "heads_ok": false,
+        "rigid": false,
+        "released": true,
+        "instant_ok": false,
+        "hold_s": 0.0,
+        "success": false,
+        "mechanism": {
+          "metrics": {
+            "s1-leg-1": {
+              "gap_m": 0.00015854976876433565,
+              "lateral_m": 0.0007235706381102655,
+              "axis_deg": 0.09851449952482082,
+              "fd_speed_m_s": 0.0002467196551137157,
+              "travel_m": 0.08452216675002057,
+              "turns": 0.008724027402734844,
+              "jaw_peak_m": 0.0,
+              "jaw_m": 0.0,
+              "counterpart_contact_N": 1.6658843912996701,
+              "dependencies_ok": true,
+              "dwell_s": 0.15000000000000008
+            },
+            "s1-screw-1-1": {
+              "gap_m": 0.0008435010844341474,
+              "lateral_m": 0.005748604232841804,
+              "axis_deg": 6.839809093141264,
+              "fd_speed_m_s": 0.00010848209096909342,
+              "travel_m": 0.07765048118886159,
+              "turns": 5.725903612512727,
+              "jaw_peak_m": 0.0,
+              "jaw_m": 0.0,
+              "counterpart_contact_N": null,
+              "dependencies_ok": true,
+              "dwell_s": 0.0
+            }
+          },
+          "engaged_at": {
+            "s1-leg-1": 16.76999999999381
+          }
+        }
+      },
+      "sim_time_s": 341.9500000045627,
+      "rows": 136780,
+      "total_control_ticks": 136780,
+      "physics_steps": 547120
+    }
+  },
+  "staged_releases": {
+    "rows": [
+      239352,
+      240560,
+      241772,
+      242980,
+      244188,
+      245400
+    ],
+    "turns": [
+      2.4810323106724463,
+      2.5241531932597145,
+      2.5574304892982695,
+      2.6046831835527513,
+      2.6242791956923233,
+      2.6686795881712446
+    ],
+    "gap_mm": [
+      4.28147105474307,
+      4.274275236343211,
+      4.2487838792703885,
+      4.222185242014842,
+      4.195924951108191,
+      4.186737095103181
+    ],
+    "fit_pitch_mm_per_turn": 0.5645679968754205,
+    "r2": 0.9584110235233025,
+    "tilt_deg": [
+      0.33112436003427953,
+      0.33867579365779676,
+      0.30290548943161427,
+      0.3431353849942139,
+      0.17405189625243675,
+      0.34130122016002423
+    ],
+    "net_seat_axial_N": [
+      0.13713482543612351,
+      0.1433081367642912,
+      0.12778245116859052,
+      0.12709808622198723,
+      0.058807685681209004,
+      0.14750396785771033
+    ]
+  },
+  "staged_controller": {
+    "row": 263500,
+    "gap_mm": 3.391582,
+    "lateral_mm": 0.049485,
+    "tilt_deg": 0.054448,
+    "turns": 3.223504,
+    "support_N": 0.147263,
+    "trajectory_sha256": "520276d8afdd75acf2b0712776ccf5dab86cf09e757ed1f4dca5b9eb6280d9de",
+    "source": "central-ratchet-measured-pitch/physical-263500.pkl"
+  },
+  "packet": "second-fastener-diagnostics.zip",
+  "sha256": "1e6f1291b1e3f152f73ee1c015d50304c6ae342930515218e0e15d3086bfda82"
+}

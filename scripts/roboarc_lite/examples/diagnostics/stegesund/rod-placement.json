@@ -196,5 +196,363 @@
         }
       }
     }
-  ]
+  ],
+  "online_followup": {
+    "task": "ikea-stegesund",
+    "whole_task_admitted": false,
+    "scope": "Final operation only. Different episode origins, identical robot commands from row 368000 onward.",
+    "native": {
+      "origin": "Official native home, showing the final operation only",
+      "nominal": {
+        "success": true,
+        "goal": true,
+        "released": true,
+        "at_rest": true,
+        "breakdown": null,
+        "rows": 382400,
+        "sim_time_s": 956.000000017966,
+        "state_sha": "096123e1e8cd27b604abe1b5510564478d426a9c5f595f3b7926524b92d5c24b",
+        "terminal": {
+          "released": true,
+          "robot_part_contacts": [],
+          "at_rest": true,
+          "max_part_speed_m_s": 1.3583260268913617e-07,
+          "max_part_angular_rad_s": 2.2059662707765776e-06,
+          "fastest_part": "hex_key",
+          "breakdown": null,
+          "max_part_depth_mm": 0.915
+        },
+        "report": {
+          "success": true,
+          "assembled": {
+            "half_B": {
+              "pos_mm": 0.25,
+              "rot_deg": 0.031,
+              "ok": true
+            },
+            "shelf": {
+              "pos_mm": 0.277,
+              "rot_deg": 0.03,
+              "ok": true
+            },
+            "rod": {
+              "pos_mm": 0.351,
+              "rot_deg": 0.006,
+              "ok": true
+            },
+            "bolt_1": {
+              "axial_mm": -0.013,
+              "lateral_mm": 0.188,
+              "tilt_deg": 0.326,
+              "ok": true
+            },
+            "bolt_2": {
+              "axial_mm": -0.016,
+              "lateral_mm": 0.196,
+              "tilt_deg": 0.288,
+              "ok": true
+            },
+            "bolt_3": {
+              "axial_mm": 0.249,
+              "lateral_mm": 0.052,
+              "tilt_deg": 0.072,
+              "ok": true
+            },
+            "bolt_4": {
+              "axial_mm": 0.248,
+              "lateral_mm": 0.047,
+              "tilt_deg": 0.064,
+              "ok": true
+            },
+            "stand_upright_tilt_deg": 0.015,
+            "all_ok": true
+          },
+          "fasteners": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_3": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_4": {
+              "armed": true,
+              "welded": true
+            }
+          }
+        }
+      },
+      "settled": {
+        "success": true,
+        "goal": true,
+        "released": true,
+        "at_rest": true,
+        "breakdown": null,
+        "rows": 382400,
+        "sim_time_s": 957.0000000179879,
+        "state_sha": "04d0f118c50f316ff92d03546fec7a0413310f6a8da763dd629a869c598a4c5e",
+        "terminal": {
+          "released": true,
+          "robot_part_contacts": [],
+          "at_rest": true,
+          "max_part_speed_m_s": 1.3583391051586235e-07,
+          "max_part_angular_rad_s": 2.205964905535112e-06,
+          "fastest_part": "hex_key",
+          "breakdown": null,
+          "max_part_depth_mm": 0.915
+        },
+        "report": {
+          "success": true,
+          "assembled": {
+            "half_B": {
+              "pos_mm": 0.25,
+              "rot_deg": 0.031,
+              "ok": true
+            },
+            "shelf": {
+              "pos_mm": 0.277,
+              "rot_deg": 0.03,
+              "ok": true
+            },
+            "rod": {
+              "pos_mm": 0.351,
+              "rot_deg": 0.006,
+              "ok": true
+            },
+            "bolt_1": {
+              "axial_mm": -0.013,
+              "lateral_mm": 0.188,
+              "tilt_deg": 0.326,
+              "ok": true
+            },
+            "bolt_2": {
+              "axial_mm": -0.016,
+              "lateral_mm": 0.196,
+              "tilt_deg": 0.288,
+              "ok": true
+            },
+            "bolt_3": {
+              "axial_mm": 0.249,
+              "lateral_mm": 0.052,
+              "tilt_deg": 0.072,
+              "ok": true
+            },
+            "bolt_4": {
+              "axial_mm": 0.248,
+              "lateral_mm": 0.047,
+              "tilt_deg": 0.064,
+              "ok": true
+            },
+            "stand_upright_tilt_deg": 0.015,
+            "all_ok": true
+          },
+          "fasteners": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_3": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_4": {
+              "armed": true,
+              "welded": true
+            }
+          }
+        }
+      }
+    },
+    "isaac": {
+      "origin": "Native upright fixture state at 368000; all four fasteners already locked",
+      "nominal": {
+        "goal": true,
+        "success": true,
+        "terminal": {
+          "released": true,
+          "robot_part_contacts": [],
+          "at_rest": true,
+          "max_part_speed_m_s": 0.0010702350949395652,
+          "max_part_angular_rad_s": 0.0374776506930725,
+          "fastest_part": "rod",
+          "breakdown": null,
+          "max_part_depth_mm": 0.915
+        },
+        "report": {
+          "success": true,
+          "assembled": {
+            "half_B": {
+              "pos_mm": 0.243,
+              "rot_deg": 0.029,
+              "ok": true
+            },
+            "shelf": {
+              "pos_mm": 0.277,
+              "rot_deg": 0.031,
+              "ok": true
+            },
+            "rod": {
+              "pos_mm": 0.091,
+              "rot_deg": 0.002,
+              "ok": true
+            },
+            "bolt_1": {
+              "axial_mm": -0.013,
+              "lateral_mm": 0.184,
+              "tilt_deg": 0.333,
+              "ok": true
+            },
+            "bolt_2": {
+              "axial_mm": -0.016,
+              "lateral_mm": 0.192,
+              "tilt_deg": 0.295,
+              "ok": true
+            },
+            "bolt_3": {
+              "axial_mm": 0.248,
+              "lateral_mm": 0.054,
+              "tilt_deg": 0.066,
+              "ok": true
+            },
+            "bolt_4": {
+              "axial_mm": 0.248,
+              "lateral_mm": 0.05,
+              "tilt_deg": 0.058,
+              "ok": true
+            },
+            "stand_upright_tilt_deg": 0.014,
+            "all_ok": true
+          },
+          "fasteners": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_3": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_4": {
+              "armed": true,
+              "welded": true
+            }
+          }
+        },
+        "sim_time_s": 956.000000017966,
+        "rows": 382400,
+        "total_control_ticks": 382400,
+        "physics_steps": 1529600
+      },
+      "settled": {
+        "goal": true,
+        "success": true,
+        "terminal": {
+          "released": true,
+          "robot_part_contacts": [],
+          "at_rest": true,
+          "max_part_speed_m_s": 0.0012123545183760354,
+          "max_part_angular_rad_s": 0.03579794358922942,
+          "fastest_part": "rod",
+          "breakdown": null,
+          "max_part_depth_mm": 0.915
+        },
+        "report": {
+          "success": true,
+          "assembled": {
+            "half_B": {
+              "pos_mm": 0.243,
+              "rot_deg": 0.029,
+              "ok": true
+            },
+            "shelf": {
+              "pos_mm": 0.276,
+              "rot_deg": 0.031,
+              "ok": true
+            },
+            "rod": {
+              "pos_mm": 0.091,
+              "rot_deg": 0.002,
+              "ok": true
+            },
+            "bolt_1": {
+              "axial_mm": -0.013,
+              "lateral_mm": 0.184,
+              "tilt_deg": 0.333,
+              "ok": true
+            },
+            "bolt_2": {
+              "axial_mm": -0.016,
+              "lateral_mm": 0.192,
+              "tilt_deg": 0.295,
+              "ok": true
+            },
+            "bolt_3": {
+              "axial_mm": 0.248,
+              "lateral_mm": 0.054,
+              "tilt_deg": 0.066,
+              "ok": true
+            },
+            "bolt_4": {
+              "axial_mm": 0.248,
+              "lateral_mm": 0.05,
+              "tilt_deg": 0.058,
+              "ok": true
+            },
+            "stand_upright_tilt_deg": 0.014,
+            "all_ok": true
+          },
+          "fasteners": {
+            "bolt_1": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_2": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_3": {
+              "armed": true,
+              "welded": true
+            },
+            "bolt_4": {
+              "armed": true,
+              "welded": true
+            }
+          }
+        },
+        "sim_time_s": 957.0000000179879,
+        "rows": 382400,
+        "total_control_ticks": 382800,
+        "physics_steps": 1531200
+      },
+      "frozen_control_repeat": true
+    },
+    "common_14400_control_sha256": "500d5851d5d51b67419cdd08eb5bbece16393f1a0c2f9c85de7a78792832ed79",
+    "terminal_dwell": 400,
+    "target_state_archive_sha256": "7001bea0abda3ce2b52949861e39ed181ae14401067135d1ba57d446699849a0",
+    "native_state_archive_sha256": "60c18d6e49fea56134fe9b0aba4304f059c07fc9756b1e518a954cdcb7204fd8",
+    "target_terminal_state_sha256": "66994c94adadee29533456eca6489ebc0f842016782c59ed9abe8117511c8882",
+    "render_position_error_m": 7.091419911708045e-07,
+    "render_orientation_error_deg": 0.00015508270141439804,
+    "video": {
+      "width": 512,
+      "height": 640,
+      "nb_read_frames": "371"
+    },
+    "video_sha256": "b5b29a5762d920ea6671b36ff198d372ae57a1b164f497eee470c89b68d3d339",
+    "frames": 371
+  }
 }
