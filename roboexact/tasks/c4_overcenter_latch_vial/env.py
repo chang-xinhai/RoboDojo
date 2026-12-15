@@ -269,6 +269,7 @@ class C4OvercenterLatchVialTask(RoboExactTask):
         cur_max_tilt = 0.0
         cur_max_disp = 0.0
         n_vials_tipped = 0
+        n_vials_disturbed = 0
         front_row_y = -999.0
         new_tick = step_index > 0 and self._last_tick != step_index
         for i, v_id in enumerate(self._rack.vials):
@@ -278,8 +279,10 @@ class C4OvercenterLatchVialTask(RoboExactTask):
             disp_mm = float(np.linalg.norm(vp[:2] - self._vial_init_positions[i, :2]) * 1000.0)
             cur_max_tilt = max(cur_max_tilt, tilt_deg)
             cur_max_disp = max(cur_max_disp, disp_mm)
-            if tilt_deg >= float(_EVAL["max_vial_tilt_deg"]) or disp_mm > float(_EVAL["max_vial_disp_mm"]):
+            if tilt_deg >= 30.0:
                 n_vials_tipped += 1
+            if tilt_deg >= float(_EVAL["max_vial_tilt_deg"]) or disp_mm > float(_EVAL["max_vial_disp_mm"]):
+                n_vials_disturbed += 1
             if i < 3:
                 front_row_y = max(front_row_y, float(vp[1] + assets.VIAL_RADIUS))
 
@@ -340,7 +343,8 @@ class C4OvercenterLatchVialTask(RoboExactTask):
         failure_reason = None
         if vial_broken:
             failure_reason = (
-                f"fragile_vials_damaged(tipped={n_vials_tipped}/6, max_tilt={self._max_vial_tilt_deg:.2f}deg, "
+                f"fragile_vials_disturbed(tipped={n_vials_tipped}/6, disturbed={n_vials_disturbed}/6, "
+                f"max_tilt={self._max_vial_tilt_deg:.2f}deg, "
                 f"impact={self._peak_vial_impact_n:.2f}N, disp={self._max_vial_disp_mm:.2f}mm)"
             )
 
@@ -353,6 +357,7 @@ class C4OvercenterLatchVialTask(RoboExactTask):
                 "peak_pull_force_n": round(self._peak_pull_n, 3),
                 "vial_tilt_deg": round(self._max_vial_tilt_deg, 3),
                 "vials_tipped": float(n_vials_tipped),
+                "vials_disturbed": float(n_vials_disturbed),
                 "vial_disp_mm": round(self._max_vial_disp_mm, 3),
                 "peak_vial_impact_n": round(self._peak_vial_impact_n, 3),
                 "case_disp_mm": round(self._max_case_disp_mm, 3),

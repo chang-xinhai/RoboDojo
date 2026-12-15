@@ -7,7 +7,7 @@
 
 - **Robot & Photorealistic Simulation**:
   - **Physics**: `1 kHz` CUDA-Graph NVIDIA Newton 1.6.1 `SolverMuJoCo` + `FlashTac` (`ingest_rigid_mesh`, two-way rigid coupling with zero MJWarp double-counting).
-  - **Rendering**: Real **NVIDIA Isaac Sim 6.2 RTX (`IsaacSimRTXRenderer`)** hosting the **official Franka FR3 Duo USD** (`assets/robots/fr3_duo_usd/fr3_duo.usda`, slanted shoulders `[±51.185°, -10.002°, ±26.548°]`), **official Franka Hand CAD** (`assets/usd/franka_hand.usd`), **`Panda-Adapter-GS-Mini` + `GelSight Mini`** (`assets/usd/gelsight_mini_finger_{pos,neg}_y.usd`), **`Intel RealSense D435i & 2× D405`** CAD (`assets/usd/realsense_{d435i,d405}.usd`), Thorlabs M6 optical table (`assets/usd/optical_lab_bench.usd`), and task PBR USD assets synced sub-millimeter (`< 0.001 mm`) from physics every `25 Hz` tick.
+  - **Rendering**: Real **NVIDIA Isaac Sim 6.2 RTX (`IsaacSimRTXRenderer`)** configured in **stateless `PathTracing` (`M3`: `spp=2`, `maxBounces=6`, `maxSpecularAndTransmissionBounces=8`, `OptiX denoiser ON`, `sampledLighting=False`, `StudioDome=680 + FillCameraFront`)** to completely eliminate `RealTimePathTracing` / ReSTIR DI 1-SPP temporal boiling and 2-pass DLSS/NRD history poisoning across RGB and Active-IR while preserving true stereo disparity. Hosts the **official Franka FR3 Duo USD** (`assets/robots/fr3_duo_usd/fr3_duo.usda`, slanted shoulders `[±51.185°, -10.002°, ±26.548°]`), **official Franka Hand CAD** (`assets/usd/franka_hand.usd`), **`Panda-Adapter-GS-Mini` + `GelSight Mini`** (`assets/usd/gelsight_mini_finger_{pos,neg}_y.usd`), **`Intel RealSense D435i & 2× D405`** CAD (`assets/usd/realsense_{d435i,d405}.usd`), Thorlabs M6 optical table (`assets/usd/optical_lab_bench.usd`), and task PBR USD assets synced sub-millimeter (`< 0.001 mm`) from physics every `25 Hz` tick.
 - **Gripper & 4-Condition Causal Tactile Protocol**:
   - Official **Franka Hand** (`80 mm` coupled stroke) + **`Panda-Adapter-GS-Mini.stp`** + **`GelSight Mini`** (`32×31×28 mm` housing, `25.25×20.75×4.25 mm` Shore 00-20 `80 kPa` elastomer, `18.6×14.3 mm` optical FOV, `25 FPS`).
   - **Track 1 (`25 FPS`)**: High-resolution `240×180` 3-LED photometric GelSight Mini RGB with physically advected `7×9` silicone marker dots + FOV heightmap + 2D marker flow.
@@ -58,7 +58,7 @@ python scripts/make_showcase_video.py \
 
 ## Quickstart on `pku-l40`
 
-> **CRITICAL Isaac Sim 6.2 Multi-GPU Note**: Do **NOT** export `CUDA_VISIBLE_DEVICES` when running Isaac Sim 6.2 RTX (it breaks Vulkan-to-CUDA GPU matching on multi-GPU hosts). Keep `CUDA_VISIBLE_DEVICES` unset and select a healthy GPU via `--device cuda:0` (skip known faulty slots `3` and `4`).
+> **CRITICAL Isaac Sim 6.2 Multi-GPU Note**: Do **NOT** export `CUDA_VISIBLE_DEVICES` when running Isaac Sim 6.2 RTX (it breaks Vulkan-to-CUDA GPU matching on multi-GPU hosts). Keep `CUDA_VISIBLE_DEVICES` unset and select a healthy GPU via `--device cuda:1` (skip known faulty slots `3` and `4`; when running multiple RTX jobs concurrently, leave `cuda:0` free for shared `cuRobo v0.9.0` planner contexts).
 
 ```bash
 git clone -b RoboExact git@github.com:chang-xinhai/RoboDojo.git RoboExact

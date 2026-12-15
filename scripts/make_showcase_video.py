@@ -264,6 +264,13 @@ def render_split_showcase(
         hold_frames = int(round(hold_end_s * fps))
         timeline = frame_indices + [max_T - 1] * hold_frames
 
+        # Resolve optional {metric_key} format placeholders directly against terminal HDF5 metrics
+        fail_term_m = ep_fail.frame_data(ep_fail.T - 1)["metrics"]
+        ok_term_m = ep_ok.frame_data(ep_ok.T - 1)["metrics"]
+        resolved_fail_verdict = fail_verdict.format(**fail_term_m) if "{" in fail_verdict else fail_verdict
+        resolved_ok_verdict = success_verdict.format(**ok_term_m) if "{" in success_verdict else success_verdict
+        playback_tag = "1x real-time" if step_inc == 1 else f"{step_inc}x playback"
+
         for k_idx, t_global in enumerate(timeline):
             canvas = Image.new("RGB", (W, H), bg)
             draw = ImageDraw.Draw(canvas)
@@ -277,16 +284,18 @@ def render_split_showcase(
             draw.text((196, 14), title, fill=text_hi, font=f_title)
             draw.text((28, 60), f'Prompt: "{prompt}"', fill=text_lo, font=f_prompt)
 
-            # Right-aligned clock
+            # Right-aligned simulation clock & explicit playback speed
             t_sec = min(t_global, max_T - 1) / 25.0
-            draw.text((W - 210, 22), f"Sim {t_sec:05.2f} s  |  25 Hz", fill=text_lo, font=f_mono)
+            clock_txt = f"Sim {t_sec:05.2f} s  |  Sim 25 Hz · {playback_tag}"
+            clock_w = int(draw.textlength(clock_txt, font=f_mono))
+            draw.text((W - 28 - clock_w, 22), clock_txt, fill=text_lo, font=f_mono)
 
             is_end_hold = k_idx >= len(frame_indices) - 1
 
             for col_i, (ep, header_txt, accent, verdict_txt) in enumerate(
                 [
-                    (ep_fail, fail_label, col_fail, fail_verdict),
-                    (ep_ok, success_label, col_ok, success_verdict),
+                    (ep_fail, fail_label, col_fail, resolved_fail_verdict),
+                    (ep_ok, success_label, col_ok, resolved_ok_verdict),
                 ]
             ):
                 x0 = 24 if col_i == 0 else 972
