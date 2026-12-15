@@ -1,0 +1,200 @@
+[
+  {
+    "recording": "local-confirmed-5090-full",
+    "receipt": {
+      "input_sha256": "c61f179cc84cc444705228a34bb4e197610a57f967cf35585be1f823cd2ca61d",
+      "grade": 1.0,
+      "controls": 14756,
+      "solver_steps": 590224,
+      "solver_dt_s": 0.000625,
+      "maximum_clock_error_s": 5.150752713234397e-09,
+      "maximum_control_state_error": {
+        "joint_positions": 0.0,
+        "joint_velocities": 0.0,
+        "joint_efforts": 0.0,
+        "grade": 0.0,
+        "physics_tick": 0.0,
+        "physical_time_s": 0.0
+      },
+      "contact_patches": 26615079,
+      "normal_points": 28229167,
+      "friction_anchors": 27934295,
+      "contact_active_steps": 590224,
+      "independently_parsed_sample_rows": 591,
+      "camera_frames_per_view": 704,
+      "views": [
+        "agentview",
+        "front_oblique",
+        "wrist"
+      ],
+      "wrench_file_bytes": 5970080361,
+      "wrench_sha256": "feae0157edd2d8d36230f65d227db190b300a47b1210d5e1087bf8ae257c6bc0",
+      "calibration_max_rigid_error": 1.1102230246251565e-15,
+      "calibration_max_focal_error_px": 1.270566380640048e-05,
+      "calibration_first_to_last_pose_max_delta": {
+        "agentview": 0.0,
+        "front_oblique": 0.0,
+        "wrist": 0.935606488106386
+      },
+      "recorded_camera_modalities": [
+        "rgb"
+      ],
+      "recorded_tactile_channels": [],
+      "reference": "sheath-accepted-seed-zero-rgb",
+      "interpretation": "World-frame contact wrenches from normal and friction impulses. The recording contains RGB imagery and zero tactile image channels."
+    },
+    "files": {
+      "agentview.mp4": {
+        "sha256": "82148f3359253970944b6799c8c612e1a6f6aa3d926ccbe65ed16867b9f9f83a",
+        "bytes": 1643790
+      },
+      "front_oblique.mp4": {
+        "sha256": "1d283f9971708a1988c6458d77c38a372cc25d72411b1ed21c1f3569aa69c580",
+        "bytes": 1047669
+      },
+      "wrist.mp4": {
+        "sha256": "440fb4c9cb2326997a1729cbb96f0eb85a38fc7f668eb6e42a3e311ccfeaff06",
+        "bytes": 1829504
+      },
+      "camera_frames.jsonl": {
+        "sha256": "dcf71bc10ea41e31291f51bea64a0ea55a6ae7dd8427593cb782621b0c4fe7ee",
+        "bytes": 901653
+      },
+      "states.jsonl.gz": {
+        "sha256": "3178e4a1f2bdc240e0237063c6968ea3c601910bea4a1c19a58495eeda58481a",
+        "bytes": 4961809
+      },
+      "submitted.npz": {
+        "sha256": "c61f179cc84cc444705228a34bb4e197610a57f967cf35585be1f823cd2ca61d",
+        "bytes": 353269
+      },
+      "result.json": {
+        "sha256": "be26944cf831e216f38048a3cfcc0218c2868271c2b1506cc8e00dce1b7e5d5a",
+        "bytes": 1289
+      },
+      "code_identity.json": {
+        "sha256": "7a782f7bcbe9f05091bbf06e0a73a49ecb54fa6027a497bf8b55bf5440c63324",
+        "bytes": 13497
+      },
+      "source_snapshot.zip": {
+        "sha256": "1ea92439d09c377ec71445cfe24c2da20ec02ecbca34adb3700860a54b8d68c4",
+        "bytes": 2083090
+      },
+      "scene.json": {
+        "sha256": "ded817a2889520f3519ac8a03cd4d2335244392ce561a7deabb9766ccf2d186a",
+        "bytes": 7568
+      },
+      "media.json": {
+        "sha256": "a34f8896eec6d4ddddbefe754155ef93e431017ed9fdd8da4ad92264f4f1f977",
+        "bytes": 1714
+      },
+      "launch.json": {
+        "sha256": "1f4bd2391c02a5ae27fc5c23f23fe148c7633104e530854adaf507b3c79a87fb",
+        "bytes": 536
+      },
+      "contact_wrenches.jsonl.gz": {
+        "sha256": "feae0157edd2d8d36230f65d227db190b300a47b1210d5e1087bf8ae257c6bc0",
+        "bytes": 5970080361
+      }
+    }
+  },
+  {
+    "recording": "local-frozen-5090-full",
+    "receipt": {
+      "input_sha256": "8ac72faee8ab3cb34a8f93ce256f44c78e5c133fc584ca0fff3d844b64fd65c5",
+      "grade": 1.0,
+      "controls": 14717,
+      "solver_steps": 588676,
+      "solver_dt_s": 0.000625,
+      "maximum_clock_error_s": 5.129606961418176e-09,
+      "maximum_control_state_error": {
+        "joint_positions": 0.0,
+        "joint_velocities": 0.0,
+        "joint_efforts": 0.0,
+        "grade": 0.0,
+        "physics_tick": 0.0,
+        "physical_time_s": 0.0
+      },
+      "contact_patches": 26510232,
+      "normal_points": 28128793,
+      "friction_anchors": 27829793,
+      "contact_active_steps": 588676,
+      "independently_parsed_sample_rows": 589,
+      "camera_frames_per_view": 702,
+      "views": [
+        "agentview",
+        "front_oblique",
+        "wrist"
+      ],
+      "wrench_file_bytes": 5940766330,
+      "wrench_sha256": "7cbf78aa209e2b605abc6b10d0cd57fab09719b3fc844e354732489a4fa81f55",
+      "calibration_max_rigid_error": 1.1102230246251565e-15,
+      "calibration_max_focal_error_px": 1.270566380640048e-05,
+      "calibration_first_to_last_pose_max_delta": {
+        "agentview": 0.0,
+        "front_oblique": 0.0,
+        "wrist": 0.9290050033247576
+      },
+      "recorded_camera_modalities": [
+        "rgb"
+      ],
+      "recorded_tactile_channels": [],
+      "reference": "sheath-frozen-seed-zero-rgb",
+      "interpretation": "World-frame contact wrenches from normal and friction impulses. The recording contains RGB imagery and zero tactile image channels."
+    },
+    "files": {
+      "agentview.mp4": {
+        "sha256": "c6f567f5c9bdc60e48d76c2bb72feb0d5c631f74de189ef34822dc350d1c46f5",
+        "bytes": 1643991
+      },
+      "front_oblique.mp4": {
+        "sha256": "6d2c961a181c8c54932c376d9007c7ca5fd977f354d4e22a0cb270dd13032911",
+        "bytes": 1045877
+      },
+      "wrist.mp4": {
+        "sha256": "b4a6f6a5ac98e211441b46bf076f4cdc220a97285501c6f61902873c34f49908",
+        "bytes": 1839833
+      },
+      "camera_frames.jsonl": {
+        "sha256": "c0a504e9445ec3b5414ed50df7d68103b9f2893e7ad02853e5c39773e7221f35",
+        "bytes": 899101
+      },
+      "states.jsonl.gz": {
+        "sha256": "13f1af9a543888758fef90517bff69cbd323b3b1206ae50d1ac832625e55f354",
+        "bytes": 4949339
+      },
+      "submitted.npz": {
+        "sha256": "8ac72faee8ab3cb34a8f93ce256f44c78e5c133fc584ca0fff3d844b64fd65c5",
+        "bytes": 352456
+      },
+      "result.json": {
+        "sha256": "b7e1d047cadaec7568b75484f990b6f0009b7aaa2adafc2f1219f19882406f93",
+        "bytes": 1291
+      },
+      "code_identity.json": {
+        "sha256": "7a782f7bcbe9f05091bbf06e0a73a49ecb54fa6027a497bf8b55bf5440c63324",
+        "bytes": 13497
+      },
+      "source_snapshot.zip": {
+        "sha256": "74d45436b3ff082bce130a715fce858e8418e1299bdfa47dca84d81057070dd6",
+        "bytes": 2083090
+      },
+      "scene.json": {
+        "sha256": "ded817a2889520f3519ac8a03cd4d2335244392ce561a7deabb9766ccf2d186a",
+        "bytes": 7568
+      },
+      "media.json": {
+        "sha256": "708fcf49a93f0de595387c8242a58f20df1fa3473b7667ac1f085be09c3fd350",
+        "bytes": 1714
+      },
+      "launch.json": {
+        "sha256": "615d0b050a7b363f83473e5e4f1014b3b584ecfcca73cfb2575dfbbf5c78c41e",
+        "bytes": 536
+      },
+      "contact_wrenches.jsonl.gz": {
+        "sha256": "7cbf78aa209e2b605abc6b10d0cd57fab09719b3fc844e354732489a4fa81f55",
+        "bytes": 5940766330
+      }
+    }
+  }
+]

@@ -1,0 +1,97 @@
+{
+  "source": {
+    "task": "roboarc-ikea-ikea365-i00",
+    "seed": 0,
+    "compiled_home_sha256": "4e9e040022202b3e368d3f36c7f1ac64121cbd21f0345ed82f76f4f674b1483b",
+    "input_sha256": "eda3a47fe4f79c979ca1048f08104e7857226c3e53c9e943ca7c34bf7ce9fa45",
+    "physics_dt": 0.000625,
+    "control_dt": 0.0025
+  },
+  "runs": [
+    {
+      "run": "g-fixed-140405-fixed-headless",
+      "control_rows": 140405,
+      "grade": true,
+      "failures": [],
+      "sha256": "e968262bc5159b127c6ee30198131f5d16e710abf2758d908c08bc9af1fa5c61"
+    },
+    {
+      "run": "g-sensor-sdk-seed-zero-retry",
+      "control_rows": 140405,
+      "grade": false,
+      "failures": [
+        "unseated_screw:same_screw",
+        "structure_not_connected:member_a-member_b"
+      ],
+      "sha256": "45c5091f9a7daa048790f25306250418b442ea2664fa98219373bdb356551604"
+    }
+  ],
+  "first_difference": {
+    "applied": null,
+    "qpos": {
+      "row": 13230,
+      "max_abs": 1.1771917343139648e-06
+    },
+    "qvel": {
+      "row": 13230,
+      "max_abs": 0.026624731966638504
+    }
+  },
+  "sensor_archive": {
+    "camera_axial_depth.h5": {
+      "assembly": [
+        750,
+        288,
+        512
+      ],
+      "control_step": [
+        750
+      ],
+      "frame": [
+        750
+      ],
+      "physics_step": [
+        750
+      ],
+      "sim_time_s": [
+        750
+      ]
+    },
+    "solver_contacts.h5": {
+      "clock": [
+        563220,
+        4
+      ],
+      "friction": [
+        81943846,
+        6
+      ],
+      "hand_link_world_wrench": [
+        563220,
+        4,
+        6
+      ],
+      "hand_world_wrench": [
+        563220,
+        2,
+        6
+      ],
+      "headers": [
+        42526093,
+        3
+      ],
+      "normals": [
+        148457128,
+        9
+      ],
+      "pair_paths": [
+        8664,
+        4
+      ],
+      "path_map_json": [],
+      "sim_time_s": [
+        563220
+      ]
+    }
+  }
+}
