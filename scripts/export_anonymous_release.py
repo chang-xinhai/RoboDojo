@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pre-submission ICML anonymization export script (preserves citations & third-party provenance)."""
+"""Pre-submission ICML anonymization export script (preserves citations, CAD USD assets & provenance)."""
 
 from __future__ import annotations
 
@@ -11,16 +11,30 @@ from pathlib import Path
 TEXT_EXTS = {".py", ".md", ".yml", ".yaml", ".toml", ".sh", ".json", ".txt"}
 TEXT_NAMES = {".gitignore", "LICENSE"}
 SKIP_FILES = {"export_anonymous_release.py", "TASK_SPEC.md"}
+SKIP_TOP_DIRS = {".git", ".deps", "outputs", "__pycache__", "third_party"}
+SKIP_ASSET_SUBPATHS = {
+    ("assets", "robots", "fr3_duo_usd"),
+    ("assets", "robots", "franka_description"),
+    ("assets", "stencils"),
+    ("assets", "generated"),
+}
+
 REPLACEMENTS = [
     (re.compile(r"FLASHTAC"), "ELASTOMER_TAC"),
     (re.compile(r"FlashTac"), "ElastomerTac"),
     (re.compile(r"flashtac"), "elastomer_tac"),
     (re.compile(r"chang-xinhai", re.IGNORECASE), "anonymous-author"),
+    (re.compile(r"RoboDojo Contributors"), "Anonymous Contributors"),
+    (re.compile(r"RoboDojo", re.IGNORECASE), "BenchmarkBase"),
+    (re.compile(r"RoboExact-20261205"), "archive-branch"),
+    (re.compile(r"TASK_SPEC\.md"), "SPEC.md"),
+    (re.compile(r"setup_l40\.sh"), "setup_env.sh"),
     (re.compile(r"/data/bupt/xinhai"), "/workspace"),
     (re.compile(r"/data/bupt"), "/workspace"),
     (re.compile(r"pku-l40"), "gpu-node"),
+    (re.compile(r"skip (known faulty|broken L40|broken) (slots|GPUs) 3 (&|and) 4!?", re.IGNORECASE), "auto-select healthy CUDA GPU"),
+    (re.compile(r"/opt/homebrew/bin/blender"), "blender"),
     (re.compile(r"DepthCore", re.IGNORECASE), "AnonymousLab"),
-    (re.compile(r"RoboDojo Contributors"), "Anonymous Contributors"),
     (re.compile(r"\bxinhai\b", re.IGNORECASE), "author_a"),
     (re.compile(r"欣海"), "Author_A"),
     (re.compile(r"圣涵"), "Author_B"),
@@ -34,10 +48,19 @@ def _anonymize_relpath(rel: Path) -> Path:
     parts = []
     for part in rel.parts:
         new_part = part
-        for pat, rep in REPLACEMENTS[:4]:
+        for pat, rep in REPLACEMENTS[:9]:
             new_part = pat.sub(rep, new_part)
         parts.append(new_part)
     return Path(*parts)
+
+
+def _should_skip(rel: Path) -> bool:
+    if any(part in SKIP_TOP_DIRS for part in rel.parts):
+        return True
+    for prefix in SKIP_ASSET_SUBPATHS:
+        if rel.parts[: len(prefix)] == prefix:
+            return True
+    return False
 
 
 def export_anonymous(src_root: Path, dst_root: Path) -> int:
@@ -47,7 +70,7 @@ def export_anonymous(src_root: Path, dst_root: Path) -> int:
     count = 0
     for p in src_root.rglob("*"):
         rel = p.relative_to(src_root)
-        if any(part in {".git", ".deps", "outputs", "__pycache__", "third_party", "assets"} for part in rel.parts):
+        if _should_skip(rel):
             continue
         if p.name in SKIP_FILES:
             continue

@@ -40,6 +40,7 @@ def main() -> int:
 
     tests = [
         "tests/test_camera_specs.py",
+        "tests/test_hdf5_schema.py",
         "tests/test_flashtac_conservation.py",
         "tests/test_hardware_freeze.py",
         "tests/test_replay_determinism.py",

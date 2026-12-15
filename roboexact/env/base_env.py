@@ -5,7 +5,7 @@ Provides one clean, RoboDojo-inspired modular benchmark environment that every t
   - Tactile: `RoboExactFlashTacBridge` (`4.25 mm` GelSight Mini `ingest_rigid_mesh` + exact two-way
     `state.body_f` scatter with zero MJWarp double-counting!) + 4-condition causal tracks
   - Force/Torque: Strictly separated `1 kHz` native FR3 14-axis joint torques vs estimated 6-axis wrist wrench
-  - Vision: 7-viewport authentic `D435i` + `2x D405 (locked 848x480)` camera renderer + Census-SGM depth
+  - Vision: 7-viewport authentic `D435i` + `2x D405 (locked 848x480)` real Isaac Sim 6.2 RTX renderer (Option B: strictly 7 raw commercial streams)
   - Latency: Deterministic `T0 (0ms) / T1 (50ms) / T2 (250ms) / T3 (1000ms)` delay queue (NO env-side guard!)
 """
 
@@ -72,8 +72,9 @@ class RoboExactEnvConfig:
     use_cuda_graph: bool = True
     latency_preset: str = "T0"
     render_cameras: bool = True
-    render_backend: str = "warp_raycast"  # warp_raycast (isaac_rtx raises NotImplementedError until wired)
-    compute_sgm_depth: bool = True
+    render_backend: str = "isaac_rtx"  # "isaac_rtx" (real Isaac Sim 6.2 RTX) | "warp_raycast" (CI fallback)
+    include_overview_cam: bool = True  # Non-policy 3/4 QA studio camera for Rerun replay
+    compute_sgm_depth: bool = False    # Option B default: strictly 7 raw commercial streams (NO OpenCV SGBM)
     enable_housing_collision: bool = True
     flashtac_kv_tau: float = 0.0020
     flashtac_normal_damping_tau: float = 0.0
@@ -120,6 +121,8 @@ class RoboExactEnv:
         self.tactile_bridge: Optional[RoboExactFlashTacBridge] = None
         self.mesh_registry = None
         self.renderer: Optional[CommercialCameraRenderer] = None
+        self.isaac_renderer = None
+        self.last_overview_rgb: Optional[np.ndarray] = None
         self._rng: np.random.Generator = make_rng(0)
         self._step_index: int = 0
         self._sim_time_s: float = 0.0
@@ -263,18 +266,40 @@ class RoboExactEnv:
         self._ww_ring_wp = wp.zeros((self.substeps, 4, 6), dtype=wp.float32, device=self.cfg.device)
         self._st_ring_wp = wp.zeros((self.substeps, 4, 4), dtype=wp.float32, device=self.cfg.device)
 
+        self.last_overview_rgb = None
         if self.cfg.render_cameras:
-            all_vis = table_vis + self.robot_info.visual_shapes + self.scene_artifacts.visual_shapes
-            self.renderer = CommercialCameraRenderer(
-                visual_shapes=all_vis,
-                rig_spec=self.rig_spec,
-                pattern_path=self.cfg.pattern_path,
-                backend=self.cfg.render_backend,
-                compute_sgm_depth=self.cfg.compute_sgm_depth,
-                device=self.cfg.device,
-            )
+            if self.cfg.render_backend == "isaac_rtx":
+                from ..camera.isaac_rtx_renderer import IsaacSimRTXRenderer, TaskUSDAssetSpec
+
+                self.isaac_renderer = IsaacSimRTXRenderer.get_or_create(
+                    rig_spec=self.rig_spec,
+                    mount_spec=self.mount_spec,
+                    dims=self.dims,
+                    pattern_path=self.cfg.pattern_path,
+                    include_overview_cam=self.cfg.include_overview_cam,
+                    device=self.cfg.device,
+                )
+                body_q_init = self.state_0.body_q.numpy()
+                usd_specs = [
+                    TaskUSDAssetSpec(**spec_dict)
+                    for spec_dict in self.task.get_usd_assets(body_q_init, self.scene_artifacts.task_handles)
+                ]
+                self.isaac_renderer.set_task_assets(usd_specs)
+                self.renderer = None
+            else:
+                all_vis = table_vis + self.robot_info.visual_shapes + self.scene_artifacts.visual_shapes
+                self.renderer = CommercialCameraRenderer(
+                    visual_shapes=all_vis,
+                    rig_spec=self.rig_spec,
+                    pattern_path=self.cfg.pattern_path,
+                    backend=self.cfg.render_backend,
+                    compute_sgm_depth=self.cfg.compute_sgm_depth,
+                    device=self.cfg.device,
+                )
+                self.isaac_renderer = None
         else:
             self.renderer = None
+            self.isaac_renderer = None
 
         # Settle initial contacts gently for 1 control tick (40 ms) with robot at home pose
         home_action = ActionPacket(
@@ -458,7 +483,21 @@ class RoboExactEnv:
         )
 
         cams = None
-        if self.renderer is not None:
+        self.last_overview_rgb = None
+        if self.isaac_renderer is not None:
+            ql_f = jq[ri.left_arm_q_slice]
+            qr_f = jq[ri.right_arm_q_slice]
+            fl_pair = (float(jq[ri.left_finger_q_slice][0]), float(jq[ri.left_finger_q_slice][1]))
+            fr_pair = (float(jq[ri.right_finger_q_slice][0]), float(jq[ri.right_finger_q_slice][1]))
+            cams, self.last_overview_rgb = self.isaac_renderer.render_all(
+                q_left=ql_f,
+                q_right=qr_f,
+                q_fingers_left=fl_pair,
+                q_fingers_right=fr_pair,
+                body_q_np=body_q_np,
+                head_body_id=ri.head_camera_body_id,
+            )
+        elif self.renderer is not None:
             cams = self.renderer.render_all(
                 body_q_wp=self.state_0.body_q,
                 body_q_np=body_q_np,
@@ -504,6 +543,16 @@ class RoboExactEnv:
     def get_visible_state_proxy(self) -> VisibleStateProxy:
         assert self.state_0 is not None
         return self.task.get_visible_state_proxy(self.state_0.body_q.numpy())
+
+    def evaluate_current(self, obs: ObservationPacket) -> TaskEvalStatus:
+        """Evaluate task metrics at the current state without mutating simulation time."""
+        assert self.state_0 is not None
+        return self.task.evaluate(
+            self.state_0.body_q.numpy(),
+            self.state_0.body_qd.numpy(),
+            obs,
+            obs.step_index,
+        )
 
     def get_tracked_body_poses(self) -> np.ndarray:
         assert self.state_0 is not None and self.scene_artifacts is not None

@@ -109,16 +109,116 @@ def _flat_face(rim, holes, *, bottom=False) -> trimesh.Trimesh:
     return trimesh.Trimesh(points, faces[:, ::-1] if bottom else faces, process=False)
 
 
+def _flute_recess_m(x: np.ndarray, z: np.ndarray) -> np.ndarray:
+    """Machined CNC grip channels + tactile optical index detent on the +/-Y gripping faces.
+
+    Returns inward recess in meters in [0, 0.00080], strictly zero on the stem perimeter
+    so the stitched manifold topology and outer 36.0 mm nominal jaw width stay exact.
+    """
+    hx, _, hz = STEM_HALF
+    z_rel = z - STEM_CENTER_Z
+    # Smooth window strictly zero at stem boundary so boundary edges stay coplanar
+    wx = np.clip((hx - 0.0012 - np.abs(x)) / 0.0016, 0.0, 1.0)
+    wz = np.clip((hz - 0.0040 - np.abs(z_rel)) / 0.0020, 0.0, 1.0)
+    win = (wx * wx * (3.0 - 2.0 * wx)) * (wz * wz * (3.0 - 2.0 * wz))
+
+    # Three horizontal CNC grip flutes (pitch 5.2 mm, half-width 1.05 mm, depth 0.72 mm)
+    recess = np.zeros_like(x, dtype=np.float64)
+    for z0 in (-0.0052, 0.0, 0.0052):
+        dz = np.abs(z_rel - z0)
+        g = np.clip(1.0 - dz / 0.00135, 0.0, 1.0)
+        g = g * g * (3.0 - 2.0 * g)
+        recess = np.maximum(recess, 0.00072 * g)
+
+    # Asymmetric circular tactile orientation detent (radius 2.6 mm at x=+3.6 mm, z_rel=+2.6 mm)
+    r_det = np.hypot(x - 0.0036, z_rel - 0.0026)
+    det = np.clip(1.0 - r_det / 0.0028, 0.0, 1.0)
+    det = det * det * (3.0 - 2.0 * det)
+    recess = np.maximum(recess, 0.00080 * det)
+    return recess * win
+
+
+def _make_fluted_stem() -> trimesh.Trimesh:
+    """Watertight open-bottom hollow-stitched stem with machined +/-Y CNC grip flutes."""
+    hx, hy, hz = STEM_HALF
+    z_bot = DISC_HALF_HEIGHT
+    z_top = DISC_HALF_HEIGHT + 2.0 * hz
+    nx, nz = 28, 40
+    xs = np.linspace(-hx, hx, nx + 1)
+    zs = np.linspace(z_bot, z_top, nz + 1)
+    parts: list[trimesh.Trimesh] = []
+
+    # +/-Y faces: subdivided grid with smooth inward CNC flutes (strictly zero at perimeter)
+    X, Z = np.meshgrid(xs, zs, indexing="ij")
+    recess = _flute_recess_m(X, Z)
+    for sign_y in (-1.0, 1.0):
+        Y = sign_y * (hy - recess)
+        verts = np.column_stack((X.ravel(), Y.ravel(), Z.ravel()))
+        faces = []
+        stride = nz + 1
+        for i in range(nx):
+            for j in range(nz):
+                v00 = i * stride + j
+                v10 = (i + 1) * stride + j
+                v11 = (i + 1) * stride + (j + 1)
+                v01 = i * stride + (j + 1)
+                if sign_y > 0:
+                    faces.append([v00, v01, v11])
+                    faces.append([v00, v11, v10])
+                else:
+                    faces.append([v00, v11, v01])
+                    faces.append([v00, v10, v11])
+        parts.append(trimesh.Trimesh(verts, np.asarray(faces, dtype=np.int32), process=False))
+
+    # +/-X side walls (matching exact Z discretization along perimeter edges)
+    for sign_x in (-1.0, 1.0):
+        x_val = sign_x * hx
+        verts = []
+        for y_val in (-hy, hy):
+            for z_val in zs:
+                verts.append([x_val, y_val, z_val])
+        verts = np.asarray(verts, dtype=np.float64)
+        faces = []
+        n_z = len(zs)
+        for j in range(nz):
+            a0, a1 = j, j + 1
+            b0, b1 = n_z + j, n_z + j + 1
+            if sign_x > 0:
+                faces.append([a0, b0, b1])
+                faces.append([a0, b1, a1])
+            else:
+                faces.append([a0, b1, b0])
+                faces.append([a0, a1, b1])
+        parts.append(trimesh.Trimesh(verts, np.asarray(faces, dtype=np.int32), process=False))
+
+    # Top cap (+Z, matching exact X discretization along +/-Y perimeter edges)
+    verts_top = []
+    for y_val in (-hy, hy):
+        for x_val in xs:
+            verts_top.append([x_val, y_val, z_top])
+    verts_top = np.asarray(verts_top, dtype=np.float64)
+    faces_top = []
+    n_x = len(xs)
+    for i in range(nx):
+        a0, a1 = i, i + 1
+        b0, b1 = n_x + i, n_x + i + 1
+        faces_top.append([a0, a1, b1])
+        faces_top.append([a0, b1, b0])
+    parts.append(trimesh.Trimesh(verts_top, np.asarray(faces_top, dtype=np.int32), process=False))
+
+    stem = trimesh.util.concatenate(parts)
+    stem.merge_vertices()
+    return stem
+
+
 @lru_cache(maxsize=1)
 def make_mount_mesh() -> trimesh.Trimesh:
-    """One manifold surface with no buried end caps through the stem or the three pins."""
+    """One manifold surface with machined CNC grip flutes and no buried end caps."""
     half = DISC_HALF_HEIGHT
     rim = trimesh.creation.cylinder(radius=DISC_RADIUS, height=2 * half, sections=96)
     rim.update_faces(np.abs(rim.face_normals[:, 2]) < 0.5)
     rim.remove_unreferenced_vertices()
-    stem = trimesh.creation.box(extents=2 * np.array(STEM_HALF))
-    stem.apply_translation([0, 0, STEM_CENTER_Z])
-    stem.update_faces(stem.face_normals[:, 2] > -0.5)
+    stem = _make_fluted_stem()
 
     # A 5 mm diameter neck meets each sphere at latitude +60 degrees.
     # Sample the two -45 degree tangencies exactly, also in azimuth (48 % 12 = 0).

@@ -70,3 +70,11 @@ class RoboExactTask(ABC):
         step_index: int,
     ) -> TaskEvalStatus:
         """Deterministic physical success / failure evaluation."""
+
+    def get_usd_assets(
+        self,
+        body_q_np: np.ndarray,
+        task_handles: Dict[str, object],
+    ) -> List[Dict[str, object]]:
+        """Optional multi-material PBR USD asset specs for `IsaacSimRTXRenderer`."""
+        return []

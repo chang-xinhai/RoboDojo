@@ -4,6 +4,9 @@ from .rig_specs import CommercialCameraRigSpec, PinholeIntrinsics, RealSenseD405
 
 _LAZY_EXPORTS = {
     "CommercialCameraRenderer": ".rtx_renderer",
+    "IsaacSimRTXRenderer": ".isaac_rtx_renderer",
+    "TaskUSDAssetSpec": ".isaac_rtx_renderer",
+    "ensure_isaac_sim_app": ".isaac_rtx_renderer",
     "QAVideoRecorder": ".qa_visualizer",
     "colorize_depth_spectral_r": ".qa_visualizer",
     "compose_qa_frame_1280x720": ".qa_visualizer",

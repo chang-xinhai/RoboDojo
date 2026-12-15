@@ -18,7 +18,9 @@ export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/tmp/roboexact_cache_${_USER_TAG}}"
 export WARP_CACHE_DIR="${WARP_CACHE_DIR:-$XDG_CACHE_HOME/warp}"
 export FLASHTAC_STENCILS_DIR="${FLASHTAC_STENCILS_DIR:-$REPO_ROOT/assets/stencils}"
 export OMNI_KIT_ACCEPT_EULA=YES
-export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
+# IMPORTANT: Keep CUDA_VISIBLE_DEVICES unset so NVIDIA Isaac Sim 6.2 RTX matches Vulkan and CUDA GPUs!
+unset CUDA_VISIBLE_DEVICES
+export ROBOEXACT_DEVICE="${ROBOEXACT_DEVICE:-cuda:0}"
 mkdir -p "$WARP_CACHE_DIR" "$FLASHTAC_STENCILS_DIR"
 unset _USER_TAG
 
@@ -30,6 +32,15 @@ _CUROBO_SRC="$REPO_ROOT/third_party/curobo"
 [ -d "$_CUROBO_SRC" ] || _CUROBO_SRC="$_SHARED_BASE/third_party/curobo"
 _EXTRA_DEPS="$REPO_ROOT/.deps"
 [ -d "$_EXTRA_DEPS" ] || _EXTRA_DEPS="$_SHARED_BASE/.deps"
+
+# Auto-link official FR3 Duo USD & Franka Hand CAD assets on fresh teammate clones
+mkdir -p "$REPO_ROOT/assets/robots"
+for _robot_asset in fr3_duo_usd franka_description; do
+  if [ ! -e "$REPO_ROOT/assets/robots/$_robot_asset" ] && [ -d "$_SHARED_BASE/assets/robots/$_robot_asset" ]; then
+    ln -s "$_SHARED_BASE/assets/robots/$_robot_asset" "$REPO_ROOT/assets/robots/$_robot_asset"
+  fi
+done
+unset _robot_asset
 
 if [ ! -d "$_FLASHTAC_SRC" ] || [ ! -d "$_CUROBO_SRC" ]; then
   echo "[RoboExact] ERROR: Missing third_party/flashtac or third_party/curobo."
@@ -44,7 +55,7 @@ unset _SHARED_BASE _FLASHTAC_SRC _CUROBO_SRC _EXTRA_DEPS
 echo "[RoboExact] Repo:   $REPO_ROOT"
 echo "[RoboExact] Python: $PYTHON_BIN"
 echo "[RoboExact] Cache:  $XDG_CACHE_HOME"
-echo "[RoboExact] GPU:    CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES (Note: skip broken L40 GPUs 3 & 4!)"
+echo "[RoboExact] GPU:    ROBOEXACT_DEVICE=$ROBOEXACT_DEVICE (CUDA_VISIBLE_DEVICES unset for Isaac Sim RTX; skip broken GPUs 3 & 4!)"
 
 # Compile 4.25 mm GelSight Mini Schur stencil if not yet cached
 STENCIL="$FLASHTAC_STENCILS_DIR/gelsight_mini_4p25mm_32x24_nu045.flashtac.npz"
@@ -75,8 +86,8 @@ PY
 fi
 
 "$PYTHON_BIN" -c "
-import torch, newton, warp, flashtac, curobo, roboexact
+import torch, newton, warp, flashtac, curobo, h5py, roboexact
 from roboexact.core.gpu_guard import select_healthy_cuda_device
 dev = select_healthy_cuda_device()
-print('[RoboExact] Stack verified OK! Healthy device:', dev, '| GPU:', torch.cuda.get_device_name(0))
+print('[RoboExact] Stack verified OK! Healthy device:', dev, '| GPU:', torch.cuda.get_device_name(dev))
 "

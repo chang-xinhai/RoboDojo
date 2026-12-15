@@ -8,11 +8,132 @@ Decouples:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
+import math
 from typing import Tuple
 
 import numpy as np
+from scipy.ndimage import zoom
 
 from ..core.contracts import TactileBundle
+
+
+@lru_cache(maxsize=8)
+def _cached_optical_grids(H_out: int, W_out: int, n_rows: int, n_cols: int):
+    el = math.radians(22.0)
+    ce, se = math.cos(el), math.sin(el)
+    dirs = np.array(
+        [
+            [ce * math.cos(math.radians(az)), ce * math.sin(math.radians(az)), se]
+            for az in (0.0, 120.0, 240.0)
+        ],
+        dtype=np.float32,
+    )
+    amb = np.array([0.48, 0.50, 0.53], dtype=np.float32)
+    yy, xx = np.mgrid[0:H_out, 0:W_out].astype(np.float32)
+    xn = (xx / max(W_out - 1, 1)) * 2.0 - 1.0
+    yn = (yy / max(H_out - 1, 1)) * 2.0 - 1.0
+    vignette = (1.0 - 0.08 * (xn * xn + yn * yn))[..., None].astype(np.float32)
+    mr_y = np.linspace(H_out * 0.10, H_out * 0.90, n_rows, dtype=np.float32)
+    mr_x = np.linspace(W_out * 0.09, W_out * 0.91, n_cols, dtype=np.float32)
+    # Precompute undeformed flat silicone image with crisp 7x9 black marker dots!
+    dot_radius_px = 3.1
+    flat_rgb = np.broadcast_to(amb[None, None, :], (H_out, W_out, 3)) * vignette
+    flat_rgb = flat_rgb.copy()
+    for cy0 in mr_y:
+        for cx0 in mr_x:
+            y0 = max(0, int(math.floor(float(cy0) - dot_radius_px - 1.5)))
+            y1 = min(H_out, int(math.ceil(float(cy0) + dot_radius_px + 1.5)))
+            x0 = max(0, int(math.floor(float(cx0) - dot_radius_px - 1.5)))
+            x1 = min(W_out, int(math.ceil(float(cx0) + dot_radius_px + 1.5)))
+            dist = np.hypot(xx[y0:y1, x0:x1] - float(cx0), yy[y0:y1, x0:x1] - float(cy0))
+            alpha = np.clip((dot_radius_px + 0.7 - dist) / 1.4, 0.0, 1.0)[..., None]
+            flat_rgb[y0:y1, x0:x1] = flat_rgb[y0:y1, x0:x1] * (1.0 - 0.84 * alpha) + 0.06 * alpha
+    flat_u8 = np.clip(np.rint(flat_rgb * 255.0), 0.0, 255.0).astype(np.uint8)
+    return dirs, amb, xx, yy, vignette, mr_y, mr_x, flat_u8
+
+
+def render_gelsight_mini_optical_rgb(
+    depth_fov_m: np.ndarray,
+    flow_fov_m: np.ndarray,
+    fov_len_x_m: float = 0.0186,
+    fov_wid_y_m: float = 0.0143,
+    out_hw: Tuple[int, int] = (180, 240),
+    marker_grid_rc: Tuple[int, int] = (7, 9),
+) -> np.ndarray:
+    """Synthesize authentic 240x180 commercial GelSight Mini 3-LED photometric RGB + 7x9 markers."""
+    P, H_in, W_in = depth_fov_m.shape
+    H_out, W_out = int(out_hw[0]), int(out_hw[1])
+    dx = fov_len_x_m / max(W_out - 1, 1)
+    dy = fov_wid_y_m / max(H_out - 1, 1)
+
+    dirs, amb, xx, yy, vignette, mr_y, mr_x, flat_u8 = _cached_optical_grids(
+        H_out, W_out, int(marker_grid_rc[0]), int(marker_grid_rc[1])
+    )
+    px_per_m_x = (W_out - 1) / fov_len_x_m
+    px_per_m_y = (H_out - 1) / fov_wid_y_m
+    dot_radius_px = 3.1
+
+    zoom_y = H_out / float(H_in)
+    zoom_x = W_out / float(W_in)
+    out_rgb = np.zeros((P, H_out, W_out, 3), dtype=np.uint8)
+
+    for p in range(P):
+        d_raw = np.asarray(depth_fov_m[p], dtype=np.float32)
+        fx_raw = np.asarray(flow_fov_m[p, :, :, 0], dtype=np.float32)
+        fy_raw = np.asarray(flow_fov_m[p, :, :, 1], dtype=np.float32)
+
+        if float(d_raw.max()) < 1e-6 and float(np.abs(fx_raw).max()) < 1e-6 and float(np.abs(fy_raw).max()) < 1e-6:
+            out_rgb[p] = flat_u8
+            continue
+
+        uz_hi = zoom(-d_raw, (zoom_y, zoom_x), order=3, mode="nearest")[:H_out, :W_out]
+        ux_hi = zoom(fx_raw, (zoom_y, zoom_x), order=3, mode="nearest")[:H_out, :W_out]
+        uy_hi = zoom(fy_raw, (zoom_y, zoom_x), order=3, mode="nearest")[:H_out, :W_out]
+
+        gx = np.gradient(uz_hi, dx, axis=1)
+        gy = np.gradient(uz_hi, dy, axis=0)
+        slope_gain = 4.2
+        nx = -slope_gain * gx
+        ny = -slope_gain * gy
+        nz = np.ones_like(nx, dtype=np.float32)
+        inv_n = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz + 1e-12)
+        nx *= inv_n
+        ny *= inv_n
+        nz *= inv_n
+
+        chans = []
+        for k in range(3):
+            lx, ly, lz = dirs[k]
+            h_inv = 1.0 / math.sqrt(float(lx * lx + ly * ly + (lz + 1.0) ** 2))
+            hx, hy, hz = lx * h_inv, ly * h_inv, (lz + 1.0) * h_inv
+            ndotl = np.clip(nx * lx + ny * ly + nz * lz, 0.0, 1.0)
+            ndoth = np.clip(nx * hx + ny * hy + nz * hz, 0.0, 1.0)
+            diff = 0.88 * (ndotl - max(float(lz), 0.0))
+            spec = 0.28 * (np.power(ndoth + 1e-6, 16.0) - (max(float(hz), 0.0) ** 16.0))
+            chans.append(np.clip(amb[k] + diff + spec, 0.0, 1.0))
+        ao = np.clip(1.0 - 0.14 * (np.maximum(-uz_hi, 0.0) / 0.002), 0.80, 1.0)[..., None]
+        rgb = np.stack(chans, axis=-1) * vignette * ao
+
+        # Composite physically advected 7x9 black silicone marker dots
+        for cy0 in mr_y:
+            iy0 = int(np.clip(round(float(cy0)), 0, H_out - 1))
+            for cx0 in mr_x:
+                ix0 = int(np.clip(round(float(cx0)), 0, W_out - 1))
+                cx = float(cx0) + float(ux_hi[iy0, ix0]) * px_per_m_x
+                cy = float(cy0) + float(uy_hi[iy0, ix0]) * px_per_m_y
+                y0 = max(0, int(math.floor(cy - dot_radius_px - 1.5)))
+                y1 = min(H_out, int(math.ceil(cy + dot_radius_px + 1.5)))
+                x0 = max(0, int(math.floor(cx - dot_radius_px - 1.5)))
+                x1 = min(W_out, int(math.ceil(cx + dot_radius_px + 1.5)))
+                if y1 <= y0 or x1 <= x0:
+                    continue
+                dist = np.hypot(xx[y0:y1, x0:x1] - cx, yy[y0:y1, x0:x1] - cy)
+                alpha = np.clip((dot_radius_px + 0.7 - dist) / 1.4, 0.0, 1.0)[..., None]
+                rgb[y0:y1, x0:x1] = rgb[y0:y1, x0:x1] * (1.0 - 0.84 * alpha) + 0.06 * alpha
+
+        out_rgb[p] = np.clip(np.rint(rgb * 255.0), 0.0, 255.0).astype(np.uint8)
+    return out_rgb
 
 
 @dataclass(frozen=True)
@@ -149,9 +270,15 @@ class CausalTactileRecorder:
         rng: np.random.Generator | None = None,
     ) -> TactileBundle:
         sy, sx = self.fov_slices
-        rgb_fov = np.ascontiguousarray(full_rgb[:, sy, sx, :])
         depth_fov = np.ascontiguousarray(full_depth[:, sy, sx])
         flow_fov = np.ascontiguousarray(full_flow[:, sy, sx, :])
+        rgb_fov = render_gelsight_mini_optical_rgb(
+            depth_fov,
+            flow_fov,
+            fov_len_x_m=self.fov_spec.fov_len_x_m,
+            fov_wid_y_m=self.fov_spec.fov_wid_y_m,
+            out_hw=(180, 240),
+        )
 
         est_f, est_t, est_slip = self.estimator.estimate(depth_fov, flow_fov, pad_rotations_w, rng=rng)
         last_idx = (max(self._cursor, 1) - 1) % self.substeps_per_tick

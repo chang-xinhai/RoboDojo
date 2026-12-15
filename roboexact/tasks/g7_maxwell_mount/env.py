@@ -172,3 +172,47 @@ class G7MaxwellMountTask(RoboExactTask):
                 "post_release_hold_ticks": float(self.post_release_hold_ticks),
             },
         )
+
+    def get_usd_assets(
+        self,
+        body_q_np: np.ndarray,
+        task_handles: dict[str, object],
+    ) -> list[dict[str, object]]:
+        usd_dir = Path(__file__).resolve().parents[3] / "assets" / "usd"
+        board_id = int(task_handles["board_body_id"])
+        mount_id = int(task_handles["mount_body_id"])
+        bx, by, bz = [float(v) for v in body_q_np[board_id, :3]]
+        board_rot = quat_xyzw_to_matrix(body_q_np[board_id, 3:7])
+        # Exact mid-slab termination: at bz - 0.5*thickness/cos(tilt), even at 25 deg tilt the 12.5 mm shaft
+        # is >=3.0 mm inside the uphill underside (zero air gap) AND >=3.0 mm below the downhill top face (zero poke-through)!
+        thickness = float(assets.BOARD_SIZE[2])
+        cos_t = max(float(board_rot[2, 2]), 0.5)
+        shaft_top_z = bz - 0.5 * thickness / cos_t
+        shaft_height = max(0.020, shaft_top_z - float(TABLE_Z))
+        return [
+            {
+                "name": "g7_breadboard",
+                "usd_path": str(usd_dir / "g7_breadboard.usd"),
+                "body_id": board_id,
+            },
+            {
+                "name": "g7_optical_post_base",
+                "usd_path": str(usd_dir / "g7_optical_post_base.usd"),
+                "body_id": -1,
+                "fixed_pos_w": (bx, by, float(TABLE_Z)),
+                "fixed_quat_xyzw": (0.0, 0.0, 0.0, 1.0),
+            },
+            {
+                "name": "g7_optical_post_shaft",
+                "usd_path": str(usd_dir / "g7_optical_post_shaft.usd"),
+                "body_id": -1,
+                "fixed_pos_w": (bx, by, float(TABLE_Z)),
+                "fixed_quat_xyzw": (0.0, 0.0, 0.0, 1.0),
+                "fixed_scale_xyz": (1.0, 1.0, float(shaft_height)),
+            },
+            {
+                "name": "g7_mirror_mount",
+                "usd_path": str(usd_dir / "g7_mirror_mount.usd"),
+                "body_id": mount_id,
+            },
+        ]
