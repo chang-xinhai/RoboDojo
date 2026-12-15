@@ -1,0 +1,41 @@
+task_id: c4_overcenter_latch_vial
+name: Over-Center Latch Release Beside a Fragile Vial
+quadrant: Q3_Force
+physics: MJWarp
+control_hz: 25
+physics_hz: 1000
+
+# Case frame at the centre of the footprint, on the bench. Both hands pinch along X.
+workspace:
+  table_top_z_m: 0.750
+  enclosure_xyz_m: [0.380, 0.080, 0.750]
+  brace_local_xyz_m: [0.0, 0.075, 0.077]
+  tab_locked_local_xyz_m: [0.0, -0.090, 0.075]
+  vial_x_offset_m: 0.0261
+  pedestal_height_m: 0.008
+
+latch:
+  axis: [0, -1, 0]
+  travel_mm: [0.0, 22.0]
+  nominal_f_peak_n: 14.0
+  nominal_s_crit_mm: 9.0
+  cliff_width_mm: 2.5
+  reference_speed_m_s: 0.3125
+  clearance_reference_mm: 13.0
+
+# Draw independently at reset for every level. Keep these out of observations.
+hidden_randomization:
+  distribution: uniform
+  f_peak_n: [11.0, 16.0]
+  s_crit_mm: [7.0, 11.0]
+
+# Measured from the rigid housing face to the cylindrical wall at 13 mm travel.
+difficulty:
+  L1: {vial_clearance_mm: 16.0}
+  L2: {vial_clearance_mm: 12.0}
+  L3: {vial_clearance_mm: 9.0}
+
+evaluation:
+  min_unlatch_travel_mm: 11.5  # inclusive
+  max_vial_impact_n: 1.5       # inclusive
+  max_vial_tilt_deg: 5.0       # strict

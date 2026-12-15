@@ -225,6 +225,8 @@ class RoboExactEnv:
                 wp.array(gc, dtype=wp.float32, device=self.cfg.device),
             )
 
+        self.task.after_reset_hook(self.model, self.state_0, self.solver_mjc)
+
         # Initialize FlashTac 4.25 mm GelSight Mini bridge over the 4 finger pads
         pad_body_wp = wp.array(self.robot_info.pad_body_ids, dtype=wp.int32, device=self.cfg.device)
         pad_off_wp = wp.array(self.robot_info.pad_local_offsets, dtype=wp.transform, device=self.cfg.device)
@@ -361,6 +363,7 @@ class RoboExactEnv:
                 scatter_to_obj=True,
                 compute_optics=do_opt,
             )
+            self.task.apply_substep_forces_wp(self.model, self.state_0, self.control, self.dt_substep)
             # SolverMuJoCo uses MJWarp native contacts (`use_mujoco_contacts=True`), avoiding redundant collision pass.
             self.solver_mjc.step(self.state_0, self.state_1, self.control, self.contacts, self.dt_substep)
             self.state_0, self.state_1 = self.state_1, self.state_0

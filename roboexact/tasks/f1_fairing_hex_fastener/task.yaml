@@ -1,0 +1,34 @@
+task_id: f1_fairing_hex_fastener
+name: Motorcycle Fairing Blind Hex Quarter-Turn Lock
+quadrant: Q2_Fitting
+physics: MJWarp
+control_hz: 25
+physics_hz: 1000
+
+# Origin between the two front bore mouths. +X points into the sealed sockets.
+workspace:
+  table_top_z_m: 0.750
+  fairing_xyz_m: [0.380, 0.000, 0.910]
+  slot_offsets_y_m: [-0.028, 0.028]
+  brake_line_xyz_m: [0.425, 0.000, 0.865]
+  tray_xyz_m: [0.300, -0.260, 0.750]
+  pickup_xyz_m: [0.300, -0.260, 0.799]
+  pickup_rpy_deg: [180, 0, 0]
+
+# One independent, uniform slot draw per reset. Do not expose it in observations.
+randomization:
+  true_slot: [0, 1]
+
+# Independent uniform +/- half ranges. The tray travels with the stud.
+# Height adjusts the two risers, keeping the mounting plate on the table.
+difficulty:
+  L1: {fairing_xy_mm: 2, fairing_yaw_deg: 1, fairing_z_mm: 2, stud_xy_mm: 3, stud_yaw_deg: 4}
+  L2: {fairing_xy_mm: 6, fairing_yaw_deg: 3, fairing_z_mm: 5, stud_xy_mm: 7, stud_yaw_deg: 12}
+  L3: {fairing_xy_mm: 10, fairing_yaw_deg: 5, fairing_z_mm: 8, stud_xy_mm: 12, stud_yaw_deg: 20}
+
+evaluation:
+  max_brake_line_force_n: 2.5
+  pull_out_retention_n: 15.0
+  lock_angle_deg: 90.0
+  lock_tolerance_deg: 3.0
+  insertion_depth_m: 0.010

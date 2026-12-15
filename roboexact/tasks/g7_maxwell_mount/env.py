@@ -216,3 +216,9 @@ class G7MaxwellMountTask(RoboExactTask):
                 "body_id": mount_id,
             },
         ]
+
+    def make_expert(self, planners=None, use_curobo: bool = True):
+        from .expert_controller import G7MaxwellExpertController
+
+        rp = planners.get("right") if isinstance(planners, dict) else None
+        return G7MaxwellExpertController(planner=rp, use_curobo=use_curobo)

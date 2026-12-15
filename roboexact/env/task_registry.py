@@ -30,7 +30,16 @@ def make_task(task_id: str, difficulty: str = "L1", **kwargs) -> RoboExactTask:
 
 
 def _ensure_builtin_tasks_loaded() -> None:
-    try:
-        from ..tasks import g7_maxwell_mount  # noqa: F401
-    except Exception:
-        pass
+    import importlib
+
+    for mod_name in (
+        "..tasks.g7_maxwell_mount",
+        "..tasks.f1_fairing_hex_fastener",
+        "..tasks.g1_planetary_gearbox",
+        "..tasks.f5_blind_dovetail_wedge",
+        "..tasks.c4_overcenter_latch_vial",
+    ):
+        try:
+            importlib.import_module(mod_name, __package__)
+        except Exception:
+            pass

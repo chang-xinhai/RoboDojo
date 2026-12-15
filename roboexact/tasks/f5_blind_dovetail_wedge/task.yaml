@@ -1,0 +1,42 @@
+task_id: f5_blind_dovetail_wedge
+name: Blind Sliding Dovetail with Bimanual Locking Wedge
+quadrant: Q2_Fitting
+physics: MJWarp
+control_hz: 25
+physics_hz: 1000
+
+# Joint frame at the symmetric front opening. Both pieces approach along local +X.
+workspace:
+  table_top_z_m: 0.750
+  mouth_xyz_m: [0.345, 0.000, 0.910]
+  tenon_stand_xyz_m: [0.260, -0.260, 0.750]
+  wedge_stand_xyz_m: [0.260, 0.260, 0.750]
+  tenon_tcp_local_m: [-0.025, 0.0, 0.008]
+  wedge_tcp_local_m: [-0.085, 0.0, 0.0]
+  stand_to_piece_z_m: 0.044
+  tenon_gap_m: 0.036
+  wedge_gap_m: 0.032
+  right_release_retract_z_m: 0.120
+
+randomization:
+  slide_dir: [-1, 1]
+  # Each stand and its workpiece move together. The two stands vary independently.
+difficulty:
+  L1: {mortise_xy_mm: 3, mortise_yaw_deg: 2, dz_mm: 3, staging_xy_mm: 4, staging_yaw_deg: 3}
+  L2: {mortise_xy_mm: 7, mortise_yaw_deg: 5, dz_mm: 7, staging_xy_mm: 8, staging_yaw_deg: 6}
+  L3: {mortise_xy_mm: 12, mortise_yaw_deg: 8, dz_mm: 12, staging_xy_mm: 12, staging_yaw_deg: 10}
+
+evaluation:
+  slide_travel_mm: 40.0
+  wrong_way_limit_mm: 2.0
+  wedge_opposite_y_mm: 16.0
+  wedge_seating_force_n: [6.0, 10.0]
+  pos_err_mm: 0.5
+  rot_err_deg: 0.5
+  pull_out_force_n: 20.0
+  pull_out_axis_local: [-1, 0, 0]
+  pull_out_duration_s: 0.25
+  pull_out_max_displacement_mm: 1.0
+  # Peak displacement must be strictly below the threshold. Release the
+  # wedge hand and leave Y free during the level, orientation-guided pull.
+  pull_out_free_lateral: true

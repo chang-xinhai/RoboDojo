@@ -78,3 +78,21 @@ class RoboExactTask(ABC):
     ) -> List[Dict[str, object]]:
         """Optional multi-material PBR USD asset specs for `IsaacSimRTXRenderer`."""
         return []
+
+    def after_reset_hook(self, model: newton.Model, state_0: newton.State, solver_mjc: object) -> None:
+        """Optional hook called once after `builder.finalize()` & `SolverMuJoCo` creation."""
+        return None
+
+    def apply_substep_forces_wp(
+        self,
+        model: newton.Model,
+        state: newton.State,
+        control: newton.Control,
+        dt: float,
+    ) -> None:
+        """Optional 1 kHz CUDA-Graph-safe Warp force hook called each substep before `solver_mjc.step`."""
+        return None
+
+    def make_expert(self, planners: Optional[Dict[str, object]] = None, use_curobo: bool = True) -> object:
+        """Optional factory returning this task's strictly isolated `step(obs, visible_state_proxy)` expert."""
+        raise NotImplementedError(f"Task {self.task_id!r} does not implement make_expert()")

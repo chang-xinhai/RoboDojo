@@ -32,7 +32,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from PIL import Image
@@ -231,6 +231,7 @@ class TaskUSDAssetSpec:
     fixed_pos_w: Tuple[float, float, float] = (0.0, 0.0, 0.0)
     fixed_quat_xyzw: Tuple[float, float, float, float] = (0.0, 0.0, 0.0, 1.0)
     fixed_scale_xyz: Tuple[float, float, float] = (1.0, 1.0, 1.0)
+    post_load_fn: Optional[Callable[[Any], None]] = None
 
 
 class IsaacSimRTXRenderer:
@@ -641,6 +642,8 @@ class IsaacSimRTXRenderer:
         for spec in asset_specs:
             p = UsdGeom.Xform.Define(self.stage, f"/World/TaskObjects/{spec.name}")
             p.GetPrim().GetReferences().AddReference(str(Path(spec.usd_path).resolve()))
+            if spec.post_load_fn is not None:
+                spec.post_load_fn(p.GetPrim())
             if spec.body_id < 0:
                 _set_prim_pose_world(p.GetPrim(), spec.fixed_pos_w, spec.fixed_quat_xyzw, spec.fixed_scale_xyz)
             self._task_assets.append((spec, p.GetPrim()))

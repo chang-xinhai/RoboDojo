@@ -22,6 +22,7 @@ recordings/
 *.npy
 *.h5
 *.hdf5
+*.rrd
 *.zarr
 *.ckpt
 *.pt

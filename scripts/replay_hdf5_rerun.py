@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Reproducible HDF5 -> Rerun (`.rrd`) Multi-Modal Replay & Blueprint Recorder for RoboExact.
+"""Reproducible HDF5 -> Rerun (`.rrd`) Bimanual Multi-Modal Replay & Blueprint Recorder for RoboExact.
 
-Reads any complete RoboExact `.hdf5` episode (Option B: strictly 7 raw commercial cameras — Head
-D435i RGB/IR-L/IR-R + Dual Wrist D405 RGB-L/R, NO derived SGBM depth; 4 GelSight Mini pads;
-1 kHz joint torques & wrist wrenches; actions; and task eval metrics) and records a cleanly
-flushed, self-contained Rerun `.rrd` file with an organized `rr.blueprint.Blueprint`.
-
-Usage:
-    python scripts/replay_hdf5_rerun.py episode.hdf5 --save-rrd episode.rrd
-    rerun episode.rrd
+Supports ALL RoboExact tasks (G7, F1, G1, F5, C4, and future Pilot-8/Core-16/Full-32 tasks):
+  - Strictly 7 raw commercial cameras (Head D435i RGB/IR-L/IR-R + Dual Wrist D405 RGB-L/R, NO SGBM)
+  - Optional non-policy QA 3/4 studio overview camera (`qa_spectator/overview_rgb`)
+  - ALL 4 GelSight Mini 4.25 mm pads (Left-In, Left-Out, Right-In, Right-Out) with high-res
+    240x180 3-LED optical RGB + 7x9 displaced markers + Shear Arrows + Spectral_r depth (near=blue)
+  - 3D Bimanual Workspace (Left & Right TCP trails + all tracked dynamic workpieces)
+  - Dynamic live time-series for bilateral tactile forces, gripper widths, slip, and all `eval/*` metrics.
 """
 
 from __future__ import annotations
@@ -56,13 +55,7 @@ def colorize_tactile_depth_spectral_r(
     vmax_mm: float = 0.70,
     out_hw: Optional[tuple[int, int]] = None,
 ) -> np.ndarray:
-    """Colorize unmasked GelSight Mini camera-to-surface depth with `Spectral_r` (near blue, far red).
-
-    In a GelSight Mini camera looking outward through the 4.25 mm elastomer:
-      - Higher inward indentation `d > 0` brings the elastomer surface CLOSER to the camera -> BLUE (near).
-      - Zero indentation `d = 0` leaves the elastomer at its FARTHEST resting plane -> RED (far).
-    Float32 depth is bicubically upsampled BEFORE LUT mapping so diverging `Spectral_r` hues stay crisp.
-    """
+    """Colorize unmasked GelSight Mini camera-to-surface depth with `Spectral_r` (near blue, far red)."""
     d_raw = np.asarray(depth_m, dtype=np.float32)
     if out_hw is not None and (d_raw.shape[0] != out_hw[0] or d_raw.shape[1] != out_hw[1]):
         zy = out_hw[0] / float(d_raw.shape[0])
@@ -71,7 +64,6 @@ def colorize_tactile_depth_spectral_r(
 
     d_mm = d_raw * 1000.0
     valid = np.isfinite(d_mm)
-    # Camera distance proxy: z_rel = 1.0 - clip(d_mm / vmax_mm, 0, 1) -> deep contact = 0 (near blue), flat = 1 (far red)
     z_norm = 1.0 - np.clip(d_mm / max(float(vmax_mm), 1e-4), 0.0, 1.0)
     idx = np.clip(np.rint(z_norm * 255.0), 0, 255).astype(np.int32)
     rgb = _SPECTRAL_R_LUT[idx]
@@ -91,7 +83,7 @@ def _encode_png(img: np.ndarray) -> bytes:
     return buf.getvalue()
 
 
-def _make_blueprint(*, has_cams: bool, has_overview: bool):
+def _make_blueprint(*, has_cams: bool, has_overview: bool, left_tactile_active: bool):
     import rerun.blueprint as rrb
 
     rows = []
@@ -123,22 +115,34 @@ def _make_blueprint(*, has_cams: bool, has_overview: bool):
         )
         shares.append(1.0)
 
-    rows.append(
-        rrb.Horizontal(
-            rrb.Spatial2DView(origin="tactile/right_pad_in/rgb", name="GelSight Mini R-In RGB (3-LED + 7x9 Markers)"),
-            rrb.Spatial2DView(origin="tactile/right_pad_in/depth_spectral_r", name="GelSight Mini R-In Depth (Spectral_r, near=blue)"),
-            rrb.Spatial2DView(origin="tactile/right_pad_out/rgb", name="GelSight Mini R-Out RGB (3-LED + 7x9 Markers)"),
-            rrb.Spatial2DView(origin="tactile/right_pad_out/depth_spectral_r", name="GelSight Mini R-Out Depth (Spectral_r, near=blue)"),
-            name="GelSight Mini 4.25mm Tactile (Right Active Gripper)",
+    if left_tactile_active:
+        # Bimanual tactile view: show active pads of BOTH Left & Right GelSight Mini grippers!
+        rows.append(
+            rrb.Horizontal(
+                rrb.Spatial2DView(origin="tactile/left_pad_in/rgb", name="Left GelSight In RGB (3-LED)"),
+                rrb.Spatial2DView(origin="tactile/left_pad_in/depth_spectral_r", name="Left GelSight In Depth (Spectral_r)"),
+                rrb.Spatial2DView(origin="tactile/right_pad_in/rgb", name="Right GelSight In RGB (3-LED)"),
+                rrb.Spatial2DView(origin="tactile/right_pad_in/depth_spectral_r", name="Right GelSight In Depth (Spectral_r)"),
+                name="Bimanual GelSight Mini 4.25mm Tactile (Left + Right Grippers)",
+            )
         )
-    )
+    else:
+        rows.append(
+            rrb.Horizontal(
+                rrb.Spatial2DView(origin="tactile/right_pad_in/rgb", name="GelSight Mini R-In RGB (3-LED + 7x9 Markers)"),
+                rrb.Spatial2DView(origin="tactile/right_pad_in/depth_spectral_r", name="GelSight Mini R-In Depth (Spectral_r, near=blue)"),
+                rrb.Spatial2DView(origin="tactile/right_pad_out/rgb", name="GelSight Mini R-Out RGB (3-LED + 7x9 Markers)"),
+                rrb.Spatial2DView(origin="tactile/right_pad_out/depth_spectral_r", name="GelSight Mini R-Out Depth (Spectral_r, near=blue)"),
+                name="GelSight Mini 4.25mm Tactile (Right Active Gripper)",
+            )
+        )
     shares.append(0.95)
 
     rows.append(
         rrb.Horizontal(
-            rrb.Spatial3DView(origin="world", name="3D Workspace & Trajectories"),
-            rrb.TimeSeriesView(origin="plots/tactile_force_n", name="Tactile Force & Preload [N]"),
-            rrb.TimeSeriesView(origin="plots/seating_error", name="Maxwell 3-Pin Error [mm / deg]"),
+            rrb.Spatial3DView(origin="world", name="3D Bimanual Workspace & Trajectories"),
+            rrb.TimeSeriesView(origin="plots/tactile_force_n", name="Bilateral Tactile Forces [N]"),
+            rrb.TimeSeriesView(origin="plots/task_metrics", name="Task Evaluation Metrics"),
             rrb.TimeSeriesView(origin="plots/gripper_width_mm", name="Gripper Width [mm] & Slip"),
             name="3D Kinematics & Telemetry",
         )
@@ -189,8 +193,15 @@ def export_hdf5_to_rrd(
         has_cams = len(present_cams) > 0
         has_overview = "qa_spectator/overview_rgb" in f
 
+        f_oracle = f["observations/tactile/track3a_oracle_force_w_25hz"][:]
+        left_tactile_active = bool(float(np.linalg.norm(f_oracle[:, 0:2, :], axis=-1).max()) > 0.25)
+
         app_id = f"RoboExact_{task_id}_{difficulty}_seed{seed}"
-        blueprint = _make_blueprint(has_cams=has_cams, has_overview=has_overview)
+        blueprint = _make_blueprint(
+            has_cams=has_cams,
+            has_overview=has_overview,
+            left_tactile_active=left_tactile_active,
+        )
         rec = rr.RecordingStream(app_id)
         if spawn:
             rec.spawn()
@@ -239,22 +250,29 @@ def export_hdf5_to_rrd(
             ee_r = f["observations/proprio/ee_pose_right_w"][:]
             grip_l = f["observations/proprio/gripper_width_left_m"][:]
             grip_r = f["observations/proprio/gripper_width_right_m"][:]
-            f_oracle = f["observations/tactile/track3a_oracle_force_w_25hz"][:]
             f_est = f["observations/tactile/track2_est_force_w"][:]
             slip_oracle = f["observations/tactile/track3a_oracle_slip_25hz"][:]
-            pos_err = f["eval/pos_err_mm"][:] if "eval/pos_err_mm" in f else np.zeros(T, dtype=np.float32)
-            rot_err = f["eval/rot_err_deg"][:] if "eval/rot_err_deg" in f else np.zeros(T, dtype=np.float32)
-            pin_err = f["eval/max_pin_err_mm"][:] if "eval/max_pin_err_mm" in f else np.zeros(T, dtype=np.float32)
-            preload_n = f["eval/peak_preload_n"][:] if "eval/peak_preload_n" in f else np.zeros(T, dtype=np.float32)
             phases = [bytes(p).split(b"\x00", 1)[0].decode("utf-8", errors="ignore") for p in f["actions/phase"][:]]
             tracked_poses = f["eval/tracked_body_poses"][:] if "eval/tracked_body_poses" in f else None
 
-            # Adaptive scene depth display range (near=blue deep indentation, far=red flat gel)
+            # Load ALL scalar numeric eval/* metrics dynamically for any task!
+            eval_scalars: dict[str, np.ndarray] = {}
+            if "eval" in f:
+                for k, ds in f["eval"].items():
+                    if k in ("tracked_body_poses", "success") or ds.ndim != 1:
+                        continue
+                    if np.issubdtype(ds.dtype, np.number):
+                        eval_scalars[k] = ds[:]
+
             max_depth_mm = float(np.nanmax(f["observations/tactile/track1_depth_fov_m"][:]) * 1000.0)
             vmax_mm = max(0.65, min(2.0, max_depth_mm * 1.15))
 
+            ee_l_trail = []
             ee_r_trail = []
-            mount_trail = []
+            obj_trails: list[list[list[float]]] = (
+                [[] for _ in range(tracked_poses.shape[1])] if tracked_poses is not None else []
+            )
+            obj_colors = [[40, 190, 255], [255, 190, 50], [110, 230, 130], [230, 110, 220]]
             pad_names = ("left_pad_in", "left_pad_out", "right_pad_in", "right_pad_out")
 
             for t in range(T):
@@ -303,34 +321,39 @@ def export_hdf5_to_rrd(
                             rr.Arrows2D(origins=origins, vectors=vecs, colors=[[255, 220, 40]], radii=[1.0]),
                         )
                     else:
-                        # Explicitly clear shear arrows on release so they never freeze over an empty pad!
                         rec.log(f"tactile/{pname}/rgb/shear_flow", rr.Clear(recursive=False))
 
+                ee_l_trail.append(ee_l[t, :3].tolist())
                 ee_r_trail.append(ee_r[t, :3].tolist())
                 rec.log("world/ee_left_tcp", rr.Points3D([ee_l[t, :3]], colors=[[70, 150, 255]], radii=[0.014], labels=["L_TCP"]))
+                rec.log("world/ee_left_trail", rr.LineStrips3D([ee_l_trail], colors=[[70, 150, 255]], radii=[0.003]))
                 rec.log("world/ee_right_tcp", rr.Points3D([ee_r[t, :3]], colors=[[255, 130, 50]], radii=[0.014], labels=[f"R_TCP ({phases[t]})"]))
                 rec.log("world/ee_right_trail", rr.LineStrips3D([ee_r_trail], colors=[[255, 150, 60]], radii=[0.003]))
-                if tracked_poses is not None and tracked_poses.shape[1] > 0:
-                    mp = tracked_poses[t, 0, :3]
-                    mount_trail.append(mp.tolist())
-                    rec.log("world/g7_mirror_mount", rr.Points3D([mp], colors=[[40, 190, 255]], radii=[0.022], labels=["G7_Mount"]))
-                    rec.log("world/g7_mount_trail", rr.LineStrips3D([mount_trail], colors=[[40, 190, 255]], radii=[0.003]))
+                if tracked_poses is not None:
+                    for obj_i in range(tracked_poses.shape[1]):
+                        mp = tracked_poses[t, obj_i, :3]
+                        obj_trails[obj_i].append(mp.tolist())
+                        col = obj_colors[obj_i % len(obj_colors)]
+                        rec.log(f"world/object_{obj_i}", rr.Points3D([mp], colors=[col], radii=[0.020], labels=[f"Obj_{obj_i}"]))
+                        rec.log(f"world/object_{obj_i}_trail", rr.LineStrips3D([obj_trails[obj_i]], colors=[col], radii=[0.0025]))
 
+                f_lin = float(np.linalg.norm(f_oracle[t, 0]))
+                f_lout = float(np.linalg.norm(f_oracle[t, 1]))
                 f_rin = float(np.linalg.norm(f_oracle[t, 2]))
                 f_rout = float(np.linalg.norm(f_oracle[t, 3]))
-                f_est_r = float(np.linalg.norm(f_est[t, 2]) + np.linalg.norm(f_est[t, 3]))
-                rec.log("plots/tactile_force_n/right_pad_in_oracle", rr.Scalars(f_rin))
-                rec.log("plots/tactile_force_n/right_pad_out_oracle", rr.Scalars(f_rout))
-                rec.log("plots/tactile_force_n/right_est_track2_sum", rr.Scalars(f_est_r))
-                rec.log("plots/tactile_force_n/peak_preload_n", rr.Scalars(float(preload_n[t])))
+                rec.log("plots/tactile_force_n/left_pad_sum", rr.Scalars(f_lin + f_lout))
+                rec.log("plots/tactile_force_n/right_pad_in", rr.Scalars(f_rin))
+                rec.log("plots/tactile_force_n/right_pad_out", rr.Scalars(f_rout))
+                rec.log("plots/tactile_force_n/right_track2_est_sum", rr.Scalars(float(np.linalg.norm(f_est[t, 2]) + np.linalg.norm(f_est[t, 3]))))
 
-                rec.log("plots/seating_error/pos_err_mm", rr.Scalars(float(pos_err[t])))
-                rec.log("plots/seating_error/rot_err_deg", rr.Scalars(float(rot_err[t])))
-                rec.log("plots/seating_error/max_pin_err_mm", rr.Scalars(float(pin_err[t])))
+                for mkey, arr in eval_scalars.items():
+                    val = float(arr[t])
+                    if math.isfinite(val):
+                        rec.log(f"plots/task_metrics/{mkey}", rr.Scalars(val))
 
                 rec.log("plots/gripper_width_mm/right_gap_mm", rr.Scalars(float(grip_r[t] * 1000.0)))
                 rec.log("plots/gripper_width_mm/left_gap_mm", rr.Scalars(float(grip_l[t] * 1000.0)))
-                rec.log("plots/gripper_width_mm/right_slip_ratio_x100", rr.Scalars(float(max(slip_oracle[t, 2], slip_oracle[t, 3]) * 100.0)))
+                rec.log("plots/gripper_width_mm/max_slip_ratio_x100", rr.Scalars(float(np.max(slip_oracle[t]) * 100.0)))
         finally:
             if not spawn:
                 rec.flush()
