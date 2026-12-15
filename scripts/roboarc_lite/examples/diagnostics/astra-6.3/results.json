@@ -1,0 +1,216 @@
+{
+  "model": "GPT-6.3 Astra",
+  "reasoning_effort": "xhigh",
+  "scope": "Controller development and physical diagnostics. Zero newly verified uninterrupted seed-zero task passes.",
+  "cases": {
+    "stegesund": {
+      "archive": "stegesund.zip",
+      "sha256": "08a298a2d1709d3812db4efc8ebdc0d04e7fe87dcd292cf82c9bb8c484cd3382",
+      "bytes": 2833223,
+      "whole_task_pass": false,
+      "backend": "Isaac Sim",
+      "start_row": 375000,
+      "original_hold_rows": 400,
+      "variants": [
+        {
+          "run": "feedback-flat-to-rod/rod",
+          "nominal": false,
+          "settled": false,
+          "rod": {
+            "pos_mm": 1.567,
+            "rot_deg": 4.04,
+            "ok": false
+          },
+          "state_sha256": "3bd63983f1964a78ac027a5423749cb30741a426af89670a357c58a17ef975d5",
+          "controls_sha256": "e13166c516f72236d02247f6b1de94c7951a505240c4aa4a2b5522571c6ee970"
+        },
+        {
+          "run": "dec15-control-original",
+          "nominal": true,
+          "settled": true,
+          "rod": {
+            "pos_mm": 0.094,
+            "rot_deg": 0.581,
+            "ok": true
+          },
+          "state_sha256": "5ca1692b55b522a2db3c63413f5968399429ecfe8521b49edd00cf5906974d75",
+          "controls_sha256": "dd9981a35fae55351727701ab34188fbcd2350c394cb293cf1b33415291182fe"
+        },
+        {
+          "run": "dec15-control-corrected",
+          "nominal": true,
+          "settled": true,
+          "rod": {
+            "pos_mm": 0.094,
+            "rot_deg": 0.581,
+            "ok": true
+          },
+          "state_sha256": "959dfda6a20890acb2e95117a39309fc677e71612e57118acb4573568e013520",
+          "controls_sha256": "16ba1f0bbbeda065e1f32d44cc242c54213c15266177d57db50f315c1f622fb4"
+        },
+        {
+          "run": "dec15-clearance-1",
+          "nominal": true,
+          "settled": true,
+          "rod": {
+            "pos_mm": 0.094,
+            "rot_deg": 0.581,
+            "ok": true
+          },
+          "state_sha256": "959dfda6a20890acb2e95117a39309fc677e71612e57118acb4573568e013520",
+          "controls_sha256": "16ba1f0bbbeda065e1f32d44cc242c54213c15266177d57db50f315c1f622fb4"
+        }
+      ],
+      "corrected_terminal_byte_match": true
+    },
+    "svallet": {
+      "archive": "svallet.zip",
+      "sha256": "42b51d3f64a962a50155092bd2940b756f97727e2bf767ca8c1f660809ad2e29",
+      "bytes": 6679657,
+      "whole_task_pass": false,
+      "backend": "Isaac Sim",
+      "start_row": 229000,
+      "end_row": 230080,
+      "turns": 7.851916824195744,
+      "gap_mm": 3.2696517993809793,
+      "dependencies_ok": false,
+      "shade_slip_mm": 20.01888385842328
+    },
+    "kyrre": {
+      "archive": "kyrre.zip",
+      "sha256": "e578600704cd3f36781c56cb65a4fef046a38659df695c621c8ca505f8d3e512",
+      "bytes": 2373388,
+      "whole_task_pass": false,
+      "backend": "Isaac Sim",
+      "start_row": 392980,
+      "end_row": 395400,
+      "cycles": [
+        [
+          394192,
+          7.752433,
+          1.651786,
+          0.040928,
+          0.108603,
+          true,
+          false
+        ],
+        [
+          395400,
+          7.709434,
+          1.670837,
+          0.048706,
+          0.082205,
+          true,
+          false
+        ]
+      ],
+      "fields": [
+        "row",
+        "turns",
+        "gap_mm",
+        "lateral_mm",
+        "tilt_deg",
+        "first",
+        "second"
+      ],
+      "first_latched": true,
+      "second_latched": false
+    },
+    "wire-splicing-01": {
+      "archive": "wire-splicing-01.zip",
+      "sha256": "9fe3602c5d1de31d63edb6617bd6e0aaab0a898c645a8b7349340ec999f88512",
+      "bytes": 2597761,
+      "whole_task_pass": false,
+      "backend": "Isaac Sim",
+      "start_row": 6187,
+      "end_row": 6435,
+      "peak_wrap_turns": 0.13219,
+      "peak_both_turns": 0.0,
+      "pierced_rows": 248
+    },
+    "knot-untying-07": {
+      "archive": "knot-untying-07.zip",
+      "sha256": "40f796e355f9113db809d333fb6f90d54bf3067c6f30f6fb82a7f8fce09c8ef9",
+      "bytes": 1256729,
+      "whole_task_pass": false,
+      "backend": "MuJoCo compliant loads applied to rope links, diagnostic only",
+      "source_row": 29731,
+      "isaac_retested": false,
+      "geometry_probes": [
+        {
+          "link": 380,
+          "label": "settled",
+          "t": 1.8900000000001205,
+          "closest_links": [
+            312,
+            366
+          ],
+          "approx_gap_mm": 8.46194910724885,
+          "min_y_link": 351,
+          "max_y_link": 47,
+          "min_y_mm": 154.56196473058066,
+          "max_y_mm": 307.91812995799006,
+          "outside_centers": 2,
+          "peak_z_mm": 923.9997323042412
+        },
+        {
+          "link": 388,
+          "label": "settled",
+          "t": 1.8900000000001205,
+          "closest_links": [
+            320,
+            373
+          ],
+          "approx_gap_mm": 8.430558117425514,
+          "min_y_link": 347,
+          "max_y_link": 47,
+          "min_y_mm": 149.50704672732235,
+          "max_y_mm": 307.9181298457171,
+          "outside_centers": 8,
+          "peak_z_mm": 924.0032016823906
+        },
+        {
+          "link": 393,
+          "label": "settled",
+          "t": 1.8900000000001205,
+          "closest_links": [
+            320,
+            373
+          ],
+          "approx_gap_mm": 8.474486737210748,
+          "min_y_link": 351,
+          "max_y_link": 47,
+          "min_y_mm": 157.2055440256107,
+          "max_y_mm": 307.91812970556606,
+          "outside_centers": 0,
+          "peak_z_mm": 924.0186879485411
+        }
+      ],
+      "centerline_diagnostics": {
+        "scope": "Diagnostic reconstructed centerline. No gripper, FEM or whole-task verdict.",
+        "393": {
+          "planar_on_centers": true,
+          "outside_xy_centers": 0,
+          "projected_degenerate": false,
+          "minimum_nonlocal_distance_m": 0.008408474299532807
+        },
+        "388": {
+          "planar_on_centers": true,
+          "outside_xy_centers": 8,
+          "projected_degenerate": false,
+          "minimum_nonlocal_distance_m": 0.008406518335340833
+        },
+        "380": {
+          "planar_on_centers": true,
+          "outside_xy_centers": 2,
+          "projected_degenerate": false,
+          "minimum_nonlocal_distance_m": 0.008413009964742297
+        },
+        "resampled_archive_centers": {
+          "projected_degenerate": false,
+          "minimum_nonlocal_distance_m": 0.008068255711181341
+        }
+      }
+    }
+  }
+}
