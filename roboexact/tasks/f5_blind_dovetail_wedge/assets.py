@@ -359,7 +359,7 @@ def add_dovetail_tenon(builder, position, rotation):
 
 
 def add_locking_wedge(builder, position, rotation):
-    return _moving(builder, position, rotation, "wedge", "f5_locking_wedge", wedge_boxes(), 0.062)
+    return _moving(builder, position, rotation, "wedge", "f5_locking_wedge", wedge_boxes(), 0.135)
 
 
 def sample_layout(config, level, seed):

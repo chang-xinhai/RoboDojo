@@ -69,6 +69,12 @@ class F1FairingHexExpertController:
         self._score_samples = {0: [], 1: []}
         self._chosen_slot: Optional[int] = None
         self._release_gap_start = OPEN_GAP_M
+        self._ins_x_loc = -0.095
+        self._ins_dither_idx = 0
+        self._ins_z_off = 0.0
+        self._ins_y_off = 0.0
+        self._ins_roll_rad = 0.0
+        self._ins_seat_ticks = 0
 
     def _enter(self, phase: str) -> None:
         self.phase = phase
@@ -109,7 +115,9 @@ class F1FairingHexExpertController:
         self._R_r_pick = hand_rot_from_z_and_y(R_s0[:, 2], R_s0[:, 1])
         self._R_r_insert = hand_rot_from_z_and_y(self._R_f[:, 0], self._R_f[:, 1])  # crossbar horizontal along +Y_fair
         self._R_r_locked = hand_rot_from_z_and_y(self._R_f[:, 0], self._R_f[:, 2])  # crossbar vertical (+90 deg lock!)
-        self._r_gap_nom = 2.0 * float(st["grip_half_m"][1]) - 0.0044  # 32 - 4.4 = 27.6 mm (firm torque-lock grip!)
+        self._r_gap_nom = 2.0 * float(st["grip_half_m"][1]) - 0.0052  # 32 - 5.2 = 26.8 mm (~15 N zero-droop grip!)
+        # Measured COM droop (-0.32 mm) + 38.9 mm shaft pitch droop (-0.34 mm) = -0.66 mm at crossbar tip -> +0.70 mm centers dead-on inside ±0.40 mm keyway!
+        self._stud_z_comp = 0.0007
 
         # Fairing lower-body + top visor obstacles so cuRobo routes cleanly around the +Y doorway!
         fair_obs = [
@@ -134,9 +142,9 @@ class F1FairingHexExpertController:
         y_loc = self._slot_ys[slot_idx]
         return self._f_orig + self._R_f @ np.array([self._probe_x_mid, y_loc, self._probe_z_bias + z_lift], dtype=np.float64)
 
-    def _slot_insert_world(self, slot_idx: int, x_loc: float) -> np.ndarray:
+    def _slot_insert_world(self, slot_idx: int, x_loc: float, z_loc: float = 0.0) -> np.ndarray:
         y_loc = self._slot_ys[slot_idx]
-        return self._f_orig + self._R_f @ np.array([x_loc, y_loc, 0.0], dtype=np.float64)
+        return self._f_orig + self._R_f @ np.array([x_loc, y_loc, z_loc], dtype=np.float64)
 
     def step(self, obs: ObservationPacket, visible_state_proxy: VisibleStateProxy) -> ActionPacket:
         if not self._prepared:
@@ -224,17 +232,17 @@ class F1FairingHexExpertController:
         elif phase == "R_GRASP_STUD":
             self.right.gap_cmd, ok, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._r_gap_nom,
-                close_ticks=self._ticks, ramp_ticks=12, min_load_n=10.0, max_load_n=24.0,
-                max_depth_m=0.0028, gap_margin_m=0.0020,
+                close_ticks=self._ticks, ramp_ticks=14, min_load_n=14.0, max_load_n=32.0,
+                max_depth_m=0.0033, gap_margin_m=0.0022,
             )
-            self._grip_ticks = self._grip_ticks + 1 if ok else 0
-            if self._grip_ticks >= 3 or self._ticks >= 24:
+            self._grip_ticks = self._grip_ticks + 1 if (ok and self._ticks > 14) else 0
+            if self._grip_ticks >= 3 or self._ticks >= 26:
                 self._enter("R_LIFT_STUD")
 
         elif phase == "R_LIFT_STUD":
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._r_gap_nom,
-                min_load_n=10.0, max_load_n=24.0, max_depth_m=0.0028, gap_margin_m=0.0020,
+                min_load_n=14.0, max_load_n=32.0, max_depth_m=0.0033, gap_margin_m=0.0022,
             )
             if self.right.step_to_pose(obs, self._stud_p0 + 0.130 * _UP, self._R_r_pick, 20, free=False, label="R_lift_stud"):
                 self._enter("R_ALIGN_SLOT")
@@ -243,30 +251,72 @@ class F1FairingHexExpertController:
             assert self._chosen_slot is not None
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._r_gap_nom,
-                min_load_n=10.0, max_load_n=24.0, max_depth_m=0.0028, gap_margin_m=0.0020,
+                min_load_n=14.0, max_load_n=32.0, max_depth_m=0.0033, gap_margin_m=0.0022,
             )
-            pre_ins = self._slot_insert_world(self._chosen_slot, self._seated_x - 0.070)
-            if self.right.step_to_pose(obs, pre_ins, self._R_r_insert, 38, free=False, label="R_align_slot"):
+            pre_ins = self._slot_insert_world(self._chosen_slot, self._seated_x - 0.065, z_loc=self._stud_z_comp)
+            if self.right.step_to_pose(obs, pre_ins, self._R_r_insert, 42, free=True, label="R_align_slot"):
+                self._ins_x_loc = self._seated_x - 0.065
+                self._ins_dither_idx = 0
+                self._ins_z_off = self._stud_z_comp
+                self._ins_y_off = 0.0
+                self._ins_roll_rad = 0.0
+                self._ins_seat_ticks = 0
                 self._enter("R_INSERT_STUD")
 
         elif phase == "R_INSERT_STUD":
             assert self._chosen_slot is not None
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._r_gap_nom,
-                min_load_n=11.0, max_load_n=26.0, max_depth_m=0.0029, gap_margin_m=0.0020,
+                min_load_n=15.0, max_load_n=34.0, max_depth_m=0.0034, gap_margin_m=0.0022,
             )
-            seat_p = self._slot_insert_world(self._chosen_slot, self._seated_x)
-            if self.right.step_to_pose(obs, seat_p, self._R_r_insert, 26, free=False, pos_arrive_m=0.0015, label="R_insert_stud"):
+            # Closed-loop tactile-guided bayonet keyway insertion!
+            f_r = np.asarray(obs.tactile.oracle_force_w_25hz[2:4], dtype=np.float64)
+            f_ax = float(-f_r.sum(axis=0) @ self._R_f[:, 0])  # axial resistance pushing -X_fair
+            tcp_loc = self._R_f.T @ (np.asarray(obs.ee_pose_right_w[:3], dtype=np.float64) - self._f_orig)
+            x_meas = float(tcp_loc[0])
+
+            # If crossbar clips keyway lip before seated depth (x_loc < -32.5 mm), do micro tactile Z/roll search!
+            if self._ins_x_loc < self._seated_x - 0.0025 and f_ax > 3.5:
+                self._ins_dither_idx += 1
+                self._ins_x_loc = max(self._seated_x - 0.065, x_meas - 0.0012)
+                dither_pattern = [
+                    (0.0, 0.0, 0.0), (0.0003, 0.0, 0.0), (-0.0003, 0.0, 0.0),
+                    (0.0006, 0.0, 0.0), (-0.0006, 0.0, 0.0), (0.0, 0.0004, 0.0),
+                    (0.0, -0.0004, 0.0), (0.0, 0.0, 0.03), (0.0, 0.0, -0.03),
+                ]
+                dz, dy, droll = dither_pattern[self._ins_dither_idx % len(dither_pattern)]
+                self._ins_z_off = self._stud_z_comp + dz
+                self._ins_y_off = dy
+                self._ins_roll_rad = droll
+            else:
+                step_x = 0.0022 if self._ins_x_loc < self._seated_x - 0.014 else 0.0014
+                self._ins_x_loc = min(self._seated_x + 0.0008, self._ins_x_loc + step_x)
+
+            c, s = math.cos(self._ins_roll_rad), math.sin(self._ins_roll_rad)
+            y_axis = c * self._R_f[:, 1] + s * self._R_f[:, 2]
+            R_ins = hand_rot_from_z_and_y(self._R_f[:, 0], y_axis)
+            p_cmd = self._f_orig + self._R_f @ np.array(
+                [self._ins_x_loc, self._slot_ys[self._chosen_slot] + self._ins_y_off, self._ins_z_off],
+                dtype=np.float64,
+            )
+            self.right.q_cmd = self.right.solve_ik(
+                p_cmd, R_ins, self.right.q_cmd, nullspace_gain=0.0, label="R_insert_step"
+            )
+            if x_meas >= self._seated_x - 0.0012:
+                self._ins_seat_ticks += 1
+            else:
+                self._ins_seat_ticks = 0
+            if self._ins_seat_ticks >= 3 or self._ticks >= 75:
                 self._enter("R_QUARTER_TURN_LOCK")
 
         elif phase == "R_QUARTER_TURN_LOCK":
             assert self._chosen_slot is not None
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._r_gap_nom,
-                min_load_n=12.0, max_load_n=28.0, max_depth_m=0.0030, gap_margin_m=0.0020,
+                min_load_n=16.0, max_load_n=36.0, max_depth_m=0.0035, gap_margin_m=0.0022,
             )
-            seat_p = self._slot_insert_world(self._chosen_slot, self._seated_x)
-            if self.right.step_to_pose(obs, seat_p, self._R_r_locked, 24, free=False, pos_arrive_m=0.0020, rot_arrive_frob=0.030, label="R_lock90"):
+            seat_p = self._slot_insert_world(self._chosen_slot, self._seated_x + 0.0004, z_loc=self._stud_z_comp)
+            if self.right.step_to_pose(obs, seat_p, self._R_r_locked, 24, free=False, pos_arrive_m=0.0025, rot_arrive_frob=0.035, label="R_lock90"):
                 self._release_gap_start = self.right.gap_cmd
                 self._enter("R_RELEASE_STUD")
 

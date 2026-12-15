@@ -238,15 +238,17 @@ class F5BlindDovetailWedgeTask(RoboExactTask):
 
         # Deterministic 20 N physical pull-out retention test (0.25 s = 7 ticks @ 25 Hz)
         req_pull_ticks = max(6, int(math.ceil(float(_EVAL["pull_out_duration_s"]) * 25.0)))
-        if both_in_place and step_index != self._last_tick:
+        if both_in_place and self._pull_ticks < req_pull_ticks and step_index != self._last_tick:
             if self._pull_start_xyz is None:
                 self._pull_start_xyz = p_tenon.copy()
-                if self._pull_active_wp is not None:
-                    self._pull_active_wp.fill_(1)
+            if self._pull_active_wp is not None:
+                self._pull_active_wp.fill_(1)
             self._pull_ticks += 1
             disp_m = assets.pull_displacement_m(self._mouth_rot, self._pull_start_xyz, p_tenon[None, :])
             self._pull_max_disp_mm = max(self._pull_max_disp_mm, disp_m * 1000.0)
-        elif not both_in_place and self._pull_ticks == 0:
+            if self._pull_ticks >= req_pull_ticks and self._pull_active_wp is not None:
+                self._pull_active_wp.zero_()
+        elif not both_in_place:
             if self._pull_active_wp is not None:
                 self._pull_active_wp.zero_()
         self._last_tick = step_index

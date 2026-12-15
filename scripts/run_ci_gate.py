@@ -44,6 +44,7 @@ def main() -> int:
         "tests/test_flashtac_conservation.py",
         "tests/test_hardware_freeze.py",
         "tests/test_replay_determinism.py",
+        "tests/test_flagship_tasks.py",
     ]
     if args.full:
         tests.append("tests/test_g7_canary.py")

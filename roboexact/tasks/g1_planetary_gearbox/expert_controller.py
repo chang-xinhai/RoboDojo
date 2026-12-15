@@ -89,16 +89,23 @@ class G1PlanetaryExpertController:
         self._brace_w = np.asarray(gb["brace_center_xyz_m"], dtype=np.float64)
         self._pad_z = float(pg["pad_z_local_m"])
 
-        # Right arm pickup on staging dock
+        # Right arm pickup on staging dock (10T involute gear is 180-deg symmetric: always align +Y_hand
+        # to the half-space of +Y_world so FR3 Right arm stays in its canonical elbow branch on 100% of seeds!)
         staging = np.asarray(pg["staging_origin_xyz_m"], dtype=np.float64)
         self._pick_w = staging + self._pad_z * _UP
         yaw_rad = math.radians(float(pg["staging_yaw_deg"]))
         R_pick_yaw = rpy_to_matrix(0.0, 0.0, yaw_rad)
-        self._R_pick = hand_rot_from_z_and_y(-_UP, R_pick_yaw[:, 1])
+        y_pick = R_pick_yaw[:, 1] if float(R_pick_yaw[1, 1]) >= 0.0 else -R_pick_yaw[:, 1]
+        self._R_pick = hand_rot_from_z_and_y(-_UP, y_pick)
 
-        # Right arm coaxial seated pose over carrier pin
+        # Right arm coaxial seated pose over carrier pin:
+        # 10T involute planet gear is 180-deg symmetric (5 full tooth pitches); pick the sign of ±Y_h
+        # closest to pickup wrist Y so wrist roll stays <= 90 deg and never clips FR3 Joint-7 limits!
         self._seat_w = self._pin_w + self._pad_z * self._n_h
-        self._R_seat_base = hand_rot_from_z_and_y(-self._n_h, self._R_h[:, 1])
+        y_seat = self._R_h[:, 1] if float(self._R_pick[:, 1] @ self._R_h[:, 1]) >= 0.0 else -self._R_h[:, 1]
+        self._y_seat_base = y_seat
+        self._x_seat_base = np.cross(y_seat, self._n_h)
+        self._R_seat_base = hand_rot_from_z_and_y(-self._n_h, self._y_seat_base)
 
         # Left arm brace pose on exterior indexing lever (jaw along housing X)
         self._R_brace = hand_rot_from_z_and_y(-self._n_h, self._R_h[:, 0])
@@ -107,14 +114,14 @@ class G1PlanetaryExpertController:
         self._l_gap_nom = float(gb["brace_grasp_width_m"]) - 0.0030
 
         # Exact housing body obstacle for collision-checked cuRobo transit
-        h_orig = np.asarray(gb["floor_origin_xyz_m"], dtype=np.float64)
-        r_out = float(gb["outer_radius_m"])
-        rim_z = float(gb["rim_z_local_m"])
+        self._h_orig = np.asarray(gb["floor_origin_xyz_m"], dtype=np.float64)
+        self._r_out = float(gb["outer_radius_m"])
+        self._rim_z = float(gb["rim_z_local_m"])
         h_box = [
             {
                 "name": "g1_housing_box",
-                "center_w": (h_orig + self._R_h @ np.array([0.0, 0.0, -0.005])).tolist(),
-                "size_xyz": [2.0 * r_out, 2.0 * r_out, rim_z + 0.025],
+                "center_w": (self._h_orig + self._R_h @ np.array([0.0, 0.0, -0.005])).tolist(),
+                "size_xyz": [2.0 * self._r_out, 2.0 * self._r_out, self._rim_z + 0.025],
                 "rot_w": self._R_h,
             }
         ]
@@ -125,7 +132,7 @@ class G1PlanetaryExpertController:
     def _seat_rot(self, phi_rad: float) -> np.ndarray:
         """Rotate Right hand around housing insertion normal +n_h by `phi_rad`."""
         c, s = math.cos(phi_rad), math.sin(phi_rad)
-        y_rot = c * self._R_h[:, 1] - s * self._R_h[:, 0]
+        y_rot = c * self._y_seat_base - s * self._x_seat_base
         return hand_rot_from_z_and_y(-self._n_h, y_rot)
 
     def _maintain_left_brace(self, obs: ObservationPacket) -> None:
@@ -153,8 +160,10 @@ class G1PlanetaryExpertController:
                     obs, self._brace_w + 0.080 * self._n_h, self._R_brace, 34, free=True, label="L_above_brace"
                 )
             if not self._r_arrived:
+                # Use straight Cartesian geodesic from canonical DEFAULT_HOME_Q_RIGHT so FR3 Right arm
+                # stays in the identical elbow-up branch across 100% of seeds (zero wrist/elbow flips!).
                 self._r_arrived = self.right.step_to_pose(
-                    obs, self._pick_w + 0.080 * _UP, self._R_pick, 34, free=True, label="R_above_pick"
+                    obs, self._pick_w + 0.080 * _UP, self._R_pick, 34, free=False, label="R_above_pick"
                 )
             if self._l_arrived and self._r_arrived:
                 self._enter("DESCEND_PICK_AND_BRACE")
@@ -194,8 +203,8 @@ class G1PlanetaryExpertController:
                 min_load_n=8.0, max_load_n=20.0, max_depth_m=0.0025, gap_margin_m=0.0018,
             )
             if r_ok or self._ticks > 5:
-                lift_p = self._pick_w + 0.170 * _UP
-                if self.right.step_to_pose(obs, lift_p, self._R_pick, 24, free=False, label="R_lift"):
+                lift_p = self._pick_w + 0.155 * _UP
+                if self.right.step_to_pose(obs, lift_p, self._R_pick, 22, free=False, label="R_lift"):
                     self._enter("TRANSPORT_ABOVE_PIN")
 
         elif phase == "TRANSPORT_ABOVE_PIN":
@@ -204,8 +213,21 @@ class G1PlanetaryExpertController:
                 obs, "right", self.right.gap_cmd, self._r_gap_nom,
                 min_load_n=8.5, max_load_n=22.0, max_depth_m=0.0026, gap_margin_m=0.0018,
             )
-            above_pin = self._seat_w + 0.095 * self._n_h
-            if self.right.step_to_pose(obs, above_pin, self._R_seat_base, 48, free=False, label="R_above_pin"):
+            # Step 1: High-altitude straight horizontal Cartesian translation keeping pickup orientation (z >= 0.96 m!)
+            above_pin = self._seat_w + 0.090 * self._n_h
+            high_xy = np.array([above_pin[0], above_pin[1], max(above_pin[2], self._pick_w[2] + 0.155)], dtype=np.float64)
+            if self.right.step_to_pose(obs, high_xy, self._R_pick, 24, free=False, pos_arrive_m=0.0025, rot_arrive_frob=0.025, label="R_high_xy"):
+                self._enter("TILT_ABOVE_PIN")
+
+        elif phase == "TILT_ABOVE_PIN":
+            self._maintain_left_brace(obs)
+            self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
+                obs, "right", self.right.gap_cmd, self._r_gap_nom,
+                min_load_n=8.5, max_load_n=22.0, max_depth_m=0.0026, gap_margin_m=0.0018,
+            )
+            # Step 2: Clean in-place coaxial tilt at z >= 0.96 m (<= 90 deg symmetric yaw, <= 20 deg tilt -> zero dip!)
+            above_pin = self._seat_w + 0.090 * self._n_h
+            if self.right.step_to_pose(obs, above_pin, self._R_seat_base, 20, free=False, pos_arrive_m=0.0020, rot_arrive_frob=0.020, label="R_tilt_pin"):
                 self._enter("APPROACH_TEETH")
 
         elif phase == "APPROACH_TEETH":

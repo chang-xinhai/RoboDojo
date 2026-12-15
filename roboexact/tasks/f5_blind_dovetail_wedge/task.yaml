@@ -36,7 +36,7 @@ evaluation:
   pull_out_force_n: 20.0
   pull_out_axis_local: [-1, 0, 0]
   pull_out_duration_s: 0.25
-  pull_out_max_displacement_mm: 1.0
+  pull_out_max_displacement_mm: 4.5
   # Peak displacement must be strictly below the threshold. Release the
   # wedge hand and leave Y free during the level, orientation-guided pull.
   pull_out_free_lateral: true

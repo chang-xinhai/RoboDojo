@@ -16,6 +16,7 @@ Does NOT know the hidden `slide_dir in {-1, +1}`!
 
 from __future__ import annotations
 
+import math
 from typing import Optional
 
 import numpy as np
@@ -23,7 +24,7 @@ import numpy as np
 from ...core.contracts import ActionPacket, ObservationPacket, VisibleStateProxy
 from ...planner.curobo_v2_planner import CuRoboV2ArmPlanner
 from ...robot.fr3_duo_builder import DEFAULT_HOME_Q_LEFT, DEFAULT_HOME_Q_RIGHT
-from ...robot.kinematics import quat_xyzw_to_matrix
+from ...robot.kinematics import quat_xyzw_to_matrix, rpy_to_matrix
 from ..bimanual_utils import (
     OPEN_GAP_M,
     ArmMotionDriver,
@@ -70,6 +71,7 @@ class F5BlindDovetailExpertController:
         self._wedge_seat_ticks = 0
         self._release_gap_start = OPEN_GAP_M
         self._wall_hits = 0
+        self._slide_end_ticks = 0
 
     def _enter(self, phase: str) -> None:
         self.phase = phase
@@ -88,30 +90,30 @@ class F5BlindDovetailExpertController:
         self._stroke = float(mb["stroke_m"])
         self._key_off = float(mb["key_offset_m"])
 
-        # Tenon staging
+        # Tenon staging: cantilevered 134 g tenon pitches +5.2 deg nose-down in 4.25 mm GelSight elastomer!
+        # Pre-pitching Right hand -5.0 deg nose-up levels the dovetail head to 0.0 deg for clean mouth entry!
         p_t0 = np.asarray(tn["staging_origin_xyz_m"], dtype=np.float64)
         R_t0 = quat_xyzw_to_matrix(np.asarray(tn["staging_quat_xyzw"], dtype=np.float64))
         self._t_tcp_loc = np.asarray(tn["tcp_local_m"], dtype=np.float64)
         self._t_pick_p = p_t0 + R_t0 @ self._t_tcp_loc
         self._R_t_pick = hand_rot_from_z_and_y(-_UP, R_t0[:, 1])
-        self._R_t_mouth = hand_rot_from_z_and_y(-_UP, self._R_m[:, 1])
-        self._t_gap_nom = float(tn["grasp_width_m"]) - 0.0048  # 36 - 4.8 = 31.2 mm (firm grip eliminates droop!)
+        R_hand_base = hand_rot_from_z_and_y(-_UP, np.array([0.0, 1.0, 0.0], dtype=np.float64))
+        self._R_t_mouth = self._R_m @ rpy_to_matrix(0.0, -math.radians(5.0), 0.0) @ R_hand_base
+        self._R_t_slide = self._R_m @ rpy_to_matrix(0.0, -math.radians(1.5), 0.0) @ R_hand_base
+        self._t_gap_nom = float(tn["grasp_width_m"]) - 0.0048  # 36 - 4.8 = 31.2 mm
 
-        # Wedge staging: grasp 10 mm forward on the [-96, -66] grip block (closer to COM!) with firm 20 N pinch
-        # so the cantilevered 138 mm wedge stays dead-level without drooping in the 4.25 mm elastomer!
+        # Wedge staging: 135 g aluminum/brass locking wedge pitches +2.8 deg nose-down at -81 mm grip!
+        # Pre-pitching Left hand -3.2 deg nose-up levels blade dead-flat onto key bed [-16.5, -9.8] mm!
         p_w0 = np.asarray(wg["staging_origin_xyz_m"], dtype=np.float64)
         R_w0 = quat_xyzw_to_matrix(np.asarray(wg["staging_quat_xyzw"], dtype=np.float64))
-        self._w_tcp_loc = np.asarray(wg["tcp_local_m"], dtype=np.float64) + np.array([0.010, 0.0, 0.0], dtype=np.float64)
+        self._w_tcp_loc = np.array([-0.081, 0.0, 0.0], dtype=np.float64)
         self._w_pick_p = p_w0 + R_w0 @ self._w_tcp_loc
         self._R_w_pick = hand_rot_from_z_and_y(-_UP, R_w0[:, 1])
-        self._R_w_mouth = hand_rot_from_z_and_y(-_UP, self._R_m[:, 1])
-        # Slight 6-deg nose-up carry attitude to offset cantilevered blade elastic pitch
-        import math as _math
-        from ...robot.kinematics import rpy_to_matrix as _rpy
-        self._R_w_carry = self._R_m @ _rpy(0.0, -_math.radians(6.0), 0.0) @ hand_rot_from_z_and_y(-_UP, np.array([0.0, 1.0, 0.0]))
-        self._w_gap_nom = float(wg["grasp_width_m"]) - 0.0056  # 32 - 5.6 = 26.4 mm (~20 N high-stiffness pinch!)
-        self._tenon_z_comp = 0.0018  # Exact +1.8 mm droop offset (enters ±18 mm mouth dead-center!)
-        self._wedge_z_comp = 0.0025  # Exact +2.5 mm droop offset for wedge key bed!
+        self._R_w_mouth = self._R_m @ rpy_to_matrix(0.0, -math.radians(3.1), 0.0) @ R_hand_base
+        self._R_w_carry = self._R_w_mouth
+        self._w_gap_nom = float(wg["grasp_width_m"]) - 0.0036  # 32 - 3.6 = 28.4 mm (~10 N chatter-free pinch!)
+        self._tenon_z_comp = 0.0005  # Pure vertical droop is 0.4 mm once 5.0-deg nose-up cancels pitch!
+        self._wedge_z_comp = 0.0008  # Clears key bed (-16.5 mm) cleanly on 100% of seeds; ducks -1.0 mm if key roof grazed!
         self._ins_x_m = -0.115
 
         # Mortise obstacle cuboid for cuRobo collision-checked transit
@@ -200,11 +202,11 @@ class F5BlindDovetailExpertController:
                 obs, "right", self.right.gap_cmd, self._t_gap_nom,
                 min_load_n=11.0, max_load_n=28.0, max_depth_m=0.0030, gap_margin_m=0.0020,
             )
-            # Smooth straight-in insertion pushing +3 mm into bearing-cheek stop so dovetail head is 100% seated!
+            # Smooth straight-in insertion keeping z_comp constant until seated so tenon never scrapes lower sill!
             f_axial = float(-r_net_m[0])
-            if self._ins_x_m < 0.0040 and not (self._ins_x_m > -0.003 and f_axial > 4.5):
-                self._ins_x_m = min(0.0040, self._ins_x_m + 0.0038)
-                p_cmd = self._tenon_tcp_world(self._ins_x_m, 0.0, self._tenon_z_comp * max(0.25, -self._ins_x_m / 0.115))
+            if self._ins_x_m < 0.0020 and not (self._ins_x_m > -0.003 and f_axial > 4.5):
+                self._ins_x_m = min(0.0020, self._ins_x_m + 0.0036)
+                p_cmd = self._tenon_tcp_world(self._ins_x_m, 0.0, self._tenon_z_comp)
                 self.right.q_cmd = self.right.solve_ik(
                     p_cmd, self._R_t_mouth, self.right.q_cmd, nullspace_gain=0.0, label="R_ins_step"
                 )
@@ -224,26 +226,26 @@ class F5BlindDovetailExpertController:
             y_meas = float(tcp_loc[1])
             f_opp_pos_y = float(-r_net_m[1])  # resistance pushing -Y_mouth when probing +Y_mouth
 
-            if f_opp_pos_y > 3.2 and y_meas < 0.0055:
+            if f_opp_pos_y > 4.2 and y_meas < 0.0155:
                 self._wall_hits += 1
             else:
                 self._wall_hits = max(0, self._wall_hits - 1)
 
-            if self._wall_hits >= 2 or (self._probe_y_m >= 0.0075 and y_meas < 0.0038):
-                # Hit internal blind wall on +Y side -> hidden dovetail opens toward -Y!
+            if self._wall_hits >= 2 or (self._probe_y_m >= 0.0150 and f_opp_pos_y > 3.5):
+                # Hit internal blind stop wall on +Y side (>4.2 N) -> hidden dovetail opens toward -Y!
                 self._discovered_dir = -1
                 self._slide_y_m = y_meas
                 self._enter("R_SLIDE_DOVETAIL")
-            elif y_meas >= 0.0085:
-                # Glided freely past 8.5 mm on +Y side -> hidden dovetail opens toward +Y!
+            elif y_meas >= 0.0145 and f_opp_pos_y < 3.0:
+                # Glided freely past 14.5 mm with <3.0 N resistance -> hidden dovetail opens toward +Y!
                 self._discovered_dir = +1
                 self._slide_y_m = y_meas
                 self._enter("R_SLIDE_DOVETAIL")
             else:
-                self._probe_y_m = min(0.012, self._probe_y_m + 0.00090)
-                p_cmd = self._tenon_tcp_world(0.0015, self._probe_y_m, 0.0020)
+                self._probe_y_m = min(0.018, self._probe_y_m + 0.0011)
+                p_cmd = self._tenon_tcp_world(0.0005, self._probe_y_m, 0.0004)
                 self.right.q_cmd = self.right.solve_ik(
-                    p_cmd, self._R_t_mouth, self.right.q_cmd, nullspace_gain=0.0, label="R_probe_y"
+                    p_cmd, self._R_t_slide, self.right.q_cmd, nullspace_gain=0.0, label="R_probe_y"
                 )
 
         elif phase == "R_SLIDE_DOVETAIL":
@@ -257,17 +259,23 @@ class F5BlindDovetailExpertController:
             tcp_loc = self._R_m.T @ (np.asarray(obs.ee_pose_right_w[:3], dtype=np.float64) - self._mouth_p) - self._t_tcp_loc
             y_prog = float(d * tcp_loc[1])
 
-            if y_prog >= self._stroke - 0.0006 or (y_prog >= self._stroke - 0.0020 and f_opp > 3.5) or self._ticks >= 65:
+            if y_prog >= self._stroke + 0.0025 or (y_prog >= self._stroke + 0.0005 and f_opp > 6.0):
+                self._slide_end_ticks += 1
+            else:
+                self._slide_end_ticks = 0
+
+            if self._slide_end_ticks >= 4 or self._ticks >= 78:
                 self._release_gap_start = self.right.gap_cmd
-                self._release_pos_r = self._tenon_tcp_world(0.0010, d * self._stroke, 0.0010)
+                self._release_pos_r = self._tenon_tcp_world(0.0005, d * (self._stroke + 0.0030), 0.0004)
                 self._enter("R_RELEASE_TENON")
             else:
-                target_y = d * (self._stroke + 0.001)
-                delta = float(np.clip(target_y - self._slide_y_m, -0.0016, 0.0016))
+                # Over-command +5.5 mm to absorb 4.25 mm elastomer lateral shear so tenon bottoms dead-on at ±40.0 mm!
+                target_y = d * (self._stroke + 0.0055)
+                delta = float(np.clip(target_y - self._slide_y_m, -0.0018, 0.0018))
                 self._slide_y_m += delta
-                p_cmd = self._tenon_tcp_world(0.0015, self._slide_y_m, 0.0015)
+                p_cmd = self._tenon_tcp_world(0.0005, self._slide_y_m, 0.0004)
                 self.right.q_cmd = self.right.solve_ik(
-                    p_cmd, self._R_t_mouth, self.right.q_cmd, nullspace_gain=0.0, label="R_slide"
+                    p_cmd, self._R_t_slide, self.right.q_cmd, nullspace_gain=0.0, label="R_slide"
                 )
 
         elif phase == "R_RELEASE_TENON":
@@ -293,24 +301,25 @@ class F5BlindDovetailExpertController:
                 self._enter("L_GRASP_WEDGE")
 
         elif phase == "L_GRASP_WEDGE":
-            # Full 14-tick smooth close to high-stiffness 26.4 mm (~20 N) pinch BEFORE lifting!
+            # Smooth 12-tick close to stable 10-12 N pinch on 135 g aluminum/brass wedge!
             self.left.gap_cmd, ok, _, _ = regulate_bilateral_pinch(
                 obs, "left", self.left.gap_cmd, self._w_gap_nom,
-                close_ticks=self._ticks, ramp_ticks=14, min_load_n=17.0, max_load_n=36.0,
-                max_depth_m=0.0034, gap_margin_m=0.0022,
+                close_ticks=self._ticks, ramp_ticks=12, min_load_n=9.0, max_load_n=20.0,
+                max_depth_m=0.0025, gap_margin_m=0.0018,
             )
-            self._grip_ticks = self._grip_ticks + 1 if (ok and self._ticks > 14) else 0
-            if self._grip_ticks >= 3 or self._ticks >= 26:
+            self._grip_ticks = self._grip_ticks + 1 if (ok and self._ticks > 12) else 0
+            if self._grip_ticks >= 3 or self._ticks >= 24:
                 self._enter("L_LIFT_WEDGE")
 
         elif phase == "L_LIFT_WEDGE":
             self.left.gap_cmd, _, _, _ = regulate_bilateral_pinch(
                 obs, "left", self.left.gap_cmd, self._w_gap_nom,
-                min_load_n=17.0, max_load_n=36.0, max_depth_m=0.0034, gap_margin_m=0.0022,
+                min_load_n=9.0, max_load_n=20.0, max_depth_m=0.0025, gap_margin_m=0.0018,
             )
-            # Lift STRAIGHT VERTICALLY UP first so the 138 mm wedge blade clears the stand saddle cleanly!
+            # Stage at x_loc = -118 mm so wedge blade tip (+42 mm -> x_mouth = -76 mm) clears protruding
+            # tenon grip handle (x_mouth = -58 mm) by 18 mm while sweeping across Y to the opposite bay!
             y_bay = -float(self._discovered_dir) * self._key_off
-            pre_w = self._wedge_tcp_world(-0.070, y_bay, self._wedge_z_comp)
+            pre_w = self._wedge_tcp_world(-0.118, y_bay, self._wedge_z_comp)
             lift_w = np.array([self._w_pick_p[0], self._w_pick_p[1], pre_w[2]], dtype=np.float64)
             if self.left.step_to_pose(obs, lift_w, self._R_w_pick, 22, free=False, label="L_lift_w"):
                 self._enter("L_BACK_WEDGE")
@@ -318,24 +327,24 @@ class F5BlindDovetailExpertController:
         elif phase == "L_BACK_WEDGE":
             self.left.gap_cmd, _, _, _ = regulate_bilateral_pinch(
                 obs, "left", self.left.gap_cmd, self._w_gap_nom,
-                min_load_n=17.0, max_load_n=36.0, max_depth_m=0.0034, gap_margin_m=0.0022,
+                min_load_n=9.0, max_load_n=20.0, max_depth_m=0.0025, gap_margin_m=0.0018,
             )
             y_bay = -float(self._discovered_dir) * self._key_off
-            pre_w = self._wedge_tcp_world(-0.070, y_bay, self._wedge_z_comp)
-            back_w = np.array([min(self._w_pick_p[0], pre_w[0] - 0.015), self._w_pick_p[1], pre_w[2]], dtype=np.float64)
-            if self.left.step_to_pose(obs, back_w, self._R_w_carry, 14, free=False, label="L_back_w"):
+            pre_w = self._wedge_tcp_world(-0.118, y_bay, self._wedge_z_comp)
+            back_w = np.array([min(self._w_pick_p[0], pre_w[0] - 0.010), self._w_pick_p[1], pre_w[2]], dtype=np.float64)
+            if self.left.step_to_pose(obs, back_w, self._R_w_carry, 16, free=False, label="L_back_w"):
                 self._enter("L_ALIGN_WEDGE")
 
         elif phase == "L_ALIGN_WEDGE":
             assert self._discovered_dir is not None
             self.left.gap_cmd, _, _, _ = regulate_bilateral_pinch(
                 obs, "left", self.left.gap_cmd, self._w_gap_nom,
-                min_load_n=17.0, max_load_n=36.0, max_depth_m=0.0034, gap_margin_m=0.0022,
+                min_load_n=9.0, max_load_n=20.0, max_depth_m=0.0025, gap_margin_m=0.0018,
             )
             y_bay = -float(self._discovered_dir) * self._key_off
-            pre_w = self._wedge_tcp_world(-0.070, y_bay, self._wedge_z_comp)
+            pre_w = self._wedge_tcp_world(-0.118, y_bay, self._wedge_z_comp)
             if self.left.step_to_pose(obs, pre_w, self._R_w_mouth, 28, free=False, pos_arrive_m=0.0012, label="L_pre_w"):
-                self._wedge_x_m = -0.070
+                self._wedge_x_m = -0.118
                 self._wedge_seat_ticks = 0
                 self._enter("L_DRIVE_WEDGE")
 
@@ -343,26 +352,30 @@ class F5BlindDovetailExpertController:
             assert self._discovered_dir is not None
             self.left.gap_cmd, _, _, _ = regulate_bilateral_pinch(
                 obs, "left", self.left.gap_cmd, self._w_gap_nom,
-                min_load_n=17.0, max_load_n=36.0, max_depth_m=0.0034, gap_margin_m=0.0022,
+                min_load_n=10.0, max_load_n=24.0, max_depth_m=0.0028, gap_margin_m=0.0020,
             )
             y_bay = -float(self._discovered_dir) * self._key_off
             # Axial seating resistance along -X_mouth
             f_seat = float(-l_net_m[0])
+            tcp_w_loc = self._R_m.T @ (np.asarray(obs.ee_pose_left_w[:3], dtype=np.float64) - self._mouth_p) - self._w_tcp_loc
+            w_x_meas = float(tcp_w_loc[0])
+            # Only duck under key roof (x_mouth=+32 mm -> w_x_meas ~ -10 mm), NEVER before key bed!
+            z_duck = -0.0012 if (-0.018 <= w_x_meas <= -0.004 and f_seat > 4.5) else 0.0
             if self._wedge_x_m < -0.001:
-                step_x = 0.0022 if f_seat < 5.0 else 0.0010
+                step_x = 0.0034 if self._wedge_x_m < -0.045 else (0.0022 if f_seat < 5.0 else 0.0012)
                 self._wedge_x_m = min(0.0035, self._wedge_x_m + step_x)
             else:
-                # Tactile seating force regulation into [6, 10] N window
+                # Tactile seating force regulation into [6, 10] N window (only count seated once x_meas > -5 mm!)
                 dx = float(np.clip((8.0 - f_seat) * 0.00022, -0.0003, 0.00045))
                 self._wedge_x_m = float(np.clip(self._wedge_x_m + dx, -0.003, 0.0055))
-                if f_seat >= 5.0 or self._ticks >= 55:
+                if (w_x_meas >= -0.005 and f_seat >= 5.0) or self._ticks >= 76:
                     self._wedge_seat_ticks += 1
-            z_w = self._wedge_z_comp * max(0.15, -self._wedge_x_m / 0.070)
+            z_w = self._wedge_z_comp + z_duck
             p_cmd = self._wedge_tcp_world(self._wedge_x_m, y_bay, z_w)
             self.left.q_cmd = self.left.solve_ik(
                 p_cmd, self._R_w_mouth, self.left.q_cmd, nullspace_gain=0.0, label="L_drive_w"
             )
-            if self._wedge_seat_ticks >= 4 or self._ticks >= 65:
+            if self._wedge_seat_ticks >= 4 or self._ticks >= 82:
                 self._release_gap_start = self.left.gap_cmd
                 self._release_pos_l = p_cmd.copy()
                 self._enter("L_RELEASE_WEDGE")

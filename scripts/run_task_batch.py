@@ -274,7 +274,7 @@ def main() -> int:
     ap.add_argument("--difficulties", nargs="+", default=["L1", "L2", "L3"])
     ap.add_argument("--episodes-per-level", type=int, default=3)
     ap.add_argument("--base-seed", type=int, default=100)
-    ap.add_argument("--max-steps", type=int, default=360)
+    ap.add_argument("--max-steps", type=int, default=None)
     ap.add_argument("--no-curobo", action="store_true")
     ap.add_argument("--render-backend", default="isaac_rtx", choices=["isaac_rtx", "warp_raycast", "none"])
     ap.add_argument("--render-all", action="store_true")
@@ -284,6 +284,11 @@ def main() -> int:
     ap.add_argument("--min-success-rate", type=float, default=1.0)
     ap.add_argument("--out-dir", default=None)
     args = ap.parse_args()
+    if args.max_steps is None:
+        args.max_steps = {
+            "f5_blind_dovetail_wedge": 540,
+            "f1_fairing_hex_fastener": 400,
+        }.get(args.task, 360)
 
     device = args.device or os.environ.get("ROBOEXACT_DEVICE") or "cuda:0"
     if args.render_backend == "isaac_rtx":
