@@ -1,6 +1,6 @@
 """Build the C4 assembly in Blender 5.3.
 
-    blender -b --factory-startup --python-exit-code 1 -P scripts/cad_c4_blender.py
+    /opt/homebrew/bin/blender --background --python scripts/cad_c4_blender.py
 
 Dimensions below are millimetres. Only emit() converts to metres. Every part
 is a closed solid. The same triangles go to USD and to the RGB vertex OBJ,
@@ -30,20 +30,20 @@ SIDE = (0, PI / 2, 0)
 # Linear RGB, metallic, roughness. All materials are self-contained Preview
 # Surfaces so that a single USD can be referenced into a fresh stage.
 FINISH = {
-    "Graphite": ((0.048, 0.060, 0.079), 0.63, 0.38),
-    "Hardcoat": ((0.105, 0.135, 0.168), 0.76, 0.32),
-    "Gasket": ((0.010, 0.014, 0.020), 0.03, 0.57),
-    "BrushedAl": ((0.55, 0.61, 0.69), 0.83, 0.29),
-    "Steel": ((0.64, 0.70, 0.76), 0.94, 0.19),
-    "Chrome": ((0.87, 0.90, 0.94), 0.98, 0.09),
-    "Bronze": ((0.79, 0.40, 0.105), 0.83, 0.24),
-    "Vermilion": ((0.92, 0.052, 0.006), 0.58, 0.24),
-    "Signal": ((1.00, 0.29, 0.022), 0.34, 0.27),
-    "Teal": ((0.008, 0.47, 0.52), 0.48, 0.23),
-    "Ceramic": ((0.84, 0.91, 0.94), 0.09, 0.28),
-    "Sapphire": ((0.008, 0.062, 0.105), 0.32, 0.09),
-    "Borosilicate": ((0.49, 0.895, 0.97), 0.0, 0.055),
-    "Amber": ((0.93, 0.214, 0.003), 0.0, 0.075),
+    "Ink": ((0.013, 0.023, 0.032), 0.05, 0.48),
+    "Hardcoat": ((0.082, 0.125, 0.158), 0.61, 0.32),
+    "Gasket": ((0.016, 0.020, 0.024), 0.0, 0.67),
+    "BrushedAl": ((0.66, 0.706, 0.73), 0.78, 0.32),
+    "Steel": ((0.52, 0.56, 0.58), 0.88, 0.24),
+    "Satin": ((0.76, 0.762, 0.725), 0.53, 0.33),
+    "Chrome": ((0.84, 0.865, 0.89), 0.96, 0.14),
+    "Bronze": ((0.73, 0.36, 0.11), 0.82, 0.25),
+    "Crimson": ((0.68, 0.012, 0.025), 0.04, 0.39),
+    "Caution": ((1.0, 0.54, 0.018), 0.18, 0.34),
+    "Porcelain": ((0.935, 0.93, 0.88), 0.04, 0.38),
+    "Borosilicate": ((0.73, 0.905, 0.946), 0.0, 0.045),
+    "Reagent": (C4.REAGENTS["Amber"], 0.0, 0.085),
+    "Lacquer": (C4.REAGENTS["Amber"], 0.17, 0.24),
 }
 
 
@@ -57,22 +57,17 @@ def material(key):
     ports["Base Color"].default_value = (*rgb, 1)
     ports["Metallic"].default_value = metal
     ports["Roughness"].default_value = rough
-    if key in ("Sapphire", "Vermilion", "Teal"):
-        ports["Coat Weight"].default_value = 0.38
-        ports["Coat Roughness"].default_value = 0.12
-    if key in ("Borosilicate", "Amber"):
+    if key in ("Lacquer", "Porcelain"):
+        ports["Coat Weight"].default_value = 0.35
+        ports["Coat Roughness"].default_value = 0.16
+    if key in ("Borosilicate", "Reagent"):
         glass = key == "Borosilicate"
-        ports["Transmission Weight"].default_value = 0.95 if glass else 0.68
+        ports["Transmission Weight"].default_value = 0.97 if glass else 0.40
         ports["IOR"].default_value = 1.474 if glass else 1.36
-        # USD Preview Surface uses opacity for transmission.
-        ports["Alpha"].default_value = 0.24 if glass else 0.87
-        if not glass:
-            ports["Emission Color"].default_value = (1.0, 0.20, 0.005, 1.0)
-            ports["Emission Strength"].default_value = 0.13
     return mat
 
 
-def emit(name, key, bm, center=(0, 0, 0), rot=(0, 0, 0), bevel=0.0, smooth=True):
+def emit(name, key, bm, center=(0, 0, 0), rot=(0, 0, 0), bevel=0.0, smooth=True, wrap=None):
     """Finish and validate each solid separately, before aggregation."""
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
     bm.normal_update()
@@ -80,6 +75,19 @@ def emit(name, key, bm, center=(0, 0, 0), rot=(0, 0, 0), bevel=0.0, smooth=True)
         edges = [e for e in bm.edges if e.calc_face_angle(0) > 0.55]
         bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=3,
                         affect="EDGES", clamp_overlap=True)
+    if wrap is not None:
+        # Orient the disconnected glyphs while planar. Tessellate long
+        # strokes before bending so their chords stay above the enamel.
+        angle, radius = wrap
+        for _ in range(3):
+            edges = [e for e in bm.edges if abs(e.verts[0].co.x - e.verts[1].co.x) > .9]
+            if not edges:
+                break
+            bmesh.ops.subdivide_edges(bm, edges=edges, cuts=1, use_grid_fill=True)
+        for v in bm.verts:
+            x, y, z = v.co
+            a = angle + x / radius
+            v.co = ((radius + z)*math.cos(a), (radius + z)*math.sin(a), y)
     bmesh.ops.triangulate(bm, faces=list(bm.faces))
     bmesh.ops.transform(bm, verts=list(bm.verts),
                         matrix=Matrix.Scale(0.001, 4) @ Matrix.Translation(center)
@@ -179,7 +187,7 @@ def bolt(xyz, r=2.4, rot=(0, 0, 0)):
     solid("SocketHead", "Steel", verts, faces, center=xyz, rot=rot, smooth=False)
 
 
-def marking(text, key, xyz, size, rot=(0, 0, 0)):
+def marking(text, key, xyz, size, rot=(0, 0, 0), *, wrap=None):
     """Thin pad-printed type, baked to geometry without a font dependency."""
     curve = bpy.data.curves.new("Legend", "FONT")
     curve.body = text
@@ -197,10 +205,10 @@ def marking(text, key, xyz, size, rot=(0, 0, 0)):
     bpy.data.objects.remove(tmp, do_unlink=True)
     bpy.data.curves.remove(curve)
     bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=0.0001)
-    emit("Legend", key, bm, xyz, rot, smooth=False)
+    emit("Legend", key, bm, xyz, rot, smooth=False, wrap=wrap)
 
 
-def grip(name, key, center, size, *, inlay=False):
+def grip(name, key, center, size):
     """Four 1.2 mm lands on each jaw face, standing 0.65 mm above the field.
 
     The central V index is 1.05 mm below the land. All features are cut
@@ -227,163 +235,145 @@ def grip(name, key, center, size, *, inlay=False):
         if loops:
             faces.extend(bridge(loops[-1], loop))
         loops.append(loop)
-    if inlay:
-        # Mill the top pocket before applying the directional inlay.
-        rim = [verts[i] for i in loops[-1]]
-        for z in (hz, hz - 0.25):
-            loop = list(range(len(verts), len(verts) + len(rim)))
-            verts.extend((x*0.84, y*0.57, z) for x, y, _ in rim)
-            faces.extend(bridge(loops[-1], loop))
-            loops.append(loop)
     faces.extend([loops[0], loops[-1]])
     return solid(name, key, verts, faces, center=center, smooth=False)
 
 
-def spring():
-    """Exposed compression coil along X in the detent inspection window."""
-    verts, faces, last = [], [], None
-    for i in range(161):
-        t = i / 160
-        a = 2*PI * 8 * t
-        radial = Vector((0, math.cos(a), math.sin(a)))
-        center = Vector((-43.4 + 13.8*t, -94, 41)) + 3.6 * radial
-        tangent = Vector((13.8/(16*PI), -3.6*math.sin(a), 3.6*math.cos(a))).normalized()
-        normal = radial.cross(tangent)
-        loop = []
-        for j in range(10):
-            b = 2*PI*j/10
-            loop.append(len(verts))
-            verts.append(center + 0.59*(math.cos(b)*radial + math.sin(b)*normal))
-        if last is None:
-            faces.append(loop)
-        else:
-            faces.extend(bridge(last, loop))
-        last = loop
-    faces.append(last)
-    solid("CompressionSpring", "Chrome", verts, faces)
+def prism(name, key, section, low, high, **kwargs):
+    n = len(section)
+    loops = [list(range(n)), list(range(n, 2*n))]
+    points = [(x, y, z) for z in (low, high) for x, y in section]
+    return solid(name, key, points, loops + bridge(*loops), smooth=False, **kwargs)
+
+
+def hazard(side):
+    """Sunken diagonal enamel in a machined two-rail bezel."""
+    x = side * 28
+    box("BezelBed", "Ink", (x, -32, 107.6), (10, 56, 1.2), .35)
+    for edge in (-1, 1):
+        box("BezelEdge", "Steel", (x + edge*4.5, -32, 108.9), (1, 55, 1.4), .24)
+        box("BezelEnd", "Steel", (x, -32 + edge*25.5, 108.9), (7.95, 4, 1.4), .24)
+    # Alternate black lands and gold infill, 0.25 mm below the lands.
+    for i in range(10):
+        y = -55.25 + 4.35*i
+        band = [(x + side*dx, y + drift + dy)
+                for dx, drift, dy in ((-3.94, 0, 0), (3.94, 3, 0),
+                                      (3.94, 3, 4.3), (-3.94, 0, 4.3))]
+        prism("Engraving", "Caution" if i%2 == 0 else "Ink", band,
+              108.2, 109.15 if i%2 == 0 else 109.4, bevel=.07)
 
 
 def guide():
-    # Fence at the far end leaves 1 mm of runout at the 22 mm joint limit.
-    box("SlideBed", "Graphite", (0, -95, 29), (50, 60, 4), 0.9)
-    box("Anchor", "BrushedAl", (0, -68.5, 41), (50, 7, 20), 1.1)
-    box("EndStop", "Hardcoat", (0, -123.5, 41), (40, 5, 20), 1.0)
-    for x in (-12, 12):
-        cylinder("GuideRail", "Chrome", (x, -96.5, 41), 3, 49, 0.1, FRONT)
-        ring("Retainer", "BrushedAl", (x, -126.45, 41), 2.8, 4.5, 0.9, FRONT, 40)
-        bolt((x, -126, 41), 2.65, FRONT)
-    box("Scale", "Hardcoat", (22, -96.5, 40), (6, 49, 18), 0.6)
-    for i in range(12):
-        box("StrokeMark", "Signal" if i in (0, 11) else "Ceramic",
-            (21.8, -90 - 2*i, 49.03), (4 if i % 5 == 0 else 2, 0.32, 0.06))
-    # Spring and spherical cam follower, held in a windowed yoke.
-    box("PlungerSeat", "Hardcoat", (-35, -94, 32.5), (24, 12, 3), 0.45)
-    for x in (-45.5, -27.5):
-        box("DetentYoke", "BrushedAl", (x, -94, 41.5), (3, 12, 15), 0.6)
-        bolt((x, -94, 49), 1.3)
-    cylinder("PreloadScrew", "Bronze", (-48.5, -94, 41), 4.4, 3, 0.4, SIDE, 6)
-    cylinder("Plunger", "Steel", (-36.5, -94, 41), 1.8, 15, 0.15, SIDE)
-    spring()
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=36, v_segments=18, radius=3.0)
-    emit("BallDetent", "Chrome", bm, (-24, -94, 41))
+    # Rails in an open well, with the mouths of the two guides flush at
+    # the front. The bushings keep 0.5 mm axial clearance at full stroke.
+    box("SlideBed", "Hardcoat", (0, -31.5, 55), (43.8, 64.8, 2), .65)
+    for side in (-1, 1):
+        x = side * 12
+        box("RailPost", "Steel", (x, -62.5, 70), (12, 5, 28), .8)
+        box("RearPost", "Hardcoat", (x, -1, 70), (13, 4, 28), .8)
+        cylinder("GuideRail", "Chrome", (x, -31.5, 75), 3, 57, .1, FRONT)
+        bolt((x, -62.4, 84), 1.7)
+        bolt((x, -1, 84), 1.6)
+        box("TravelScale", "BrushedAl", (side*20, -32, 71), (3.5, 55, 30), .55)
+        for i in range(20):
+            box("StrokeMark", "Crimson" if i in (0, 19) else "Ink",
+                (side*19.75, -14 - 2*i, 86.045), (2.3 if i%5 == 0 else 1.25, .36, .09))
+        hazard(side)
+    box("EndWall", "Hardcoat", (0, 28, 80.5), (44, 54, 53), 1.5)
+    box("Keeper", "Steel", (0, 27.5, 108.4), (44, 52.8, 2.8), 1.0)
+    marking("LATCH", "Ink", (0, 25, 109.835), 7)
+    for y in (10, 16):
+        prism("PullArrow", "Crimson", [(-8, y+3), (0, y-1), (8, y+3),
+                                       (8, y), (0, y-4), (-8, y)], 109.8, 109.86)
+
+
+def brace():
+    center = np.multiply(C4.BRACE_CENTER, 1000)
+    box("BraceHeel", "Steel", (0, 70, 48), (46, 30, 14), 1.4)
+    grip("c4_brace_handle", "Hardcoat", center, np.multiply(C4.BRACE_SIZE, 1000))
+    for side in (-1, 1):
+        box("BraceWeb", "Steel", center + (0, side*13.75, 0), (28, 5.5, 36), .65)
+        box("StopLip" if side < 0 else "ReturnLip", "BrushedAl",
+            center + (0, side*C4.BRACE_STOP_OFFSET*1000, 0),
+            np.multiply(C4.BRACE_STOP_SIZE, 1000), .8)
+        bolt((side*20, 75, 55), 1.7)
+    marking("HOLD", "Porcelain", (0, 75, 99.04), 7, (0, 0, PI))
+    for x in (-12.5, 12.5):
+        box("HoldIndex", "Caution", (x, 75, 99.05), (1.1, 12, .1), .035)
+
+
+def lid(side):
+    """Two removable satin covers with a longitudinal brushed finish."""
+    x = side*51
+    box("InstrumentCheek", "BrushedAl", (x, -4.5, 72), (58, 117, 36), 2.8)
+    box("FrontEscutcheon", "Hardcoat", (x, -63.8, 72), (55, 1.6, 31), .75)
+    for k in range(4):
+        box("Intake", "Ink", (x, -64.65, 64 + k*5.3), (34, .1, 2.7), .04)
+        box("IntakeEdge", "Steel", (x, -64.8, 65.5 + k*5.3), (33.6, .4, .30), .09)
+    box("Seal", "Gasket", (x, -5, 91), (56.5, 117, 2), .55)
+    box("Lid", "Satin", (x, -5, 99.5), (58, 120, 15), 2.5)
+    for y in (-55, 45):
+        for px in (38, 70):
+            bolt((side*px, y, 107), 2.65)
+    if side < 0:
+        facing = (0, 0, -PI/2)
+        box("Nameplate", "Hardcoat", (-54, -5, 107.55), (38, 85, 1.1), .5)
+        box("Accent", "Crimson", (-39.5, -5, 108.16), (1.7, 74, .12), .04)
+        marking("RX   04", "Porcelain", (-49, 5, 108.14), 13, facing)
+        marking("REAGENT  ANALYZER", "Porcelain", (-59, -4, 108.14), 5.6, facing)
+        marking("S / N   0426", "BrushedAl", (-66, 17, 108.14), 4, facing)
+        for i, width in enumerate((1, 2, 1, 2, 1, 1, 2, 1, 2, 2, 1, 1, 1, 2, 1, 2, 1, 1)):
+            box("Serial", "Porcelain", (-66, -6 - 2*i, 108.15), (4.5, .58*width, .1))
+    else:
+        box("VentWell", "Ink", (55, -6, 107.3), (36, 82, .60), .27)
+        for i in range(16):
+            box("Louver", "Steel", (55, -43.5+5*i, 108.75), (35.5, 3.3, 2.3), .82)
+        for px in (36, 74):
+            box("GrilleFrame", "BrushedAl", (px, -6, 108.5), (2, 82, 3), .6)
 
 
 def enclosure():
-    # Foot, recessed thermal break, extrusion, seal and lid. The rear shoulder
-    # ends at Y=55 above the foot so a hand centred at Y=75 can descend.
-    box("Foot", "Hardcoat", (0, 0, 5), (160, 130, 10), 2.4)
-    box("ThermalBreak", "Gasket", (0, -5, 11), (154, 115, 2), 0.7)
-    box("c4_enclosure", "Graphite", (0, -5, 46), (156, 120, 68), 3.8)
-    box("BottomRim", "BrushedAl", (0, -5, 82), (160, 120, 4), 1.0)
-    box("Seal", "Gasket", (0, -5, 85.4), (156, 117, 2.8), 0.7)
-    box("WitnessLine", "Teal", (0, -5, 87.2), (157, 118, 0.8), 0.28)
-    box("Lid", "Hardcoat", (0, -5, 96.8), (160, 120, 18.4), 3.0)
-    box("TopPanel", "Graphite", (0, -5, 106.6), (144, 104, 1.2), 0.5)
-    for sign in (-1, 1):
-        for y in (-47, 37):
-            bolt((sign*65, y, 107.2), 3.25)
-            box("CornerPost", "BrushedAl", (sign*79, y-5 if y < 0 else y+5, 46),
-                (2, 21, 67.8), 0.85)
-        for j in range(8):
-            box("CoolingFin", "Hardcoat", (sign*79, -5, 23.5 + 6.4*j), (2, 74, 3), 0.7)
-        for z in (20, 72):
-            bolt((sign*68, -65, z), 2.9, FRONT)
-        # Hasp keeper, pivot boss, and cantilevered toggle link either side
-        # of the slide. Their front faces remain behind the finger sweep.
-        box("Keeper", "BrushedAl", (sign*32, -66.5, 94.5), (16, 3, 13), 0.95)
-        box("ToggleAnchor", "Hardcoat", (sign*39, -66.5, 64), (16, 3, 19), 1.0)
-        box("ToggleLink", "Steel", (sign*35.5, -69, 79), (8, 2, 38),
-            0.9, (0, -sign*math.atan2(7, 30), 0))
-        for x, z in ((39, 64), (32, 94)):
-            cylinder("CamPivot", "Bronze", (sign*x, -70.6, z), 4.6, 1.2, 0.4, FRONT)
-            bolt((sign*x, -71.2, z), 2.3, FRONT)
-    # Recessed optical inspection window with polished stepped retainers.
-    ring("WindowBezel", "BrushedAl", (23, -5, 108.6), 27, 34, 2.8)
-    ring("WindowSeal", "Gasket", (23, -5, 108.15), 24.8, 26.95, 1.9)
-    ring("ARTrim", "Teal", (23, -5, 108.25), 23.8, 24.7, 2.1)
-    cylinder("InspectionWindow", "Sapphire", (23, -5, 108.05), 23.75, 1.7, 0.55, n=96)
-    for j in range(6):
-        a = j*PI/3
-        cylinder("SpannerHole", "Graphite", (23+30.5*math.cos(a), -5+30.5*math.sin(a), 109.97),
-                 1.32, .06, n=24)
-    # Top legends face the head camera on the -X side.
-    label_rot = (0, 0, -PI/2)
-    box("TypePlate", "Hardcoat", (-36, -5, 107.5), (41, 77, .6), .25)
-    marking("C4", "Ceramic", (-29, 16, 107.84), 18, label_rot)
-    marking("BIO  /  OPTICS", "Ceramic", (-43, -5, 107.84), 6.2, label_rot)
-    box("StatusBand", "Teal", (-50, -5, 107.84), (1.2, 63, .08))
-    for i in range(5):
-        box("Index", "Signal" if i == 0 else "BrushedAl",
-            (-29, -12-4.7*i, 107.84), (9, 2.4, 0.08), .02, (0, 0, .28))
-    box("LatchBadge", "Gasket", (0, -65.5, 70), (43, 1, 14), 0.4)
-    marking("RELEASE", "Ceramic", (0, -66.04, 70), 6.3, FRONT)
-    box("BraceHeel", "BrushedAl", (0, 71, 48), (46, 32, 14), 1.6)
-    for x in (-20, 20):
-        bolt((x, 75, 55), 2.1)
-    grip("c4_brace_handle", "Hardcoat", np.multiply(C4.BRACE_CENTER, 1000),
-         np.multiply(C4.BRACE_SIZE, 1000))
-    box("BraceIndex", "Teal", (0, 75, 99.05), (25, 2, .1), .04)
+    for side in (-1, 1):
+        for y in (-51, 51):
+            box("RubberFoot", "Gasket", (side*65, y, 1.5), (22, 20, 3), 1.0)
+    box("Foot", "Hardcoat", (0, 0, 6.5), (160, 130, 7), 2.2)
+    box("ThermalBreak", "Gasket", (0, -5, 11), (154, 116, 2), .65)
+    box("c4_enclosure", "BrushedAl", (0, -4.5, 31.5), (156, 117, 39), 3)
+    box("PartingLine", "Hardcoat", (0, -5, 52.5), (160, 120, 3), .95)
+    for side in (-1, 1):
+        for y in (-50, 40):
+            box("CornerPost", "Steel", (side*79, y, 31.5), (2, 19.5, 38), .88)
+        for j in range(6):
+            box("VentSlot", "Hardcoat", (side*78.3, -5, 19 + 5*j), (.6, 67, 2.45), .28)
+        for z in (20, 43):
+            bolt((side*67, -63, z), 2.9, FRONT)
+        lid(side)
+    box("ServicePanel", "Steel", (0, -63.8, 31.5), (108, 1.6, 26), .7)
+    marking("CARTRIDGE    /    04", "Ink", (0, -64.64, 31.5), 6, FRONT)
+    for x in (-41, 41):
+        box("ServiceIndex", "Crimson", (x, -64.7, 31.5), (2, .2, 16), .08)
     guide()
+    brace()
 
 
 def slider():
-    grip("PullTab", "Vermilion", (0, 0, 0), np.multiply(C4.TAB_SIZE, 1000), inlay=True)
-    chevron = [(-5, 2.7), (0, -.4), (5, 2.7), (5, .3), (0, -2.8), (-5, .3)]
-    loops = [list(range(6)), list(range(6, 12))]
-    solid("PullMark", "Ceramic", [(x, y, z) for z in (16.75, 16.95) for x, y in chevron],
-          loops + bridge(*loops), smooth=False)
-    box("Tenon", "Hardcoat", (0, 0, -21.5), (14, 14, 9), 0.65)
-    box("c4_latch_slider", "BrushedAl", (0, 0, -34), (12, 16, 16), .6)
-    # Square sliding bearing blocks with real axial bores. The inner
-    # bronze bushes leave 0.1 mm radial running clearance to each rail.
+    # The polymer lands are the 18 mm pinch gauge. All metal fits between them.
+    box("PullTab", "BrushedAl", (0, .1, -.04), (16, 21.8, 33.92), 1.55)
+    for side in (-1, 1):
+        box("GripInset", "Hardcoat", (side*8.15, 0, 0), (.30, 18, 27), .14)
+        for i in range(-3, 4):
+            box("SafetyRib", "Crimson", (side*8.65, 0, 3.7*i), (.7, 17.5, 2.35), .32)
+    box("PullBadge", "Crimson", (0, -10.875, 0), (12.7, .15, 26), .055)
+    marking("PULL", "Porcelain", (0, -10.975, 0), 4, FRONT)
+    for y in (-3.5, 3.5):
+        prism("PullMark", "Crimson", [(-5.5, y+3), (0, y-.25), (5.5, y+3),
+                                      (5.5, y-.1), (0, y-3.4), (-5.5, y-.1)], 16.92, 17)
+    box("Drawbar", "Steel", (0, 40, 0), (10, 58, 9), .85)
+    box("c4_latch_slider", "Hardcoat", (0, 76, 0), (12, 14, 12), .85)
     for x in (-12, 12):
-        verts, faces, loops = [], [], []
-        for radius, z in ((4.15, -8), (0, -8), (0, 8), (4.15, 8)):
-            loop = []
-            for i in range(32):
-                a = 2*PI*i/32
-                c, s = math.cos(a), math.sin(a)
-                r = radius or min(6/max(1e-8, abs(c)), 8/max(1e-8, abs(s)))
-                if not radius and i in (5, 11, 21, 27):
-                    # Exact rectangular section at each corner.
-                    c, s, r = math.copysign(6, c), math.copysign(8, s), 1
-                loop.append(len(verts))
-                verts.append((r*c, r*s, z))
-            loops.append(loop)
-        for i in range(4):
-            faces.extend(bridge(loops[i-1], loops[i]))
-        solid("LinearBearing", "Steel", verts, faces, center=(x, 0, -34), rot=FRONT, smooth=False)
-        ring("Oilite", "Bronze", (x, 0, -34), 3.1, 4.12, 16.8, FRONT, 48)
-        bolt((x, 0, -26), 2.15)
-    # Hardened ramp at the nominal 9 mm displacement. Its ball and spring
-    # illustrate the detent. The analytical joint law owns its entire force.
-    section = [(-18, -9), (-19.4, -9), (-19.4, -4), (-20.85, 4),
-               (-21, 5), (-20.85, 6), (-19.4, 7.5), (-19.4, 18), (-18, 18)]
-    points = [(x, y, z) for z in (-38.5, -29.5) for x, y in section]
-    n = len(section)
-    loops = [list(range(n)), list(range(n, 2*n))]
-    solid("DetentCam", "Steel", points, loops + bridge(*loops), bevel=0.18, smooth=False)
+        ring("LinearBearing", "Steel", (x, 76, 0), 4.12, 6, 14, FRONT, 64)
+        ring("Oilite", "Bronze", (x, 76, 0), 3.12, 4.10, 15, FRONT, 64)
+    bolt((0, 76, 6), 2.45)
 
 
 # Outside and inside of the bottle in corresponding pairs. The integer
@@ -392,23 +382,26 @@ def slider():
 WALL = [
     #  r,    z,    inner r, inner z, seam drift
     (0,      0,    0,       2.1,     0),
-    (14.5,   0,    14.2,    2.1,     0),
-    (15.7,   .2,   15.0,    2.3,     0),
-    (16.55,  .85,  15.65,   2.8,     0),
-    (16.92,  1.7,  15.93,   3.4,     0),
-    (17,     2.6,  16,      4,       0),
-    (17,    10,    16,     10,       2),
-    (17,    22,    16,     22,      -2),
-    (17,    25,    16,     25,       0),
-    (17,    39,    16,     39,      -4),
-    (17,    43,    16,     43,      -2),
-    (17,    51,    16,     51,      -3),
-    (17,    67,    16,     67,       3),
-    (17,    70,    16,     70,       1),
-    (17,    74,    16,     74,       2),
-    (16.9,  75,    15.9,   75,       2),
-    (16.5,  76,    15.5,   76,       2),
-    (15.7,  77,    14.7,   77,       2),
+    (13.5,   0,    13.2,    2.1,     0),
+    (14.7,   .2,   14.0,    2.3,     0),
+    (15.55,  .85,  14.6,    2.8,     0),
+    (15.92,  1.7,  14.77,   3.4,     0),
+    (16,     2.6,  14.8,    4,       0),
+    (16,     5,    14.8,    5,       0),
+    (15.82,  6,    14.8,    6,       1),
+    (15.82, 10,    14.8,   10,       2),
+    (15.82, 22,    14.8,   22,      -2),
+    (15.82, 25,    14.8,   25,       0),
+    (15.82, 39,    14.8,   39,      -4),
+    (15.82, 43,    14.8,   43,      -2),
+    (15.82, 46.8,  14.8,   46.8,    -3),
+    (15.82, 67,    14.8,   67,       3),
+    (15.82, 70,    14.8,   70,       1),
+    (16,    71,    14.9,   71,       1),
+    (16,    74,    15,     74,       2),
+    (15.9,  75,    14.9,   75,       2),
+    (15.5,  76,    14.5,   76,       2),
+    (14.7,  77,    13.7,   77,       2),
     (11.0,  80.5,  10,     80.5,     0),
     (10.2,  81.7,  9.2,    81.7,     0),
     (10,    83,    9,      83,       0),
@@ -427,7 +420,7 @@ def glass(shard=None):
     lo, hi = (0, n) if full else cuts[shard:shard+2]
     verts, faces, rings = [], [], []
     # Limit drift to one sample per row. Even the longest diagonal then
-    # chords the 17 mm radius by at most 0.024 mm.
+    # chords the 16 mm radius by at most 0.024 mm.
     rows = [WALL[0]]
     for a, b in pairwise(WALL):
         subdivisions = max(1, abs(b[4] - a[4]))
@@ -466,13 +459,31 @@ def glass(shard=None):
     return solid(name, "Borosilicate", verts, triangles)
 
 
+def enamel(name, key, angle, z, width, height, r0=15.825, r1=15.89):
+    """A cylindrical strip of enamel, within the 32 mm heel envelope."""
+    count = math.ceil(width / 0.9)
+    verts, faces, last = [], [], None
+    for i in range(count+1):
+        a = angle + width*(i/count-.5)/r0
+        loop = list(range(len(verts), len(verts)+4))
+        for r, h in ((r0, -1), (r1, -1), (r1, 1), (r0, 1)):
+            verts.append((r*math.cos(a), r*math.sin(a), z + h*height/2))
+        if last is None:
+            faces.append(loop)
+        else:
+            faces.extend(bridge(last, loop))
+        last = loop
+    faces.append(last)
+    solid(name, key, verts, faces)
+
+
 def vial():
     glass()
-    # Sealed fill with a rising wetting meniscus and an optical air gap.
-    turned("AmberReagent", "Amber", (0, 0, 0), [
-        (0, 2.2), (14, 2.2), (14.9, 2.45), (15.5, 2.95), (15.82, 3.5),
-        (15.93, 4.2), (15.93, 53.2), (15.7, 52.9), (15.3, 52.55),
-        (14.6, 52.22), (13.6, 52.1), (0, 52.1),
+    # A wetting meniscus and air gap keep the inner and outer surfaces distinct.
+    turned("Liquid", "Reagent", (0, 0, 0), [
+        (0, 2.2), (13.1, 2.2), (13.9, 2.45), (14.46, 2.95), (14.64, 3.5),
+        (14.70, 4.2), (14.70, 46.8), (14.45, 46.48), (14, 46.26),
+        (13.4, 46.15), (12.6, 46.1), (0, 46.1),
     ], n=120)
     turned("Crimp", "BrushedAl", (0, 0, 0), [
         (10.2, 84.6), (11.7, 84.6), (12.15, 85.3), (12.15, 86.3),
@@ -480,29 +491,29 @@ def vial():
         (6.9, 95), (6.45, 94.65), (6.45, 93.8), (11.5, 93.8), (11.5, 86.4),
         (10.2, 85.8),
     ], n=96)
-    cylinder("Septum", "Gasket", (0, 0, 91.65), 11.3, 4.3, 0.45, n=80)
-    cylinder("SealDot", "Teal", (0, 0, 94.0), 6.36, 0.4, 0.16)
-    ring("SeptumIndex", "Ceramic", (0, 0, 94.25), 3.55, 3.85, 0.1)
-    for i in range(48):
-        a = 2*PI*i/48
-        box("CrimpFlute", "Steel", (12.44*math.cos(a), 12.44*math.sin(a), 90.05),
-            (0.18, 0.52, 5.2), 0.08, (0, 0, a))
-    # Vitreous enamel scale just inside the clear outer skin. 0.804 mL/mm.
-    for i in range(1, 23):
-        a = -2.10
-        length = 4.2 if i % 5 == 0 else 2.2
-        box("Graduation", "Ceramic", (16.81*math.cos(a), 16.81*math.sin(a), 2.6+2.4868*i),
-            (0.065, length, 0.35), rot=(0, 0, a))
+    cylinder("Septum", "Gasket", (0, 0, 91.65), 11.3, 4.3, .45, n=80)
+    cylinder("Seal", "Lacquer", (0, 0, 94.2), 6.36, .8, .2)
+    ring("SeptumIndex", "Porcelain", (0, 0, 94.65), 3.55, 3.85, .1)
+    for i in range(40):
+        a = 2*PI*i/40
+        box("CrimpFlute", "Steel", (12.48*math.cos(a), 12.48*math.sin(a), 90.25),
+            (.20, .47, 5.2), .085, (0, 0, a))
+    angle = -2.40
+    enamel("VialLabel", "Porcelain", angle, 31, 32, 20)
+    enamel("VialCode", "Lacquer", angle, 38.5, 31.8, 3.8, 15.90, 15.96)
+    marking("30 mL", "Ink", (0, 0, 32.6), 5.4, wrap=(angle, 15.96))
+    marking("LOT  04", "Ink", (0, 0, 26), 3.25, wrap=(angle, 15.96))
+    for i in range(1, 21):
+        length = 5.5 if i%5 == 0 else 2.8
+        enamel("Graduation", "Porcelain", -.76, 2.3+2.94*i, length, .47)
 
 
-def pedestal():
-    turned("AnodizedSeat", "Graphite", (0, 0, 0), [
-        (0, 0), (22.9, 0), (24, 1.1), (24, 3.0), (23.5, 3.5),
-        (22.9, 3.5), (22.9, 4.5), (23.5, 4.5), (24, 5), (24, 6.7),
-        (22.7, 8), (20.1, 8), (20.1, 7.55), (18.2, 7.55), (18.2, 8), (0, 8),
-    ], n=96)
-    ring("TurnedEdge", "BrushedAl", (0, 0, 4), 22.95, 23.5, 0.85)
-    ring("Locator", "Teal", (0, 0, 7.77), 18.3, 20.0, 0.44, n=96)
+def tray():
+    # A single flat top. Two shallow side reveals stay below the seating plane.
+    x, y, h = np.multiply(C4.TRAY_SIZE, 1000)
+    box("TraySole", "Steel", (0, 0, .55), (x-.3, y-.3, 1.1), .47)
+    box("EdgeReveal", "Hardcoat", (0, 0, 1.35), (x-.9, y-.9, .5), .19)
+    box("DripTray", "BrushedAl", (0, 0, (h+1.6)/2), (x, y, h-1.6), .95)
 
 
 def write_obj(path, objects):
@@ -515,7 +526,12 @@ def write_obj(path, objects):
             color = FINISH[mesh.materials[0].name][0]
             out.write(f"# {obj.name}\n")
             rgb = " ".join(f"{value:g}" for value in color)
+            # Opaque RGB renderers cannot see through the glass. Carry the
+            # reagent tint onto the outer wall up to the meniscus in OBJ.
             for v in mesh.vertices:
+                if obj.name == "BorosilicateShell":
+                    key = "Reagent" if .0025 < v.co.z < .04681 else "Borosilicate"
+                    rgb = " ".join(f"{value:g}" for value in FINISH[key][0])
                 out.write(f"v {v.co.x:.10f} {v.co.y:.10f} {v.co.z:.10f} {rgb}\n")
             for face in mesh.polygons:
                 a, b, c = face.vertices
@@ -531,8 +547,7 @@ def export(name, build):
     build()
     bpy.context.view_layer.update()
     objects = list(scene.objects)
-    if name != "c4_vial_pedestal":
-        write_obj(OBJ / f"{name}.obj", objects)
+    write_obj(OBJ / f"{name}.obj", objects)
     path = USD / f"{name}.usd"
     bpy.ops.wm.usd_export(
         filepath=str(path), selected_objects_only=False, export_animation=False,
@@ -544,16 +559,32 @@ def export(name, build):
     stage = Usd.Stage.Open(str(path))
     assert str(stage.GetDefaultPrim().GetPath()) == "/Asset"
     assert UsdGeom.GetStageMetersPerUnit(stage) == 1 and UsdGeom.GetStageUpAxis(stage) == "Z"
-    # Preview Surface has no separate transmission input. Preserve a translucent
-    # wall even with exporters that translate only Principled base colour.
+    # Author the clear wall and per-instance liquid/cap/label colour options.
+    shaders = {}
     for prim in stage.Traverse():
         if prim.IsA(UsdShade.Shader):
             shader = UsdShade.Shader(prim)
             if shader.GetIdAttr().Get() == "UsdPreviewSurface":
                 key = prim.GetParent().GetName()
-                if key in ("Borosilicate", "Amber"):
-                    opacity = 0.24 if key == "Borosilicate" else 0.87
-                    shader.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(opacity)
+                shaders[key] = shader
+                if key in ("Borosilicate", "Reagent"):
+                    glass_wall = key == "Borosilicate"
+                    shader.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(.25 if glass_wall else .89)
+                    shader.CreateInput("ior", Sdf.ValueTypeNames.Float).Set(1.474 if glass_wall else 1.36)
+    assert set(shaders) == {obj.data.materials[0].name for obj in objects}, set(shaders)
+    if name == "c4_glass_vial":
+        variants = stage.GetDefaultPrim().GetVariantSets().AddVariantSet("reagent")
+        colors = [shaders[key].GetInput("diffuseColor") for key in ("Reagent", "Lacquer")]
+        for port in colors:
+            port.GetAttr().Clear()
+        for fill, color in C4.REAGENTS.items():
+            variants.AddVariant(fill)
+            variants.SetVariantSelection(fill)
+            with variants.GetVariantEditContext():
+                for port in colors:
+                    port.Set(color)
+            assert all(np.allclose(port.Get(), color) for port in colors)
+        variants.SetVariantSelection("Amber")
     stage.GetRootLayer().Save()
     # Recheck the published triangle buffers, including transforms and scale.
     prim_meshes = {p.GetParent().GetName(): UsdGeom.Mesh(p)
@@ -572,20 +603,58 @@ def export(name, build):
         bm.from_mesh(obj.data)
         volumes[obj.name] = bm.calc_volume(signed=True)
         bm.free()
-    extent = np.ptp(np.vstack(all_points), axis=0) * 1000
+    points = np.vstack(all_points)
+    extent = np.ptp(points, axis=0) * 1000
     total_volume = sum(volumes.values())
+
+    def group(*prefixes):
+        return np.vstack([pts for ob, pts in zip(objects, all_points) if ob.name.startswith(prefixes)])
+
+    def bounds(points, center, size):
+        target = np.asarray(center) + np.array([[-.5], [.5]]) * size
+        actual = np.stack([points.min(axis=0), points.max(axis=0)])
+        assert np.allclose(actual, target, rtol=0, atol=1e-7), (name, actual, target)
+
     if name == "c4_enclosure_base":
-        case = np.vstack([pts for ob, pts in zip(objects, all_points)
-                          if ob.name in ("Foot", "Lid", "WindowBezel")])
-        assert np.allclose(np.ptp(case, axis=0), C4.CASE_SIZE, atol=1e-7)
-    for part, size in (("PullTab", C4.TAB_SIZE), ("c4_brace_handle", C4.BRACE_SIZE)):
-        if part in prim_meshes:
-            assert np.allclose(np.ptp(prim_meshes[part].GetPointsAttr().Get(), axis=0), size, atol=1e-7)
-    if name == "c4_glass_vial":
-        assert np.allclose(extent, np.array([2*C4.VIAL_RADIUS]*2 + [C4.VIAL_HEIGHT])*1000)
+        bounds(group("RubberFoot", "Foot", "GrilleFrame"), (0, 0, .055), C4.CASE_SIZE)
+        bounds(group("c4_brace_handle"), C4.BRACE_CENTER, C4.BRACE_SIZE)
+        bounds(group("StopLip"), np.subtract(C4.BRACE_CENTER, (0, C4.BRACE_STOP_OFFSET, 0)),
+               C4.BRACE_STOP_SIZE)
+        assert points[:, 1].min() >= -.0650001
+    elif name == "c4_latch_tab":
+        bounds(group("Pull", "SafetyRib", "Legend"), (0, 0, 0), C4.TAB_SIZE)
+        assert points[:, 1].min() + C4.TAB_CENTER[1] + C4.CASE_ORIGIN[1] >= -.025
+        assert group("Oilite")[:, 1].min() + C4.TAB_CENTER[1] - C4.TRAVEL > -.060
+    elif name == "c4_glass_vial":
+        bounds(points, (0, 0, C4.VIAL_HEIGHT/2), [2*C4.VIAL_RADIUS]*2 + [C4.VIAL_HEIGHT])
+        assert np.linalg.norm(points[:, :2], axis=1).max() <= C4.VIAL_RADIUS + 1e-7
+    elif name == "c4_vial_tray":
+        bounds(points, (0, 0, C4.TRAY_HEIGHT/2), C4.TRAY_SIZE)
     print(f"{name}: {len(objects)} solids, {extent.round(3)} mm, "
           f"0 non-manifold edges, {total_volume * 1e6:.5f} cm^3")
     return volumes
+
+
+def verify_rack():
+    """Check the cylindrical envelopes and measured front planes at reset."""
+    origin = C4.CASE_ORIGIN
+    case_front = origin[1] - C4.CASE_SIZE[1]/2
+    tab_front = origin[1] + C4.TAB_CENTER[1] - C4.TAB_SIZE[1]/2
+    reference = C4.housing_back_y_m(C4.CLEARANCE_TRAVEL)
+    for level, gap in enumerate((16, 12, 9), 1):
+        positions = C4.vial_positions_m(gap)
+        assert positions.shape == (6, 3)
+        xy = positions[:, :2]
+        i, j = np.triu_indices(6, 1)
+        air = np.linalg.norm(xy[i] - xy[j], axis=1) - 2*C4.VIAL_RADIUS
+        front = xy[:, 1].max() + C4.VIAL_RADIUS
+        assert air.min() > 0 and front < min(tab_front, case_front)
+        assert np.isclose(reference - front, gap * .001)
+        assert C4.housing_back_y_m(C4.TRAVEL) < front
+        assert np.all(np.abs(xy - xy.mean(axis=0)) + C4.VIAL_RADIUS < np.array(C4.TRAY_SIZE[:2])/2)
+        assert np.allclose(positions[:, 2], origin[2] + C4.TRAY_HEIGHT)
+        print(f"L{level}: 15 vial pairs, min air {1000*air.min():.1f} mm, "
+              f"case {1000*(case_front-front):.1f} mm, tab {1000*(tab_front-front):.1f} mm")
 
 
 def main():
@@ -594,12 +663,17 @@ def main():
     export("c4_enclosure_base", enclosure)
     export("c4_latch_tab", slider)
     shell = export("c4_glass_vial", vial)["BorosilicateShell"]
-    export("c4_vial_pedestal", pedestal)
+    export("c4_vial_tray", tray)
+    legacy = USD / "c4_vial_pedestal.usd"
+    if not legacy.is_symlink() or legacy.readlink() != Path("c4_vial_tray.usd"):
+        legacy.unlink(missing_ok=True)
+        legacy.symlink_to("c4_vial_tray.usd")
     fragments = 0
     for i in range(6):
         name = f"c4_vial_shard_{i}"
         fragments += export(name, lambda i=i: glass(i))[name]
     assert math.isclose(fragments, shell, rel_tol=1e-7)
+    verify_rack()
 
 
 if __name__ == "__main__":

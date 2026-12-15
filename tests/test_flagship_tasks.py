@@ -84,19 +84,19 @@ def test_flagship_cad_meshes_watertight_and_usds_present():
         "c4_enclosure_base.usd",
         "c4_latch_tab.usd",
         "c4_glass_vial.usd",
-        "c4_vial_pedestal.usd",
+        "c4_vial_tray.usd",
         "f1_fairing_assembly.usd",
         "f1_hex_boss.usd",
         "f1_dummy_boss.usd",
         "f1_brake_line.usd",
         "f1_fastener_stud.usd",
         "f1_parts_tray.usd",
-        "f5_mortise_beam_pos_y.usd",
-        "f5_mortise_beam_neg_y.usd",
+        "f5_mortise_beam.usd",
         "f5_staging_stand.usd",
         "f5_dovetail_tenon.usd",
         "f5_locking_wedge.usd",
-        "g1_gearbox_housing.usd",
+        "g1_trunnion_cradle.usd",
+        "g1_gearbox_drum.usd",
         "g1_sun_gear.usd",
         "g1_planet_gear.usd",
         "g1_gear_dock.usd",
@@ -126,7 +126,7 @@ def test_flagship_visible_state_proxy_strict_isolation():
         for bad in FORBIDDEN_PROXY_SUBSTRINGS:
             assert bad not in blob, f"{tid} VisibleStateProxy leaked forbidden token '{bad}'!"
 
-    # 2. Byte-identical counterfactual check for F1 (true_slot=0 vs true_slot=1)
+    # 2. Byte-identical counterfactual check for F1 (true_slot=0 vs 1 vs 2)
     t_f1 = make_task("f1_fairing_hex_fastener", difficulty="L3")
     b1 = newton.ModelBuilder()
     ri1 = add_fr3_duo_to_builder(b1)
@@ -137,7 +137,9 @@ def test_flagship_visible_state_proxy_strict_isolation():
     s0 = json.dumps(t_f1.get_visible_state_proxy(dummy_q).visible_objects, sort_keys=True)
     t_f1._true_slot = 1
     s1 = json.dumps(t_f1.get_visible_state_proxy(dummy_q).visible_objects, sort_keys=True)
-    assert s0 == s1, "F1 VisibleStateProxy differs between true_slot=0 and true_slot=1!"
+    t_f1._true_slot = 2
+    s2 = json.dumps(t_f1.get_visible_state_proxy(dummy_q).visible_objects, sort_keys=True)
+    assert s0 == s1 == s2, "F1 VisibleStateProxy differs across true_slot in {0, 1, 2}!"
 
     # 3. Byte-identical counterfactual check for F5 (slide_dir=-1 vs slide_dir=+1)
     t_f5 = make_task("f5_blind_dovetail_wedge", difficulty="L3")

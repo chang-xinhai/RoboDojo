@@ -39,6 +39,8 @@ class G1PlanetaryExpertController:
         right_planner: Optional[CuRoboV2ArmPlanner] = None,
         use_curobo: bool = True,
         enable_phase_search: bool = True,
+        enable_left_brace: bool = True,
+        showcase_wobble_demo: bool = False,
     ) -> None:
         if use_curobo:
             if left_planner is None:
@@ -51,6 +53,8 @@ class G1PlanetaryExpertController:
         self.left = ArmMotionDriver("left", planner=left_planner)
         self.right = ArmMotionDriver("right", planner=right_planner)
         self.enable_phase_search = bool(enable_phase_search)
+        self.enable_left_brace = bool(enable_left_brace)
+        self.showcase_wobble_demo = bool(showcase_wobble_demo)
         self.reset()
 
     def reset(self) -> None:
@@ -170,10 +174,13 @@ class G1PlanetaryExpertController:
         f_axial = float(f_contact_w @ self._n_h)
 
         if phase == "APPROACH_PICK_AND_BRACE":
-            if not self._l_arrived:
-                self._l_arrived = self.left.step_to_pose(
-                    obs, self._brace_w + 0.080 * self._n_h, self._R_brace, 34, free=True, label="L_above_brace"
-                )
+            if self.enable_left_brace:
+                if not self._l_arrived:
+                    self._l_arrived = self.left.step_to_pose(
+                        obs, self._brace_w + 0.080 * self._n_h, self._R_brace, 34, free=True, label="L_above_brace"
+                    )
+            else:
+                self._l_arrived = True
             if not self._r_arrived:
                 # Use straight Cartesian geodesic from canonical DEFAULT_HOME_Q_RIGHT so FR3 Right arm
                 # stays in the identical elbow-up branch across 100% of seeds (zero wrist/elbow flips!).
@@ -184,10 +191,13 @@ class G1PlanetaryExpertController:
                 self._enter("DESCEND_PICK_AND_BRACE")
 
         elif phase == "DESCEND_PICK_AND_BRACE":
-            if not self._l_arrived:
-                self._l_arrived = self.left.step_to_pose(
-                    obs, self._brace_w, self._R_brace, 16, free=False, pos_arrive_m=0.0008, label="L_brace_down"
-                )
+            if self.enable_left_brace:
+                if not self._l_arrived:
+                    self._l_arrived = self.left.step_to_pose(
+                        obs, self._brace_w, self._R_brace, 16, free=False, pos_arrive_m=0.0008, label="L_brace_down"
+                    )
+            else:
+                self._l_arrived = True
             if not self._r_arrived:
                 self._r_arrived = self.right.step_to_pose(
                     obs, self._pick_w, self._R_pick, 16, free=False, pos_arrive_m=0.0008, label="R_pick_down"
@@ -196,19 +206,43 @@ class G1PlanetaryExpertController:
                 self._enter("GRASP_BOTH")
 
         elif phase == "GRASP_BOTH":
-            self.left.gap_cmd, l_ok, _, _ = regulate_bilateral_pinch(
-                obs, "left", self.left.gap_cmd, self._l_gap_nom,
-                close_ticks=self._ticks, ramp_ticks=10, min_load_n=3.5, max_load_n=10.0,
-            )
+            if self.enable_left_brace:
+                self.left.gap_cmd, l_ok, _, _ = regulate_bilateral_pinch(
+                    obs, "left", self.left.gap_cmd, self._l_gap_nom,
+                    close_ticks=self._ticks, ramp_ticks=10, min_load_n=4.0, max_load_n=11.0,
+                )
+                self._l_grip_ticks = self._l_grip_ticks + 1 if l_ok else 0
+            else:
+                self._l_grip_ticks = 3
             self.right.gap_cmd, r_ok, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._r_gap_nom,
                 close_ticks=self._ticks, ramp_ticks=10, min_load_n=8.0, max_load_n=20.0,
                 max_depth_m=0.0025, gap_margin_m=0.0018,
             )
-            self._l_grip_ticks = self._l_grip_ticks + 1 if l_ok else 0
             self._r_grip_ticks = self._r_grip_ticks + 1 if r_ok else 0
             if (self._l_grip_ticks >= 3 and self._r_grip_ticks >= 3) or self._ticks >= 28:
-                self._l_braced = True
+                self._l_braced = bool(self.enable_left_brace)
+                if self.showcase_wobble_demo and self.enable_left_brace:
+                    self._enter("DEMO_PIVOT_CHECK")
+                else:
+                    self._enter("LIFT_PLANET")
+
+        elif phase == "DEMO_PIVOT_CHECK":
+            # Showcase demo only: lift & settle the +Y handle gently (+16 mm ~ 7 deg trunnion rock)
+            # so viewers immediately see the gearbox drum pivots freely on its trunnion axle!
+            self._maintain_left_brace(obs)
+            self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
+                obs, "right", self.right.gap_cmd, self._r_gap_nom,
+                min_load_n=8.0, max_load_n=20.0, max_depth_m=0.0025, gap_margin_m=0.0018,
+            )
+            if self._ticks <= 12:
+                u = float(smooth5(self._ticks / 12.0))
+                p_l = self._brace_w + (0.016 * u) * self._n_h
+            else:
+                u = float(smooth5(min(1.0, (self._ticks - 12) / 14.0)))
+                p_l = self._brace_w + (0.016 * (1.0 - u)) * self._n_h
+            self.left.q_cmd = self.left.solve_ik(p_l, self._R_brace, self.left.q_cmd, nullspace_gain=0.0, label="L_rock")
+            if self._ticks >= 28:
                 self._enter("LIFT_PLANET")
 
         elif phase == "LIFT_PLANET":

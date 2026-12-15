@@ -1,12 +1,12 @@
-"""Build the four G1 assets with Blender 5.3 in background mode.
+"""Build and check the five G1 assets with Blender in background mode.
 
 Machining dimensions below are mm. Exports are Z-up metres in the housing
-floor frame, except for the dock (bench datum). The planet and sun have the
-same axial datum as the housing, so seating needs only an XY translation.
-The cradle rotates independently about the two X trunnions. OBJ bakes the
-12 degree setting. Set /Asset/Cradle's X rotation to -tilt for other levels.
+floor frame, except for the dock (bench datum). The flat cradle and moving
+drum share the X axle at the origin. Inclination lives only in the joint.
+The planet's grip frame seats at (0, -40.5, 0) without any rotation.
 """
 
+from functools import cache
 from math import atan, cos, pi, radians, sin, sqrt, tan
 from pathlib import Path
 
@@ -18,6 +18,10 @@ from mathutils.geometry import delaunay_2d_cdt
 
 ROOT = Path(__file__).resolve().parents[1] / "assets"
 ORBIT, BORE, CHAMFER = 40.5, 5.2, 0.6
+TARGET = (0, -ORBIT, 0)
+IDLERS = ((-ORBIT, 0, 0), (ORBIT, 0, 0))
+LUG_SIZE, LUG_CENTER = (56, 22, 14), (0, -44, -29)
+BOLTS = 8
 # Linear base colour, metallic, roughness. All finishes are embedded in USD.
 FINISH = {
     "Gunmetal": ((0.056, 0.073, 0.094), 0.79, 0.32),
@@ -27,7 +31,12 @@ FINISH = {
     "Hardened": ((0.29, 0.35, 0.42), 0.96, 0.23),
     "Lapped": ((0.78, 0.82, 0.86), 0.96, 0.16),
     "Bronze": ((0.73, 0.355, 0.105), 0.88, 0.24),
-    "Sapphire": ((0.018, 0.139, 0.55), 0.76, 0.22),
+    "Sapphire": ((0.012, 0.19, 0.81), 0.62, 0.24),
+    "SunGold": ((0.98, 0.49, 0.076), 0.79, 0.26),
+    "GunmetalSteel": ((0.042, 0.062, 0.09), 0.78, 0.31),
+    "CarrierBed": ((0.235, 0.295, 0.35), 0.68, 0.38),
+    "Titanium": ((0.79, 0.86, 0.94), 0.79, 0.26),
+    "MachinedSilver": ((0.68, 0.75, 0.83), 0.85, 0.29),
     "Indigo": ((0.009, 0.052, 0.17), 0.78, 0.27),
     "Aluminium": ((0.64, 0.701, 0.76), 0.84, 0.3),
     "Recess": ((0.095, 0.15, 0.215), 0.86, 0.34),
@@ -69,13 +78,20 @@ def gear_profile(n):
 
     def angle(radius):
         t = sqrt(max(0, (radius / base) ** 2 - 1))
-        return half_pitch + side * (tan(radians(20)) - radians(20) - (t - atan(t)))
+        # Ease the last 15 microns at the 10T base to clear the next
+        # internal tooth as it rolls out below the involute.
+        relief = 0.015 / base if n == 10 and radius == base else 0
+        return half_pitch + side * (tan(radians(20)) - radians(20) - (t - atan(t))) - relief
 
     # Stop the involute at the base circle. Relieve the 10T dedendum for
     # clearance against the 28T addendum below the line of action.
     root_angle = angle(root) - (0.30 * (base - root) / root if n == 10 else 0)
     end = tip if side == 1 else root
     radii = [*np.linspace(base, r, 7), *np.linspace(r, end, 10)[1:]]
+    # Sample the line-of-action contact exactly at both backlash limits.
+    roll = (pi * module + backlash) * cos(radians(20)) / 4
+    contact = sqrt(base**2 + (r * sin(radians(20)) + (-roll if n == 8 else roll)) ** 2)
+    radii[np.argmin(np.abs(np.array(radii) - contact))] = contact
     flank = [polar(d, angle(d)) for d in radii]
     if side == 1:
         flank.insert(0, polar(root, root_angle))
@@ -155,7 +171,7 @@ class Part:
             self.join(last, first, layers[0][2])
         return first, last
 
-    def finish(self, center=(0, 0, 0), rot=None, parent=None):
+    def finish(self, center=(0, 0, 0), rot=None):
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata(self.verts, [], self.faces)
         slots = list(dict.fromkeys(self.colors))
@@ -183,7 +199,6 @@ class Part:
         mesh.update()
         obj = bpy.data.objects.new(self.name, mesh)
         bpy.context.collection.objects.link(obj)
-        obj.parent = parent
         return obj
 
 
@@ -288,11 +303,11 @@ def grip(part):
         if last is None:
             bottom = ring
         else:
-            part.join(last, ring, "Sapphire" if z in (24, 64) else "Aluminium")
+            part.join(last, ring, "Titanium" if z in (24, 64) else "Sapphire")
             for i in range(len(ring)):
                 quad = np.array([part.verts[j] for j in part.faces[i - len(ring)]])
                 if abs(quad[:, 0].mean()) < 8.9 and abs(quad[:, 1]).mean() < 16.99:
-                    part.colors[i - len(ring)] = "Recess"
+                    part.colors[i - len(ring)] = "Indigo"
         last = ring
     lip = part.loop(grip_outline(68, 1), 68)
     part.join(last, lip, "Lapped")
@@ -302,18 +317,24 @@ def grip(part):
 def gear(n, name, center=(0, 0, 0), *, stem=False):
     part = Part(name)
     shape = gear_profile(n)
+    # A quarter turn is 2.5 pitches of the 10T wheel. Index the teeth,
+    # leaving the jaw flats and asymmetric tactile keyway in their frame.
+    if stem:
+        shape = spin(shape, pi / n)
+    finish = {8: "SunGold", 10: "Titanium" if stem else "GunmetalSteel", 28: "MachinedSilver"}[n]
+    flank = {8: "Bronze", 10: "GroundSteel" if stem else "Gunmetal", 28: "GroundSteel"}[n]
     internal = n == 28
     lower, upper = part.loft(
         [
-            (shape, 2, "GroundSteel"),
-            (shape, 16 - CHAMFER, "Hardened"),
-            (offset(shape, -CHAMFER if internal else CHAMFER), 16, "Lapped"),
+            (shape, 2, finish),
+            (shape, 16 - CHAMFER, flank),
+            (offset(shape, -CHAMFER if internal else CHAMFER), 16, finish if n == 8 else "Lapped"),
         ]
     )
     if internal:
         low, high = part.loft([(circle(69.75, 224), 2, "Hardened"), (circle(69.75, 224), 16, "Hardened")])
         part.cap(low, "Hardened", lower)
-        part.cap(high, "GroundSteel", upper)
+        part.cap(high, finish, upper)
     else:
         # Continuous shell from the gear to the grip, including a through bore.
         radius = BORE if n == 10 else 4.0
@@ -326,7 +347,7 @@ def gear(n, name, center=(0, 0, 0), *, stem=False):
                 (circle(radius + 0.5), top, "Lapped"),
             ]
         )
-        part.cap(lower, "GroundSteel", entrance)
+        part.cap(lower, finish, entrance)
         if stem:
             foot, shoulder = part.loft(
                 [
@@ -337,7 +358,7 @@ def gear(n, name, center=(0, 0, 0), *, stem=False):
                     (circle(11.4), 21.5, "Sapphire"),
                 ]
             )
-            part.cap(upper, "GroundSteel", foot)
+            part.cap(upper, finish, foot)
             heel, crown = grip(part)
             part.cap(heel, "Indigo", shoulder)
             trim, eye = part.loft(
@@ -365,8 +386,8 @@ def gear(n, name, center=(0, 0, 0), *, stem=False):
                     (circle(7.4), 16, "Lapped"),
                 ]
             )
-            part.cap(upper, "GroundSteel", outer)
-            part.cap(inner, "Hardened", exit_lip)
+            part.cap(upper, finish, outer)
+            part.cap(inner, finish, exit_lip)
     part.finish(center)
 
 
@@ -384,7 +405,8 @@ def retaining_flange():
     # Scallop the lip between fasteners. The 27 mm tip radius needs
     # 40.5 + 27 = 67.5 mm during the entire approach, even above the teeth.
     theta = np.arange(720) * pi / 360
-    distance = abs(np.arange(720) % 120 - 60) / 2
+    # Place every socket between cardinal carrier axes, including -Y.
+    distance = abs(np.arange(720) % (720 // BOLTS) - 360 / BOLTS) / 2
     fillet = np.clip((distance - 4) / 4, 0, 1)
     lip = 66 + 3 * fillet**2 * (3 - 2 * fillet)
     top_inner, inner = plate.loft(
@@ -395,8 +417,8 @@ def retaining_flange():
         ]
     )
     holes, sockets = [], []
-    for i in range(6):
-        xy = polar(71, (i + 0.5) * pi / 3)
+    for i in range(BOLTS):
+        xy = polar(71, (i + 0.5) * 2 * pi / BOLTS)
         bottom, top = plate.loft(
             [(circle(4.8, 64) + xy, 16, "Graphite"), (circle(4.8, 64) + xy, 18, "Graphite")]
         )
@@ -426,7 +448,7 @@ def retaining_flange():
     plate.finish()
 
 
-def carrier_pin(x, name, radius, height):
+def carrier_pin(center, name, radius, height):
     turned(
         name + "Bush",
         [
@@ -440,7 +462,7 @@ def carrier_pin(x, name, radius, height):
             (8.6, 2, "Bronze"),
             (radius + 0.1, 2, "Bronze"),
         ],
-        (x, 0, 0),
+        center,
         hollow=True,
     )
     turned(
@@ -454,7 +476,7 @@ def carrier_pin(x, name, radius, height):
             (1.1, height - 0.1, "GroundSteel"),
             (0.7, height - 0.5, "Slate"),
         ],
-        (x, 0, 0),
+        center,
     )
 
 
@@ -505,32 +527,33 @@ def brace():
 
 
 def cradle():
-    stand = bpy.data.objects.new("Cradle", None)
-    bpy.context.collection.objects.link(stand)
-    stand.rotation_euler.x = radians(-12)
-    block("Plinth", (208, 134, 12), (0, 0, -99), "Gunmetal", 2.6, parent=stand)
-    block("PlinthStep", (202, 128, 4), (0, 0, -91), "Slate", 1.2, parent=stand)
-    block("Saddle", (142, 60, 9), (0, 0, -84.5), "Graphite", 2, parent=stand)
+    block("Plinth", (208, 134, 12), (0, 0, -99), "Gunmetal", 2.6)
+    block("PlinthStep", (202, 128, 4), (0, 0, -91), "Slate", 1.2)
     for side in (-1, 1):
         x = side * 86
         cheek = Part("TrunnionCheek")
         arc = polar(17, np.linspace(0, pi, 33))
         outline = np.vstack(([-47, -89], [47, -89], [47, -76], arc, [-47, -76]))
-        a, b = cheek.loft([(outline, -9, "Gunmetal"), (outline, 9, "Gunmetal")])
-        cheek.face(a[::-1], "Gunmetal")
-        cheek.face(b, "Gunmetal")
-        # Section X,Y,Z maps to bench Y,Z,X.
-        bevel_part(cheek, (x, 0, 0), 2, rot=Matrix.Rotation(2 * pi / 3, 4, Vector((1, 1, 1))), parent=stand)
-        axis = Matrix.Rotation(side * pi / 2, 4, "Y")
-        turned(
-            "Trunnion",
-            [(11, 0, "Hardened"), (11, 2, "Hardened"), (9, 2, "Lapped")],
-            (side * 75, 0, 0),
-            rot=axis,
+        # The cheeks have through journals. Both the bearing inner race
+        # and the axle are concentric with the X joint at every tilt.
+        a, b = cheek.loft(
+            [
+                (offset(outline, 1.1), -9, "Gunmetal"),
+                (outline, -7.9, "Slate"),
+                (outline, 7.9, "Gunmetal"),
+                (offset(outline, 1.1), 9, "Slate"),
+            ]
         )
+        c, d = cheek.loft([(circle(6), -9, "Hardened"), (circle(6), 9, "Hardened")])
+        cheek.cap(a, "Gunmetal", c)
+        cheek.cap(b, "Gunmetal", d)
+        # Section X,Y,Z maps to bench Y,Z,X.
+        cheek.finish((x, 0, 0), rot=Matrix.Rotation(2 * pi / 3, 4, Vector((1, 1, 1))))
+        axis = Matrix.Rotation(side * pi / 2, 4, "Y")
         turned(
             "IndexBearing",
             [
+                (5.75, 0, "Hardened"),
                 (15, 0, "Gunmetal"),
                 (15, 2, "Hardened"),
                 (14, 3, "Lapped"),
@@ -541,24 +564,22 @@ def cradle():
                 (8, 4, "Bronze"),
                 (7.5, 3.6, "Hardened"),
                 (6, 3.6, "Hardened"),
-                (5.5, 4, "Lapped"),
+                (5.75, 4, "Lapped"),
             ],
             (side * 95, 0, 0),
             rot=axis,
-            parent=stand,
+            hollow=True,
         )
-        socket("PivotLock", (side * 103.6, 0, 0), 0.8, rot=axis, parent=stand)
         for y in (-55, 55):
-            socket("Anchor", (x, y, -83), parent=stand)
+            socket("Anchor", (x, y, -83))
         for y in (-1, 1):
             block(
                 "BraceRib",
-                (5, 6, 68),
-                (side * 75, y * 19, -56),
+                (5, 6, 60),
+                (side * 97.5, y * 24, -59),
                 "Slate",
                 1.1,
                 rot=Matrix.Rotation(y * radians(17), 4, "X"),
-                parent=stand,
             )
         for i in range(-5, 6):
             theta = radians(i * 10)
@@ -569,11 +590,10 @@ def cradle():
                 "Index" if i == 0 else "Aluminium",
                 0.06,
                 rot=Matrix.Rotation(theta, 4, "X"),
-                parent=stand,
             )
 
 
-def housing():
+def drum():
     turned(
         "Case",
         [
@@ -598,27 +618,36 @@ def housing():
             (75.4, 16, "Slate"),
             (69.8, 16, "Gunmetal"),
             (69.8, 0, "Graphite"),
-            (64, 0, "Slate"),
+            (64, 0, "CarrierBed"),
             (63.6, -0.25, "Hardened"),
             (63, -0.25, "Graphite"),
             (62.6, 0, "Slate"),
-            (57, 0, "Slate"),
+            (57, 0, "CarrierBed"),
             (56.8, -0.2, "Hardened"),
             (56.5, -0.2, "Graphite"),
-            (56.3, 0, "Slate"),
+            (56.3, 0, "CarrierBed"),
         ],
         count=224,
     )
     gear(28, "InternalRing28")
     retaining_flange()
-    carrier_pin(ORBIT, "Carrier", 5, 12)
-    carrier_pin(-ORBIT, "Idler", 5, 16)
-    carrier_pin(0, "Central", 3.9, 16.8)
-    gear(10, "Companion10", (-ORBIT, 0, 0))
-    # Survey marks bracket the unoccupied bearing on the machined floor.
+    carrier_pin(TARGET, "Carrier", 5, 12)
+    carrier_pin((0, 0, 0), "Central", 3.9, 16.8)
+    for name, center in zip(("LeftIdler", "RightIdler"), IDLERS):
+        carrier_pin(center, name, 5, 16)
+        gear(10, name + "10", center)
+
+    # A witness circle and two banks of graduations identify the open
+    # station. They sit well below the 2 mm thrust surface.
+    turned(
+        "SeatWitness",
+        [(19, 0, "Graphite"), (20.2, 0, "Slate"), (20.2, 0.1, "Lapped"), (19, 0.1, "Index")],
+        TARGET,
+        hollow=True,
+    )
     for sign in (-1, 1):
         for i in range(-2, 3):
-            theta = sign * radians(50 + i * 4)
+            theta = -pi / 2 + sign * radians(50 + i * 4)
             block(
                 "IndexMark",
                 (5 if i == 0 else 2.7, 0.75, 0.08),
@@ -627,8 +656,24 @@ def housing():
                 0.03,
                 rot=Matrix.Rotation(theta, 4, "Z"),
             )
+        axis = Matrix.Rotation(sign * pi / 2, 4, "Y")
+        turned(
+            "Trunnion",
+            [
+                (11, 0, "Hardened"),
+                (11, 1.4, "Hardened"),
+                (10.6, 1.8, "Lapped"),
+                (5.5, 1.8, "Slate"),
+                (5.5, 24.3, "GroundSteel"),
+            ],
+            (sign * 75, 0, 0),
+            rot=axis,
+        )
+        # Moving pointer clears the stationary race by 0.3 mm.
+        block("TiltPointer", (0.8, 2.5, 20), (sign * 99.7, 0, -10), "Index", 0.24)
+        socket("AxleCap", (sign * 104.9, 0, 0), 0.8, rot=axis)
+    block("Counterweight", LUG_SIZE, LUG_CENTER, "Bronze", 1.6)
     brace()
-    cradle()
 
 
 def dock():
@@ -677,14 +722,13 @@ def dock():
 
 
 def export_obj(path, objects):
-    # Preserve part names for the trunnion transform and tooth extraction.
+    # Preserve part names and loft order for tooth extraction.
     # One OBJ object, no MTL dependency, no importer-dependent axis conversion.
     with path.open("w", encoding="ascii") as f:
         f.write(f"# metres Z-up\no {path.stem}\n")
         start = 1
         for obj in objects:
-            prefix = "Cradle_" if obj.parent else ""
-            f.write(f"g {prefix}{obj.name}\n")
+            f.write(f"g {obj.name}\n")
             for v in obj.data.vertices:
                 x, y, z = obj.matrix_world @ v.co
                 f.write(f"v {x:.10f} {y:.10f} {z:.10f}\n")
@@ -750,6 +794,10 @@ def export(name):
             assert np.array_equal(indices, [tuple(f.vertices) for f in obj.data.polygons]), obj.name
             points.extend(world)
         if prim.IsA(UsdShade.Material):
+            surface, _, _ = UsdShade.Material(prim).ComputeSurfaceSource()
+            assert surface.GetIdAttr().Get() == "UsdPreviewSurface", prim.GetPath()
+            for channel in ("diffuseColor", "metallic", "roughness"):
+                assert surface.GetInput(channel).Get() is not None, (prim.GetPath(), channel)
             materials.append(prim.GetName())
     assert not parts and len(materials) > 1
     assert not stage.GetRootLayer().GetExternalReferences()
@@ -765,47 +813,88 @@ def export(name):
 def verify_fit():
     """Test the serialized contours including the narrow end of each top chamfer."""
 
-    def vertices(asset, group):
+    @cache
+    def sections(asset):
         obj = (ROOT / "meshes" / f"g1_{asset}.obj").read_text(encoding="ascii")
-        section = obj.split(f"\ng {group}\n")[1].split("\nf ", 1)[0]
-        return 1000 * np.fromstring(section.replace("v ", ""), sep=" ").reshape(-1, 3)
+        result = {}
+        for section in obj.split("\ng ")[1:]:
+            group, points = section.split("\nf ", 1)[0].split("\n", 1)
+            result[group] = 1000 * np.fromstring(points.replace("v ", ""), sep=" ").reshape(-1, 3)
+        return result
 
     def loops(asset, group, n):
-        xyz = vertices(asset, group)[: 3 * n * 44].reshape(3, -1, 3)
+        xyz = sections(asset)[group][: 3 * n * 44].reshape(3, -1, 3)
         assert np.allclose(xyz[:, :, 2], np.array([2, 15.4, 16])[:, None], atol=1e-4)
         return xyz[:, :, :2]
 
     def crosses(a, b):
-        # At this centre distance neither closed contour can contain the
-        # other gear's solid. Any interference crosses both boundaries.
+        # Test actual edge intersections, first pruning disjoint bounding boxes.
         def cross(u, v):
-            return u[..., 0] * v[..., 1] - u[..., 1] * v[..., 0]
+            return u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]
 
-        edges = np.roll(b, -1, axis=0) - b
-        for vertex, direction in zip(a, np.roll(a, -1, axis=0) - a):
-            d = b - vertex
-            det = cross(direction, edges)
-            s, t = cross(d, edges), cross(d, direction)
-            if np.any((s * (s - det) < 0) & (t * (t - det) < 0)):
-                return True
-        return False
+        a1, b1 = np.roll(a, -1, axis=0), np.roll(b, -1, axis=0)
+        pairs = np.ones((len(a), len(b)), dtype=bool)
+        for k in range(2):
+            pairs &= np.minimum(a, a1)[:, k, None] <= np.maximum(b, b1)[:, k]
+            pairs &= np.maximum(a, a1)[:, k, None] >= np.minimum(b, b1)[:, k]
+        i, j = np.nonzero(pairs)
+        u, v, d = a1[i] - a[i], b1[j] - b[j], b[j] - a[i]
+        det, s, t = cross(u, v), cross(d, v), cross(d, u)
+        return np.any((s * (s - det) < 0) & (t * (t - det) < 0))
 
     sun = loops("sun_gear", "Sun8", 8)
     planet = loops("planet_gear", "Planet10", 10)
-    ring = loops("gearbox_housing", "InternalRing28", 28)
-    for sign in (-1, 1):
-        seated = planet[0] + [sign * ORBIT, 0]
-        jammed = spin(planet[0], pi / 10) + [sign * ORBIT, 0]
-        assert not crosses(seated, ring[0]) and crosses(jammed, ring[2])
+    ring = loops("gearbox_drum", "InternalRing28", 28)
+    seated = planet + TARGET[:2]
+    for name, mate in (("sun", sun), ("ring", ring)):
+        assert all(not crosses(a, b) for a, b in zip(seated, mate))
+        # Backlash is the full pitch-line travel between opposite flank
+        # contacts. A single normal gap is smaller by cos(20 deg) / 2.
+        travel = 0
+        for sign in (-1, 1):
+            lo, hi = 0, pi / 10
+            for _ in range(22):
+                mid = (lo + hi) / 2
+                if crosses(spin(planet[0], sign * mid) + TARGET[:2], mate[0]):
+                    hi = mid
+                else:
+                    lo = mid
+            travel += lo * 22.5
+        print(f"{name}: no penetration at 0 deg, pitch-line backlash {travel:.5f} mm")
+        assert abs(travel - 0.90) < 0.0001
+
+    left = loops("gearbox_drum", "LeftIdler10", 10)
+    right = loops("gearbox_drum", "RightIdler10", 10)
+    for gear, center in zip((seated, left, right), (TARGET, *IDLERS)):
+        jammed = spin(gear[0] - center[:2], pi / 10) + center[:2]
+        assert not crosses(gear[0], ring[0]) and crosses(jammed, ring[2])
         for theta in (-0.6, 0, 0.6):
-            assert not crosses(seated, spin(sun[0], radians(theta)))
+            assert not crosses(gear[0], spin(sun[0], radians(theta)))
             assert crosses(jammed, spin(sun[2], radians(theta)))
-    flange = vertices("gearbox_housing", "RetainingFlange")
-    sweep = np.linalg.norm(flange[:, :2] - [ORBIT, 0], axis=1).min() - np.linalg.norm(planet[0], axis=1).max()
+    moving = sections("gearbox_drum")
+    flange = moving["RetainingFlange"]
+    assert np.allclose(moving["CarrierPin"][:, :2].mean(0), TARGET[:2], atol=1e-4)
+    assert not crosses(seated[0], left[0]) and not crosses(seated[0], right[0])
+    sweep = np.linalg.norm(flange[:, :2] - TARGET[:2], axis=1).min() - np.linalg.norm(planet[0], axis=1).max()
     pad = 48 - 31 / 2 - flange[:, 2].max()
     assert sweep > 1.49 and abs(pad - 14.5) < 1e-4
+    print(f"All three stations passed. Flange reserve {sweep:.2f} mm, jaw clearance {pad:.2f} mm")
+
+    fixed = sections("trunnion_cradle")
+    bench = fixed["Plinth"][:, 2].min()
+    step = fixed["PlinthStep"][:, 2].max()
+    assert abs(bench + 105) < 1e-4
+    lug = moving["Counterweight"]
+    drum = np.vstack(list(moving.values()))
+    # Only the plinth and step span the lug. The cheeks start at |x|=77.
+    assert np.abs(lug[:, 0]).max() + 20 < 77
+    for tilt in range(5, 46):
+        up = np.array([0, sin(radians(tilt)), cos(radians(tilt))])
+        low, lug_low = (drum @ up).min(), (lug @ up).min()
+        assert low - step >= 20 and lug_low - step >= 20
     print(
-        f"G1 aligned and half-pitch tests passed. Tooth sweep reserve {sweep:.2f} mm, jaw clearance {pad:.2f} mm"
+        f"45 deg: drum/bench {low - bench:.2f} mm, lug/bench {lug_low - bench:.2f} mm, "
+        f"lug/plinth {lug_low - step:.2f} mm"
     )
 
 
@@ -819,8 +908,11 @@ def main():
     gear(8, "Sun8")
     export("g1_sun_gear")
     reset()
-    housing()
-    export("g1_gearbox_housing")
+    cradle()
+    export("g1_trunnion_cradle")
+    reset()
+    drum()
+    export("g1_gearbox_drum")
     reset()
     dock()
     export("g1_gear_dock")

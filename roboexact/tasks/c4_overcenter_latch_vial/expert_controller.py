@@ -36,6 +36,8 @@ class C4OvercenterExpertController:
         left_planner: Optional[CuRoboV2ArmPlanner] = None,
         right_planner: Optional[CuRoboV2ArmPlanner] = None,
         use_curobo: bool = True,
+        enable_cliff_arrest: bool = True,
+        enable_left_brace: bool = True,
     ) -> None:
         if use_curobo:
             if left_planner is None:
@@ -47,6 +49,8 @@ class C4OvercenterExpertController:
             right_planner = None
         self.left = ArmMotionDriver("left", planner=left_planner)
         self.right = ArmMotionDriver("right", planner=right_planner)
+        self.enable_cliff_arrest = bool(enable_cliff_arrest)
+        self.enable_left_brace = bool(enable_left_brace)
         self.reset()
 
     def reset(self) -> None:
@@ -79,20 +83,31 @@ class C4OvercenterExpertController:
 
         self._brace_pos = np.asarray(enc["brace_center_xyz_m"], dtype=np.float64)
         self._tab_pos = np.asarray(tab["locked_center_xyz_m"], dtype=np.float64)
-        self._brace_gap_nom = float(enc["brace_size_xyz_m"][0]) - 0.0030  # 34 - 3 = 31 mm
-        self._tab_gap_nom = float(tab["size_xyz_m"][0]) - 0.0054          # 18 - 5.4 = 12.6 mm (~22 N/pad -> >22 N slip-free traction!)
+        # Firm high-traction Left pinch (14-28 N) + positive form-closure against the stepped T-flange
+        # to hold the unbolted 1.40 kg instrument case rock-solid under a 16 N latch pull!
+        self._brace_gap_nom = float(enc["brace_size_xyz_m"][0]) - 0.0048  # 34 - 4.8 = 29.2 mm
+        self._tab_gap_nom = float(tab["size_xyz_m"][0]) - 0.0062          # 18 - 6.2 = 11.8 mm (~24 N/pad -> zero slip at 16 N!)
         self._max_travel_m = float(tab["max_travel_m"])
 
         # Left pinches brace along +X (`+X_hand = +Y`, D405 faces +Y); Right pinches tab along -X (`+X_hand = -Y`, D405 faces -Y)
         self._R_left = hand_rot_from_z_and_y(np.array([0.0, 0.0, -1.0]), np.array([1.0, 0.0, 0.0]))
         self._R_right = hand_rot_from_z_and_y(np.array([0.0, 0.0, -1.0]), np.array([-1.0, 0.0, 0.0]))
 
-        # Obstacles for cuRobo collision-free approach: enclosure + glass vial safety column!
+        # Obstacles for cuRobo collision-free approach: enclosure + full 6-vial glass rack guard!
         orig = np.asarray(enc["origin_xyz_m"], dtype=np.float64)
         sz = np.asarray(enc["size_xyz_m"], dtype=np.float64)
         v_base = np.asarray(vial["base_xyz_m"], dtype=np.float64)
-        vr = float(vial["radius_m"])
         vh = float(vial["height_m"])
+        if "rack_bounds_xy_m" in vial:
+            rx, ry = vial["rack_bounds_xy_m"]
+            rack_cx = 0.5 * (float(rx[0]) + float(rx[1]))
+            rack_cy = 0.5 * (float(ry[0]) + float(ry[1]))
+            rack_sx = (float(rx[1]) - float(rx[0])) + 0.008
+            rack_sy = (float(ry[1]) - float(ry[0])) + 0.008
+        else:
+            vr = float(vial["radius_m"])
+            rack_cx, rack_cy = float(v_base[0]), float(v_base[1])
+            rack_sx = rack_sy = 2.0 * vr + 0.008
         obs_boxes = [
             {
                 "name": "c4_enclosure_box",
@@ -101,8 +116,8 @@ class C4OvercenterExpertController:
             },
             {
                 "name": "c4_glass_vial_guard",
-                "center_w": (v_base + np.array([0.0, 0.0, 0.5 * vh])).tolist(),
-                "size_xyz": [2.0 * vr + 0.008, 2.0 * vr + 0.008, vh + 0.010],
+                "center_w": [rack_cx, rack_cy, float(v_base[2]) + 0.5 * vh],
+                "size_xyz": [rack_sx, rack_sy, vh + 0.010],
             },
         ]
         self.left.update_obstacles(obs_boxes)
@@ -126,10 +141,13 @@ class C4OvercenterExpertController:
         pull_tick_max = float(np.max(pull_series)) if len(pull_series) else 0.0
 
         if phase == "APPROACH_BOTH":
-            if not self._l_arrived:
-                self._l_arrived = self.left.step_to_pose(
-                    obs, self._brace_pos + 0.090 * _UP, self._R_left, 36, free=True, label="L_above_brace"
-                )
+            if self.enable_left_brace:
+                if not self._l_arrived:
+                    self._l_arrived = self.left.step_to_pose(
+                        obs, self._brace_pos + 0.090 * _UP, self._R_left, 36, free=True, label="L_above_brace"
+                    )
+            else:
+                self._l_arrived = True
             if not self._r_arrived:
                 self._r_arrived = self.right.step_to_pose(
                     obs, self._tab_pos + 0.090 * _UP, self._R_right, 36, free=True, label="R_above_tab"
@@ -138,10 +156,13 @@ class C4OvercenterExpertController:
                 self._enter("DESCEND_BOTH")
 
         elif phase == "DESCEND_BOTH":
-            if not self._l_arrived:
-                self._l_arrived = self.left.step_to_pose(
-                    obs, self._brace_pos, self._R_left, 18, free=False, pos_arrive_m=0.0008, label="L_descend"
-                )
+            if self.enable_left_brace:
+                if not self._l_arrived:
+                    self._l_arrived = self.left.step_to_pose(
+                        obs, self._brace_pos, self._R_left, 18, free=False, pos_arrive_m=0.0008, label="L_descend"
+                    )
+            else:
+                self._l_arrived = True
             if not self._r_arrived:
                 self._r_arrived = self.right.step_to_pose(
                     obs, self._tab_pos, self._R_right, 18, free=False, pos_arrive_m=0.0008, label="R_descend"
@@ -150,16 +171,20 @@ class C4OvercenterExpertController:
                 self._enter("GRASP_BOTH")
 
         elif phase == "GRASP_BOTH":
-            self.left.gap_cmd, l_ok, _, _ = regulate_bilateral_pinch(
-                obs, "left", self.left.gap_cmd, self._brace_gap_nom,
-                close_ticks=self._ticks, ramp_ticks=10, min_load_n=4.0, max_load_n=12.0,
-            )
+            if self.enable_left_brace:
+                self.left.gap_cmd, l_ok, _, _ = regulate_bilateral_pinch(
+                    obs, "left", self.left.gap_cmd, self._brace_gap_nom,
+                    close_ticks=self._ticks, ramp_ticks=12, min_load_n=12.0, max_load_n=28.0,
+                    max_depth_m=0.0032, gap_margin_m=0.0020,
+                )
+                self._l_grip_ticks = self._l_grip_ticks + 1 if l_ok else 0
+            else:
+                self._l_grip_ticks = 3
             self.right.gap_cmd, r_ok, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._tab_gap_nom,
-                close_ticks=self._ticks, ramp_ticks=12, min_load_n=14.0, max_load_n=34.0,
-                max_depth_m=0.0033, gap_margin_m=0.0022,
+                close_ticks=self._ticks, ramp_ticks=12, min_load_n=19.0, max_load_n=44.0,
+                max_depth_m=0.0038, gap_margin_m=0.0028,
             )
-            self._l_grip_ticks = self._l_grip_ticks + 1 if l_ok else 0
             self._r_grip_ticks = self._r_grip_ticks + 1 if r_ok else 0
             if (self._l_grip_ticks >= 3 and self._r_grip_ticks >= 3) or self._ticks >= 28:
                 self._pull_y_cmd = float(obs.ee_pose_right_w[1])
@@ -167,51 +192,62 @@ class C4OvercenterExpertController:
                 self._enter("PULL_OVERCENTER")
 
         elif phase == "PULL_OVERCENTER":
-            # Maintain firm left brace and high-friction right pinch during 11-16 N pull!
-            self.left.gap_cmd, _, _, _ = regulate_bilateral_pinch(
-                obs, "left", self.left.gap_cmd, self._brace_gap_nom, min_load_n=4.0, max_load_n=12.0
-            )
+            if self.enable_left_brace:
+                # Actively brace +2.0 mm in +Y against the rigid steel return flange so the unbolted
+                # 1.40 kg instrument case stays locked (< 0.8 mm slip) under the 16 N latch pull!
+                self.left.gap_cmd, _, _, _ = regulate_bilateral_pinch(
+                    obs, "left", self.left.gap_cmd, self._brace_gap_nom,
+                    min_load_n=14.0, max_load_n=30.0, max_depth_m=0.0034, gap_margin_m=0.0022,
+                )
+                p_brace_lock = self._brace_pos + np.array([0.0, 0.0020, 0.0], dtype=np.float64)
+                self.left.q_cmd = self.left.solve_ik(
+                    p_brace_lock, self._R_left, self.left.q_cmd, nullspace_gain=0.0, label="L_brace_lock"
+                )
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._tab_gap_nom,
-                min_load_n=15.0, max_load_n=36.0, max_depth_m=0.0034, gap_margin_m=0.0022,
+                min_load_n=20.0, max_load_n=46.0, max_depth_m=0.0038, gap_margin_m=0.0028,
             )
 
             self._peak_pull_n = max(self._peak_pull_n, pull_tick_max)
             tcp_r = np.asarray(obs.ee_pose_right_w[:3], dtype=np.float64)
             measured_travel = float(self._tab_pos[1] - tcp_r[1])
 
-            # 250 Hz Tactile Snap-Through Cliff Detector:
-            # Wait until we have climbed over a real detent load (>= 8.5 N) AND the 250 Hz resistance
-            # drops cleanly to ~0 N (<= 0.30 N, proving s > s_crit + 2.5 mm cliff even for s_crit=11 mm!),
-            # then IMMEDIATELY FREEZE TCP in place (zero backward push into the detent cliff)!
-            snap_detected = bool(
-                self._peak_pull_n >= 8.5
-                and measured_travel >= 0.0128
-                and pull_now <= 0.30
-            )
-            # Safety rail: never command past 18.0 mm travel (keeps housing safely short of L3 9 mm vial!)
-            safety_stop = measured_travel >= 0.0180
-
-            if snap_detected or safety_stop:
-                # Immediate recoil arrest: settle +1.8 mm past cliff tail (capped at 15.2 mm travel)
-                # so latch clears worst-case s_crit+2.5=13.5 mm into 0.000 N flat zone while stopping
-                # >=6.8 mm clear of the fragile L3 glass vial!
-                y_arrest = max(float(tcp_r[1]) - 0.0018, float(self._tab_pos[1]) - 0.0152)
-                self._arrest_pos = np.array([self._tab_pos[0], y_arrest, self._tab_pos[2]], dtype=np.float64)
-                self.right.q_cmd = self.right.solve_ik(
-                    self._arrest_pos, self._R_right, self.right.q_cmd, nullspace_gain=0.0, label="R_arrest"
+            if self.enable_cliff_arrest:
+                snap_detected = bool(
+                    self._peak_pull_n >= 8.5
+                    and measured_travel >= 0.0128
+                    and pull_now <= 0.35
                 )
-                self._enter("ARREST_HOLD")
+                safety_stop = measured_travel >= 0.0205
+                if snap_detected or safety_stop:
+                    y_arrest = max(float(tcp_r[1]) - 0.0015, float(self._tab_pos[1]) - 0.0160)
+                    self._arrest_pos = np.array([self._tab_pos[0], y_arrest, self._tab_pos[2]], dtype=np.float64)
+                    self.right.q_cmd = self.right.solve_ik(
+                        self._arrest_pos, self._R_right, self.right.q_cmd, nullspace_gain=0.0, label="R_arrest"
+                    )
+                    self._enter("ARREST_HOLD")
+                else:
+                    step_dy = 0.00075 if pull_now < 8.0 else 0.00055
+                    max_lead_y = float(tcp_r[1]) - 0.0055
+                    min_y_limit = float(self._tab_pos[1]) - 0.0225
+                    self._pull_y_cmd = max(min_y_limit, max(max_lead_y, self._pull_y_cmd - step_dy))
+                    p_tgt = np.array([self._tab_pos[0], self._pull_y_cmd, self._tab_pos[2]], dtype=np.float64)
+                    self.right.q_cmd = self.right.solve_ik(
+                        p_tgt, self._R_right, self.right.q_cmd, nullspace_gain=0.0, label="R_pull"
+                    )
             else:
-                # Controlled loading step along -Y; limit elastic lead ahead of actual TCP to <= 4.5 mm
-                step_dy = 0.00075 if pull_now < 8.0 else 0.00055
-                max_lead_y = float(tcp_r[1]) - 0.0045
-                min_y_limit = float(self._tab_pos[1]) - 0.0205
-                self._pull_y_cmd = max(min_y_limit, max(max_lead_y, self._pull_y_cmd - step_dy))
+                # Open-loop vision baseline (NO 250 Hz tactile cliff arrest!): pulls steadily across the
+                # 38 mm rail stroke — recoiling right through the 8 ms snap cliff into the 6 glass bottles!
+                step_dy = 0.0018
+                min_y_limit = float(self._tab_pos[1]) - 0.036
+                self._pull_y_cmd = max(min_y_limit, self._pull_y_cmd - step_dy)
                 p_tgt = np.array([self._tab_pos[0], self._pull_y_cmd, self._tab_pos[2]], dtype=np.float64)
                 self.right.q_cmd = self.right.solve_ik(
-                    p_tgt, self._R_right, self.right.q_cmd, nullspace_gain=0.0, label="R_pull"
+                    p_tgt, self._R_right, self.right.q_cmd, nullspace_gain=0.0, label="R_openloop_pull"
                 )
+                if measured_travel >= 0.034 or self._ticks >= 45:
+                    self._arrest_pos = p_tgt.copy()
+                    self._enter("ARREST_HOLD")
 
         elif phase == "ARREST_HOLD":
             # Hold arrested pose rock-steady for 8 ticks (320 ms) while latch velocity damps to ~0

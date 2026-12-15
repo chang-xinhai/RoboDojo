@@ -1,4 +1,4 @@
-"""C4 assets in metres, Z up. Case and pedestal origins are on the bench.
+"""C4 assets in metres, Z up. Case and tray origins are on the bench.
 
 The slider frame is the centre of the grip, the vial frame its bottom centre.
 USD and OBJ share these frames. The OBJ surfaces are for FlashTac and camera
@@ -7,7 +7,6 @@ rendering. Only the analytic proxies participate in rigid contact.
 
 from dataclasses import dataclass
 from functools import lru_cache
-from math import atan2, cos, sin
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -18,19 +17,29 @@ if TYPE_CHECKING:
 
 CASE_ORIGIN = (0.380, 0.080, 0.750)
 CASE_SIZE = (0.160, 0.130, 0.110)
+CASE_MASS = 1.40
+CASE_MU = 0.50
 BRACE_CENTER = (0.0, 0.075, 0.077)
 BRACE_SIZE = (0.034, 0.022, 0.044)
+HOUSING_HALF_DEPTH = 0.016
+BRACE_STOP_SIZE = (BRACE_SIZE[0] + 0.006, 0.0035, BRACE_SIZE[2])
+BRACE_STOP_OFFSET = HOUSING_HALF_DEPTH + 0.0005 + BRACE_STOP_SIZE[1] / 2
 TAB_CENTER = (0.0, -0.090, 0.075)
 TAB_SIZE = (0.018, 0.022, 0.034)
-TRAVEL = 0.022
+TRAVEL = 0.038
 CLEARANCE_TRAVEL = 0.013
 CLIFF_WIDTH = 0.0025
-VIAL_X = 0.0261  # under the +X rigid backing, not between opposing fingers
-VIAL_RADIUS = 0.017
+VIAL_RADIUS = 0.016
 VIAL_HEIGHT = 0.095
 VIAL_MASS = 0.065
-STAND_HEIGHT = 0.008
-STAND_RADIUS = 0.024
+VIAL_MU = 0.40
+VIAL_PITCH = (0.038, 0.037)
+TRAY_SIZE = (0.124, 0.084, 0.004)
+TRAY_HEIGHT = TRAY_SIZE[2]
+# Linear RGB shared by the USD reagent variants and the RGB camera meshes.
+REAGENTS = {"Amber": (0.85, 0.255, 0.018), "Teal": (0.015, 0.425, 0.38),
+            "Cobalt": (0.034, 0.155, 0.61)}
+RACK_FILLS = ("Amber", "Teal", "Cobalt", "Cobalt", "Amber", "Teal")
 MESH_DIR = Path(__file__).resolve().parents[3] / "assets" / "meshes"
 
 
@@ -107,21 +116,30 @@ class EnclosureLatch:
 
 
 @dataclass(frozen=True)
-class GlassVial:
-    pedestal: int
-    vial: int
+class GlassVialRack:
+    tray: int
+    vials: tuple[int, ...]
+    init_positions: np.ndarray
+
+    @property
+    def vial(self):
+        """Centre bottle in the row nearest the latch."""
+        return self.vials[1]
+
+    @property
+    def pedestal(self):
+        return self.tray
 
     def surfaces(self):
-        triangles, visuals = _surfaces({self.vial: "c4_glass_vial"})
-        visuals.append({
-            "body": self.pedestal, "kind": "cylinder", "radius": STAND_RADIUS,
-            "half_height": STAND_HEIGHT / 2, "local_xyz": (0, 0, STAND_HEIGHT / 2),
-            "color": (0.08, 0.10, 0.13), "ir_albedo": 0.24,
-        })
+        triangles, visuals = _surfaces({self.tray: "c4_vial_tray"})
+        for body, fill in zip(self.vials, RACK_FILLS, strict=True):
+            surfaces, parts = _surfaces({body: "c4_glass_vial"}, fill)
+            triangles.update(surfaces)
+            visuals.extend(parts)
         return triangles, visuals
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=4)
 def _mesh(name):
     import trimesh
 
@@ -132,36 +150,56 @@ def _mesh(name):
             mesh.visual.vertex_colors[:, :3])
 
 
-def _surfaces(assets):
+@lru_cache(maxsize=4)
+def _partitions(name):
+    vertices, faces, rgb = _mesh(name)
+    if name == "c4_glass_vial":
+        # A shared ring of vertices sits exactly at the meniscus. Use the
+        # upper vertex of each triangle for a level fill line in RGB views.
+        top = np.argmax(vertices[faces, 2], axis=1)
+        colors = rgb[faces[np.arange(len(faces)), top]]
+    else:
+        colors = rgb[faces[:, 0]]
+    parts = []
+    for color in np.unique(colors, axis=0):
+        selected = faces[np.all(colors == color, axis=1)]
+        indices, remap = np.unique(selected, return_inverse=True)
+        parts.append((vertices[indices], remap.reshape(-1, 3).astype(np.int32), color / 255.0))
+    return parts
+
+
+def _surfaces(assets, fill=None):
     # Blender writes one RGB triplet per vertex. Do not register these colour
     # partitions as extra collision shapes or independent tactile objects.
     triangles, visuals = {}, []
     for body, name in assets.items():
-        vertices, faces, rgb = _mesh(name)
-        triangles[body] = (vertices, faces)
-        colors = rgb[faces[:, 0]]
-        for color in np.unique(colors, axis=0):
-            selected = faces[np.all(colors == color, axis=1)]
-            indices, remap = np.unique(selected, return_inverse=True)
+        triangles[body] = _mesh(name)[:2]
+        for vertices, faces, rgb in _partitions(name):
+            color = rgb
+            if fill and np.allclose(rgb, REAGENTS["Amber"], atol=1/255):
+                color = REAGENTS[fill]
             visuals.append({
-                "body": body, "kind": "mesh", "vertices": vertices[indices],
-                "faces": remap.reshape(-1, 3).astype(np.int32),
-                "color": tuple(color / 255.0), "ir_albedo": float(np.mean(color) / 255.0),
+                "body": body, "kind": "mesh", "vertices": vertices, "faces": faces,
+                "color": tuple(color), "ir_albedo": float(np.mean(color)),
             })
     return triangles, visuals
 
 
 def housing_back_y_m(s_m: float, origin=CASE_ORIGIN) -> float:
     """World -Y side of the 32 mm housing for a centred, vertical X pinch."""
-    from ...robot.fr3_duo_builder import HardwareDimensions
+    return origin[1] + TAB_CENTER[1] - s_m - HOUSING_HALF_DEPTH
 
-    return origin[1] + TAB_CENTER[1] - s_m - HardwareDimensions().housing_size_x_m / 2
+
+def vial_positions_m(vial_clearance_mm: float, origin=CASE_ORIGIN) -> np.ndarray:
+    """Bottom centres, row nearest the latch first, increasing X within each row."""
+    front = housing_back_y_m(CLEARANCE_TRAVEL, origin) - 0.001 * vial_clearance_mm
+    dx, dy = VIAL_PITCH
+    return np.array([(origin[0] + col * dx, front - VIAL_RADIUS - row * dy, origin[2] + TRAY_HEIGHT)
+                     for row in range(2) for col in (-1, 0, 1)])
 
 
 def vial_position_m(vial_clearance_mm: float, origin=CASE_ORIGIN):
-    return (origin[0] + VIAL_X,
-            housing_back_y_m(CLEARANCE_TRAVEL, origin) - vial_clearance_mm * 0.001 - VIAL_RADIUS,
-            origin[2] + STAND_HEIGHT)
+    return tuple(vial_positions_m(vial_clearance_mm, origin)[1])
 
 
 def _transform(xyz):
@@ -179,13 +217,6 @@ def _contact(mu):
     )
 
 
-def _fixed(builder, name, xyz):
-    pose = _transform(xyz)
-    body = builder.add_link(xform=pose, label=name)
-    joint = builder.add_joint_fixed(parent=-1, child=body, parent_xform=pose)
-    return body, joint
-
-
 def _box(builder, body, center, size, cfg, label=None):
     builder.add_shape_box(
         body, xform=_transform(center), hx=size[0] / 2, hy=size[1] / 2, hz=size[2] / 2,
@@ -199,110 +230,125 @@ def _inertia(moments):
     return wp.mat33(*np.diag(moments).ravel())
 
 
-# Lump the grip, sliding block and joining tenon at their respective centroids.
-# Coordinates are relative to the grip. The guides stay fixed to the case.
+def _box_moments(size, mass):
+    square = np.square(size)
+    return mass * (square.sum() - square) / 12
+
+
+# Grip, drawbar and crosshead in the grip frame. The bearing axis is 76 mm
+# behind the grip, at local case Y = -14 mm locked and -52 mm fully open.
 SLIDER_PARTS = (
     ((0.0, 0.0, 0.0), TAB_SIZE, 0.034),
-    ((0.0, 0.0, -0.034), (0.036, 0.016, 0.016), 0.060),
-    ((0.0, 0.0, -0.0215), (0.014, 0.014, 0.009), 0.005),
+    ((0.0, 0.040, 0.0), (0.010, 0.058, 0.009), 0.014),
+    ((0.0, 0.076, 0.0), (0.036, 0.014, 0.012), 0.051),
 )
 
 
 def _slider_properties():
     mass = sum(m for _, _, m in SLIDER_PARTS)
-    z = sum(p[2] * m for p, _, m in SLIDER_PARTS) / mass
+    y = sum(p[1] * m for p, _, m in SLIDER_PARTS) / mass
     inertia = np.zeros(3)
     for p, size, m in SLIDER_PARTS:
-        square = np.square(size)
-        inertia += m * ((square.sum() - square) / 12 + (p[2] - z) ** 2 * np.array([1, 1, 0]))
-    return mass, z, inertia
+        inertia += _box_moments(size, m) + m * (p[1] - y)**2 * np.array([1, 0, 1])
+    return mass, y, inertia
 
 
 def add_enclosure_and_latch(
     builder: "newton.ModelBuilder", origin=CASE_ORIGIN, *, detent=Detent(),
 ) -> EnclosureLatch:
-    """Build the bolted case and guided slider. Call the returned apply() each substep."""
+    """A free case and its passive prismatic child share one articulation."""
     import warp as wp
 
-    case, fixed = _fixed(builder, "c4_enclosure", origin)
-    cfg = _contact(0.55)
-    # The rear wall steps in to +55 mm above the foot, clearing the left fingers.
+    # add_body would immediately close a one-link articulation. Keep this
+    # free joint open until the prismatic child has been registered.
+    case = builder.add_link(
+        xform=_transform(origin), label="c4_enclosure", mass=CASE_MASS,
+        com=wp.vec3(0, 0, CASE_SIZE[2] / 2), inertia=_inertia(_box_moments(CASE_SIZE, CASE_MASS)),
+    )
+    free = builder.add_joint_free(child=case, label="c4_case_free")
+    cfg = _contact(CASE_MU)
+    for x in (-0.065, 0.065):
+        for y in (-0.051, 0.051):
+            _box(builder, case, (x, y, 0.0015), (0.022, 0.020, 0.003), cfg)
+    # Leave an open 44 mm wide slideway between the two cheeks.
     for center, size in (
-        ((0, 0, 0.005), (CASE_SIZE[0], CASE_SIZE[1], 0.010)),
-        ((0, -0.005, 0.060), (CASE_SIZE[0], 0.120, CASE_SIZE[2] - 0.010)),
-        ((0, 0.071, 0.048), (0.046, 0.032, 0.014)),
-        ((0, -0.095, 0.029), (0.050, 0.060, 0.004)),
-        ((0, -0.0685, 0.041), (0.050, 0.007, 0.020)),
-        ((0, -0.1235, 0.041), (0.040, 0.005, 0.020)),
-        ((-0.0365, -0.094, 0.040), (0.027, 0.012, 0.018)),
-        ((0.022, -0.0965, 0.040), (0.006, 0.049, 0.018)),
-        ((0, -0.0655, 0.070), (0.043, 0.001, 0.014)),
+        ((0, 0, 0.0065), (0.160, 0.130, 0.007)),
+        ((0, -0.005, 0.032), (0.160, 0.120, 0.044)),
+        ((0, 0.028, 0.082), (0.044, 0.054, 0.056)),
+        ((0, 0.070, 0.048), (0.046, 0.030, 0.014)),
     ):
         _box(builder, case, center, size, cfg)
-    _box(builder, case, BRACE_CENTER, BRACE_SIZE, cfg, "c4_brace_handle")
-    rail_rotation = wp.quat(0.70710678, 0.0, 0.0, 0.70710678)
+    grip_cfg = _contact(0.85)
+    _box(builder, case, BRACE_CENTER, BRACE_SIZE, grip_cfg, "c4_brace_handle")
     for side in (-1, 1):
+        _box(builder, case, (side * 0.051, -0.005, 0.082), (0.058, 0.120, 0.056), cfg)
         builder.add_shape_cylinder(
-            case, xform=wp.transform(wp.vec3(side*0.012, -0.0965, 0.041), rail_rotation),
-            radius=0.003, half_height=0.0245, cfg=cfg,
+            case, xform=wp.transform(wp.vec3(side * 0.012, -0.032, TAB_CENTER[2]),
+                                     wp.quat(0.70710678, 0, 0, 0.70710678)),
+            radius=0.003, half_height=0.031, cfg=cfg,
         )
-        # The pivot heads project farther into the hand sweep than the wall.
-        half_angle = -side * atan2(7, 30) / 2
-        builder.add_shape_box(
-            case, xform=wp.transform(wp.vec3(side*0.0355, -0.069, 0.079),
-                                     wp.quat(0.0, sin(half_angle), 0.0, cos(half_angle))),
-            hx=0.004, hy=0.001, hz=0.019, cfg=cfg,
-        )
-        for x, z in ((0.039, 0.064), (0.032, 0.094)):
-            _box(builder, case, (side*x, -0.0665, z), (0.016, 0.003, 0.019 if z < 0.08 else 0.013), cfg)
-            for y, radius, depth in ((-0.0706, 0.0046, 0.0012), (-0.0717, 0.0023, 0.001)):
-                builder.add_shape_cylinder(
-                    case, xform=wp.transform(wp.vec3(side*x, y, z), rail_rotation),
-                    radius=radius, half_height=depth/2, cfg=cfg,
-                )
+        _box(builder, case, (side * 0.012, -0.0625, TAB_CENTER[2]), (0.012, 0.005, 0.018), cfg)
+        # 33 mm between stops for the 32 mm housing. The +Y return takes
+        # load when the case moves toward -Y, the -Y flange arrests rebound.
+        x, y, z = BRACE_CENTER
+        _box(builder, case, (x, y + side * BRACE_STOP_OFFSET, z), BRACE_STOP_SIZE,
+             grip_cfg, "c4_brace_flange" if side < 0 else "c4_brace_return")
+        _box(builder, case, (x, y + side * 0.01375, z), (0.028, 0.0055, 0.036), grip_cfg)
 
-    mass, z, inertia = _slider_properties()
+    mass, y, inertia = _slider_properties()
     slider = builder.add_link(
         xform=_transform(np.add(origin, TAB_CENTER)), label="c4_latch_slider",
-        mass=mass, com=wp.vec3(0.0, 0.0, z), inertia=_inertia(inertia),
+        mass=mass, com=wp.vec3(0.0, y, 0.0), inertia=_inertia(inertia),
     )
     for center, size, _ in SLIDER_PARTS:
-        _box(builder, slider, center, size, cfg)
-    _box(builder, slider, (-0.0195, 0.0045, -0.034), (0.003, 0.027, 0.009), cfg)
-    # The parent filter excludes internal guide/bushing contact only. The hands
-    # and vial still collide. A light viscous loss is separate from the detent.
+        _box(builder, slider, center, size, grip_cfg)
     joint = builder.add_joint_prismatic(
         parent=case, child=slider, parent_xform=_transform(TAB_CENTER),
         axis=wp.vec3(0.0, -1.0, 0.0), limit_lower=0.0, limit_upper=TRAVEL,
+        # Near-critical end stops at the 1 kHz physics rate. The default
+        # soft limits let the released crosshead travel beyond its rails.
+        limit_ke=450000.0, limit_kd=1800.0,
         target_ke=0.0, target_kd=0.0, damping=0.35, armature=0.0,
         collision_filter_parent=True, label="c4_overcenter",
     )
-    builder.add_articulation([fixed, joint])
+    builder.add_articulation([free, joint])
     return EnclosureLatch(case, slider, joint, builder.joint_q_start[joint],
                           builder.joint_qd_start[joint], detent)
 
 
-def add_glass_vial(
+def add_glass_vial_rack(
     builder: "newton.ModelBuilder", vial_clearance_mm: float = 9.0, origin=CASE_ORIGIN,
-) -> GlassVial:
-    """Free 65 g equivalent cylinder, tangent to a flat seat with no retaining lip."""
+) -> GlassVialRack:
+    """Six independent free bodies on a single fixed, lipless drip tray."""
     import warp as wp
 
-    x, y, z = vial_position_m(vial_clearance_mm, origin)
-    stand, fixed = _fixed(builder, "c4_vial_pedestal", (x, y, origin[2]))
+    positions = vial_positions_m(vial_clearance_mm, origin)
+    pose = _transform((origin[0], positions[:, 1].mean(), origin[2]))
+    tray = builder.add_link(xform=pose, label="c4_vial_tray")
+    fixed = builder.add_joint_fixed(parent=-1, child=tray, parent_xform=pose)
     builder.add_articulation([fixed])
-    builder.add_shape_cylinder(
-        stand, xform=_transform((0, 0, STAND_HEIGHT / 2)), radius=STAND_RADIUS,
-        half_height=STAND_HEIGHT / 2, cfg=_contact(0.60),
-    )
+    _box(builder, tray, (0, 0, TRAY_HEIGHT / 2), TRAY_SIZE, _contact(VIAL_MU))
+
     transverse = VIAL_MASS * (3 * VIAL_RADIUS**2 + VIAL_HEIGHT**2) / 12
     axial = VIAL_MASS * VIAL_RADIUS**2 / 2
-    vial = builder.add_body(
-        xform=_transform((x, y, z)), label="c4_glass_vial", mass=VIAL_MASS,
-        com=wp.vec3(0.0, 0.0, VIAL_HEIGHT / 2), inertia=_inertia((transverse, transverse, axial)),
-    )
-    builder.add_shape_cylinder(
-        vial, xform=_transform((0, 0, VIAL_HEIGHT / 2)), radius=VIAL_RADIUS,
-        half_height=VIAL_HEIGHT / 2, cfg=_contact(0.42),
-    )
-    return GlassVial(stand, vial)
+    inertia = _inertia((transverse, transverse, axial))
+    cfg = _contact(VIAL_MU)
+    vials = []
+    for index, position in enumerate(positions):
+        body = builder.add_body(
+            xform=_transform(position), label=f"c4_glass_vial_{index}", mass=VIAL_MASS,
+            com=wp.vec3(0, 0, VIAL_HEIGHT / 2), inertia=inertia,
+        )
+        builder.add_shape_cylinder(
+            body, xform=_transform((0, 0, VIAL_HEIGHT / 2)), radius=VIAL_RADIUS,
+            half_height=VIAL_HEIGHT / 2, cfg=cfg,
+        )
+        vials.append(body)
+    return GlassVialRack(tray, tuple(vials), positions)
+
+
+# Existing single-vial callers can still follow the centre of row one.
+GlassVial = GlassVialRack
+add_glass_vial = add_glass_vial_rack
+STAND_HEIGHT = TRAY_HEIGHT
+VIAL_X = 0.0

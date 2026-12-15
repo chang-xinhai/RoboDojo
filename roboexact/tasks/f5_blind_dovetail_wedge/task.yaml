@@ -1,5 +1,6 @@
 task_id: f5_blind_dovetail_wedge
 name: Blind Sliding Dovetail with Bimanual Locking Wedge
+prompt: "Slide the wooden dovetail tenon into the hidden internal slot and lock it in place with the wedge key so it cannot pull out."
 quadrant: Q2_Fitting
 physics: MJWarp
 control_hz: 25

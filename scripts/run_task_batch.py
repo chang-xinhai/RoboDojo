@@ -293,7 +293,7 @@ def main() -> int:
     if args.max_steps is None:
         args.max_steps = {
             "f5_blind_dovetail_wedge": 540,
-            "f1_fairing_hex_fastener": 400,
+            "f1_fairing_hex_fastener": 540,
         }.get(args.task, 360)
 
     device = args.device or os.environ.get("ROBOEXACT_DEVICE") or "cuda:0"

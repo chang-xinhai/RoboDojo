@@ -44,6 +44,7 @@ class F5BlindDovetailExpertController:
         left_planner: Optional[CuRoboV2ArmPlanner] = None,
         right_planner: Optional[CuRoboV2ArmPlanner] = None,
         use_curobo: bool = True,
+        skip_wedge: bool = False,
     ) -> None:
         if use_curobo:
             if left_planner is None:
@@ -55,6 +56,7 @@ class F5BlindDovetailExpertController:
             right_planner = None
         self.left = ArmMotionDriver("left", planner=left_planner)
         self.right = ArmMotionDriver("right", planner=right_planner)
+        self.skip_wedge = bool(skip_wedge)
         self.reset()
 
     def reset(self) -> None:
@@ -288,7 +290,15 @@ class F5BlindDovetailExpertController:
             self.right.gap_cmd = OPEN_GAP_M
             up_clear = self._release_pos_r + 0.125 * _UP - 0.040 * self._R_m[:, 0]
             if self.right.step_to_pose(obs, up_clear, self._R_t_mouth, 18, free=False, label="R_clear"):
-                self._enter("L_APPROACH_WEDGE")
+                if self.skip_wedge:
+                    self._enter("HOLD_UNKEYED")
+                else:
+                    self._enter("L_APPROACH_WEDGE")
+
+        elif phase == "HOLD_UNKEYED":
+            self.right.gap_cmd = OPEN_GAP_M
+            self.left.gap_cmd = OPEN_GAP_M
+            self.right.q_cmd = self.right.q_cmd + 0.08 * (DEFAULT_HOME_Q_RIGHT - self.right.q_cmd)
 
         elif phase == "L_APPROACH_WEDGE":
             # Also smoothly park Right arm toward its safe right home pose while Left arm works!

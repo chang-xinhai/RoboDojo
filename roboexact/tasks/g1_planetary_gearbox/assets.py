@@ -1,16 +1,16 @@
 """G1 in metres and radians. Local +Z is the insertion axis (approach from +Z).
 
-The housing floor is z=0. Both gear files include the 2 mm thrust offset.
-For a seated planet use position = origin + rotation @ PIN_CENTER. At zero
-phase a planet tooth points along +X, and both the sun and ring present gaps.
-Use the *same* floor rotation for the sun, then apply theta_sun about local Z.
+The drum floor is z=0. Both gears include the 2 mm thrust offset. Use
+origin + R_drum @ PIN_CENTER with R_drum = Rz(yaw) Rx(tilt + q_trunnion).
+At zero grip rotation the loose planet presents teeth along +/-Y. The
+installed idlers present teeth along +/-X. The sun follows the drum.
 """
 
 from __future__ import annotations
 
 import itertools
 from functools import lru_cache
-from math import atan2, cos, pi, radians, sin, tan
+from math import cos, pi, radians, sin, tan
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -37,19 +37,31 @@ CHAMFER = 0.0006
 R_OUTER = 0.076
 PIN_RADIUS, PIN_HEIGHT = 0.005, 0.012
 BORE_RADIUS = 0.0052
-PIN_CENTER = np.array([R_ORBIT, 0, 0])
+PIN_CENTER = np.array([0.0, -R_ORBIT, 0.0])
+IDLER_CENTERS = ((-R_ORBIT, 0, 0), (R_ORBIT, 0, 0))
+PLANET_TOOTH_PHASE = pi / Z_PLANET
 STEM_HALF = (0.012, 0.017, 0.026)
 PAD_Z = 0.048
 BRACE_CENTER = np.array([0, 0.135, 0.044])
 DOCK_SEAT_Z = 0.012
-NOMINAL_TILT = radians(12)
+TRUNNION_TRAVEL = radians(25)
+
+# Inertias about each link COM, expressed in its local axes. Effective
+# masses for the hollow drum include both 85 g idlers, a 139.8 g brass
+# lug and the 86.2 g arm and grip. The offset grip and lug couple Y and Z.
+DRUM_MASS = 0.85
+DRUM_COM = (0.0, 0.004, -0.003)
+DRUM_INERTIA = (2.519678e-3, 0, 0, 0, 1.567876e-3, -2.301216e-4, 0, -2.301216e-4, 3.514943e-3)
+SUN_MASS = 0.05
+SUN_COM = (0.0, 0.0, 0.009)
+SUN_INERTIA = (5.631406e-6, 0, 0, 0, 5.631406e-6, 0, 0, 0, 9.648355e-6)
 
 # Integrated over the exported planet, split at the z=16 mm shoulder.
 # Steel (7850 kg/m^3) below, aluminium (2700 kg/m^3) above. The +X keyway
 # introduces the small negative COM offset and the nonzero product of inertia.
-PLANET_MASS = 0.2430328
-PLANET_COM = (-1.22306e-6, 0.0, 0.02254382)
-PLANET_INERTIA = (1.200101e-4, 0, 8.30981e-9, 0, 1.152860e-4, 0, 8.30981e-9, 0, 5.604723e-5)
+PLANET_MASS = 0.2429577
+PLANET_COM = (-1.22344e-6, 0.0, 0.02254801)
+PLANET_INERTIA = (1.199803e-4, 0, 8.30858e-9, 0, 1.152562e-4, 0, 8.30858e-9, 0, 5.601773e-5)
 
 
 def _rx(a):
@@ -64,7 +76,7 @@ def sample_placement(seed: int, bounds: dict):
     """Return housing rotation, local sun phase and docked planet phase for one YAML level.
 
     The initial error is relative to the ring after transporting the planet
-    without local spin. The preinstalled planet stays at the zero datum.
+    without local spin. Both preinstalled planets stay keyed to the drum.
     """
     rng = np.random.default_rng(seed)
     yaw = radians(rng.uniform(-1, 1) * bounds["housing_yaw_deg"])
@@ -76,8 +88,10 @@ def sample_placement(seed: int, bounds: dict):
 def mesh_phase_error(theta_planet: float, theta_sun: float) -> float:
     """Largest absolute pitch-line mismatch, expressed as a planet angle.
 
-    Compare both meshes against BACKLASH/(2*R_PLANET). This kinematic
-    diagnostic does not replace the axial seat or virtual torque tests.
+    Moving the station by -90 degrees shifts the sun and ring by -2 and
+    -7 whole pitches. The 10T wheel shifts by -2.5 pitches, so its CAD
+    already includes the half pitch. theta_planet measures grip rotation
+    from the seated drum frame. Compare against BACKLASH / (2 * R_PLANET).
     """
     period = 2 * pi / Z_PLANET
     return max(
@@ -86,7 +100,7 @@ def mesh_phase_error(theta_planet: float, theta_sun: float) -> float:
     )
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=4)
 def _obj(name):
     """Read the named sections written by cad_g1_blender, retaining loft order."""
     raw = (ASSETS / "meshes" / f"g1_{name}.obj").read_text(encoding="ascii")
@@ -115,16 +129,12 @@ def make_planet_gear_mesh():
     return _obj("planet_gear")[0]
 
 
-@lru_cache(maxsize=4)
-def make_gearbox_housing_mesh(tilt: float = NOMINAL_TILT):
-    """Keep the trunnion base on the bench. For USD set /Asset/Cradle rotateXYZ.x to -tilt in degrees."""
-    original, groups = _obj("gearbox_housing")
-    mesh = original.copy()
-    unroll = _rx(NOMINAL_TILT - tilt)
-    for group, ids in groups.items():
-        if group.startswith("Cradle_"):
-            mesh.vertices[ids] = np.einsum("ij,nj->ni", unroll, original.vertices[ids])
-    return mesh
+def make_trunnion_cradle_mesh():
+    return _obj("trunnion_cradle")[0]
+
+
+def make_gearbox_drum_mesh():
+    return _obj("gearbox_drum")[0]
 
 
 @lru_cache(maxsize=1)
@@ -149,9 +159,7 @@ def make_gear_dock_mesh():
 def _transform(p, rot=None):
     import warp as wp
 
-    from ...robot.kinematics import matrix_to_quat_xyzw
-
-    q = wp.quat_identity() if rot is None else wp.quat(*matrix_to_quat_xyzw(rot))
+    q = wp.quat_identity() if rot is None else wp.quat_from_matrix(wp.mat33(*np.asarray(rot).ravel()))
     return wp.transform(wp.vec3(*p), q)
 
 
@@ -179,7 +187,7 @@ def _fixed(builder, position, rotation):
     return body
 
 
-def _asset(body, mesh, color, albedo):
+def _asset(body, name, mesh, color, albedo):
     if not mesh.is_volume:
         raise ValueError("G1 requires closed, outward-wound surfaces")
     vertices = np.asarray(mesh.vertices, dtype=np.float32)
@@ -187,6 +195,7 @@ def _asset(body, mesh, color, albedo):
     visual = {
         "body": body,
         "kind": "mesh",
+        "usd_path": str(ASSETS / "usd" / f"g1_{name}.usd"),
         "vertices": vertices,
         "faces": faces,
         "color": color,
@@ -213,33 +222,34 @@ def _layer(xy, z):
 
 
 @lru_cache(maxsize=4)
-def tooth_hulls(count: int, detailed_ring: bool = False):
-    """One convex external tooth, or a pitch-tangent internal trapezoid.
+def tooth_hulls(count: int, detailed_ring: bool = True):
+    """One convex external tooth, or a set of convex internal sections.
 
     These are the exact lower, shoulder and 45 degree lead-in loops from
     the CAD loft. Internal flanks are concave. Taking their convex hull
-    across the whole depth would close the backlash. Use one inscribed
-    pitch tangent for speed, or five short chords for sub-0.1 mm fidelity.
+    across the whole depth would close the backlash. The assembly uses
+    six chords. A single inscribed pitch tangent is optional for previews.
     """
     asset, part = {
         Z_SUN: ("sun_gear", "Sun8"),
         Z_PLANET: ("planet_gear", "Planet10"),
-        Z_RING: ("gearbox_housing", "InternalRing28"),
+        Z_RING: ("gearbox_drum", "InternalRing28"),
     }[count]
     mesh, groups = _obj(asset)
     # Each CAD pitch contains 17 samples per flank, 3 land and 7 root arc
-    # samples. The first ring and sun teeth are half a pitch off +X.
+    # samples. All three serialized profiles start half a pitch off +X.
     loops = np.asarray(mesh.vertices[groups[part]])[: 3 * count * 44].reshape(3, count, 44, 3)
-    tooth = loops[:, 0, :37] @ _rz(0 if count == Z_PLANET else pi / count)
+    tooth = loops[:, 0, :37] @ _rz(pi / count)
     if not np.allclose(tooth[:, :, 2], np.array([Z_BOTTOM, Z_TOP - CHAMFER, Z_TOP])[:, None]):
         raise ValueError("G1 tooth loft has changed")
     if count != Z_RING:
-        # Retain the pitch circle, base, root and tip. The 51-vertex hull
-        # stays within 0.04 mm of the full flank at each loft section.
-        flank = np.array([0, 1, 3, 5, 7, 10, 13, 16])
+        # Keep the exact contact samples at indices 2 (sun) and 10 (planet).
+        flank = np.array([0, 1, 2, 3, 5, 7, 10, 13, 16])
         return (tooth[:, np.r_[flank, 18, 36 - flank[::-1]]].reshape(-1, 3),)
     if detailed_ring:
-        cuts = (0, 4, 8, 12, 14, 18)
+        # Split at the working contact (7), then at both samples flanking
+        # the adjacent 10T base circle (13 and 14) to preserve backlash.
+        cuts = (0, 5, 7, 11, 13, 14, 18)
         return tuple(
             np.concatenate((tooth[:, i : j + 1], tooth[:, 36 - j : 37 - i]), axis=1).reshape(-1, 3)
             for i, j in itertools.pairwise(cuts)
@@ -256,10 +266,12 @@ def tooth_hulls(count: int, detailed_ring: bool = False):
     return (np.vstack((trapezoid(0, Z_BOTTOM), trapezoid(0, Z_TOP - CHAMFER), trapezoid(CHAMFER, Z_TOP))),)
 
 
-def _teeth(builder, body, count, cfg, center=(0, 0, 0), detailed_ring=False):
-    hulls = [_hull(p) for p in tooth_hulls(count, detailed_ring)]
+def _teeth(builder, body, count, cfg, center=(0, 0, 0), *, phase=None):
+    if phase is None:
+        phase = pi / count
+    hulls = [_hull(p) for p in tooth_hulls(count)]
     for i in range(count):
-        angle = (i + (0 if count == Z_PLANET else 0.5)) * 2 * pi / count
+        angle = phase + i * 2 * pi / count
         for hull in hulls:
             builder.add_shape_convex_hull(body, mesh=hull, xform=_transform(center, _rz(angle)), cfg=cfg)
 
@@ -324,7 +336,7 @@ def add_planet_gear(builder: newton.ModelBuilder, position, rotation):
     )
     cfg = _contact(0.28)
     _bored_hub(builder, body, cfg)
-    _teeth(builder, body, Z_PLANET, cfg)
+    _teeth(builder, body, Z_PLANET, cfg, phase=PLANET_TOOTH_PHASE)
     # Keep the through bore open above the end of the pin too. The flat
     # proxies back the grooved surfaces where FlashTac owns gel contact.
     _wall(builder, body, cfg, BORE_RADIUS, 0.0146, Z_TOP, 0.0215, 12)
@@ -345,29 +357,13 @@ def add_planet_gear(builder: newton.ModelBuilder, position, rotation):
             (side * (hx + BORE_RADIUS) / 2, 0, 0.04475),
             ((hx - BORE_RADIUS) / 2, BORE_RADIUS, 0.02325),
         )
-    return _asset(body, make_planet_gear_mesh(), (0.62, 0.69, 0.76), 0.72)
+    return _asset(body, "planet_gear", make_planet_gear_mesh(), (0.65, 0.74, 0.85), 0.72)
 
 
-def add_sun_gear(builder: newton.ModelBuilder, position, rotation, theta_sun: float = 0.0):
-    """Lock the indexed sun for the insertion and virtual torque check."""
-    if abs(theta_sun) * R_SUN >= BACKLASH / 2:
-        raise ValueError("Sun phase would preload the captive planet")
-    body = _fixed(builder, position, rotation @ _rz(theta_sun))
-    cfg = _contact(0.28)
-    _cylinder(builder, body, cfg, R_SUN - 1.25 * M_MOD, Z_BOTTOM, Z_TOP)
-    _teeth(builder, body, Z_SUN, cfg)
-    return _asset(body, make_sun_gear_mesh(), (0.48, 0.55, 0.61), 0.66)
-
-
-def _add_cradle(builder, body, cfg, tilt):
-    upright = _rx(-tilt)
-
-    def support(center, half):
-        _box(builder, body, cfg, upright @ center, half, upright)
-
-    support((0, 0, -0.099), (0.104, 0.067, 0.006))
-    support((0, 0, -0.091), (0.101, 0.064, 0.002))
-    support((0, 0, -0.0845), (0.071, 0.030, 0.0045))
+def _add_cradle(builder, body, cfg):
+    """Stationary shapes in the yaw-only axle frame."""
+    _box(builder, body, cfg, (0, 0, -0.099), (0.104, 0.067, 0.006))
+    _box(builder, body, cfg, (0, 0, -0.091), (0.101, 0.064, 0.002))
     arc = np.linspace(0, pi, 17)
     yz = np.vstack(
         (
@@ -378,36 +374,31 @@ def _add_cradle(builder, body, cfg, tilt):
     )
     cheek = _hull(np.vstack([np.column_stack((np.full(len(yz), x), yz)) for x in (-0.009, 0.009)]))
     for sign in (-1, 1):
-        builder.add_shape_convex_hull(
-            body, mesh=cheek, cfg=cfg, xform=_transform((sign * 0.086, 0, 0), upright)
-        )
+        builder.add_shape_convex_hull(body, mesh=cheek, cfg=cfg, xform=_transform((sign * 0.086, 0, 0)))
         axis = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]])
         builder.add_shape_cylinder(
-            body, radius=0.015, half_height=0.0043, cfg=cfg, xform=_transform((sign * 0.0993, 0, 0), axis)
+            body, radius=0.015, half_height=0.002, cfg=cfg, xform=_transform((sign * 0.097, 0, 0), axis)
         )
 
 
-def add_gearbox_housing(
-    builder: newton.ModelBuilder, origin, rotation, table_z=0.750, *, detailed_ring=False
-):
-    """Fixed housing and installed idler. Use Rz(yaw) @ Rx(tilt) about the floor centre."""
-    tilt = atan2(rotation[2, 1], rotation[2, 2])
-    if abs(origin[2] - table_z - 0.105) > 1e-6 or abs(rotation[2, 0]) > 1e-6:
-        raise ValueError("G1 trunnion must be horizontal and 105 mm above the table")
-    body = _fixed(builder, origin, rotation)
+def _add_drum(builder, body):
+    """Moving contact geometry, including fixed idlers and the brace."""
     cfg = _contact(0.28)
     case = _contact(0.55)
-    _cylinder(builder, body, case, R_OUTER, -0.022, 0)
+    # Match the relieved underside through the full 45 degree sweep.
+    _cylinder(builder, body, case, 0.073, -0.022, -0.016)
+    _cylinder(builder, body, case, R_OUTER, -0.016, 0)
     _wall(builder, body, case, R_RING + 1.25 * M_MOD, R_OUTER, 0, Z_TOP, Z_RING)
     _wall(builder, body, case, 0.069, R_OUTER, Z_TOP, Z_RIM, 48)
-    for i in range(6):
-        angle = (i + 0.5) * pi / 3
+    for i in range(8):
+        angle = (i + 0.5) * pi / 4
         _cylinder(builder, body, case, 0.005, Z_TOP, Z_RIM, 0.071 * cos(angle), 0.071 * sin(angle))
-    _teeth(builder, body, Z_RING, cfg, detailed_ring=detailed_ring)
-    _teeth(builder, body, Z_PLANET, cfg, (-R_ORBIT, 0, 0))
-    _cylinder(builder, body, cfg, R_PLANET - 1.25 * M_MOD, Z_BOTTOM, Z_TOP, -R_ORBIT)
-    for x in (-R_ORBIT, 0, R_ORBIT):
-        _cylinder(builder, body, cfg, 0.0117, 0, Z_BOTTOM, x)
+    _teeth(builder, body, Z_RING, cfg)
+    for center in IDLER_CENTERS:
+        _teeth(builder, body, Z_PLANET, cfg, center, phase=0.0)
+        _cylinder(builder, body, cfg, R_PLANET - 1.25 * M_MOD, Z_BOTTOM, Z_TOP, *center[:2])
+    for x, y, _ in (*IDLER_CENTERS, PIN_CENTER, (0, 0, 0)):
+        _cylinder(builder, body, cfg, 0.0117, 0, Z_BOTTOM, x, y)
     # A turned 45 degree nose leaves the full 10 mm alignment diameter
     # along the shank. It starts entering only after the teeth clear.
     a = np.arange(48) * 2 * pi / 48
@@ -417,13 +408,85 @@ def add_gearbox_housing(
             (_layer(unit * PIN_RADIUS, PIN_HEIGHT - 0.0005), _layer(unit * (PIN_RADIUS - 0.0005), PIN_HEIGHT))
         )
     )
-    _cylinder(builder, body, cfg, PIN_RADIUS, 0, PIN_HEIGHT - 0.0005, R_ORBIT)
+    _cylinder(builder, body, cfg, PIN_RADIUS, 0, PIN_HEIGHT - 0.0005, *PIN_CENTER[:2])
     builder.add_shape_convex_hull(body, mesh=nose, xform=_transform(PIN_CENTER), cfg=cfg)
     _box(builder, body, case, (0, 0.094, -0.028), (0.0155, 0.051, 0.006))
     for r, lo, hi in [(0.016, -0.022, -0.0115), (0.011, -0.0115, 0.011), (0.016, 0.011, 0.073)]:
         _cylinder(builder, body, case, r, lo, hi, y=BRACE_CENTER[1])
-    _add_cradle(builder, body, case, tilt)
-    return _asset(body, make_gearbox_housing_mesh(tilt), (0.12, 0.15, 0.19), 0.33)
+    _box(builder, body, case, (0, -0.044, -0.029), (0.028, 0.011, 0.007))
+
+
+def add_gearbox_assembly(
+    builder: newton.ModelBuilder, origin, yaw_rad: float, tilt_rad: float, theta_sun: float, table_z: float
+):
+    """Build one fixed/revolute/fixed articulation. q=0 is the nominal lower stop.
+
+    Return cradle, drum and sun body IDs, the revolute joint ID, drum and
+    sun tactile arrays, and the three body-local visual bindings.
+    """
+    import warp as wp
+
+    if abs(origin[2] - table_z - 0.105) > 1e-6:
+        raise ValueError("G1 axle must be 105 mm above the table")
+    if abs(theta_sun) * R_SUN >= BACKLASH / 2:
+        raise ValueError("Sun phase would preload the captive idlers")
+
+    yaw = _rz(yaw_rad)
+    drum_rotation = yaw @ _rx(tilt_rad)
+    cradle_pose = _transform(origin, yaw)
+    cradle_body = builder.add_link(xform=cradle_pose)
+    drum_body = builder.add_link(
+        xform=_transform(origin, drum_rotation),
+        mass=DRUM_MASS,
+        com=wp.vec3(*DRUM_COM),
+        inertia=wp.mat33(*DRUM_INERTIA),
+    )
+    sun_body = builder.add_link(
+        xform=_transform(origin, drum_rotation @ _rz(theta_sun)),
+        mass=SUN_MASS,
+        com=wp.vec3(*SUN_COM),
+        inertia=wp.mat33(*SUN_INERTIA),
+    )
+    j_cradle_fixed = builder.add_joint_fixed(parent=-1, child=cradle_body, parent_xform=cradle_pose)
+    j_trunnion_revolute = builder.add_joint_revolute(
+        parent=cradle_body,
+        child=drum_body,
+        parent_xform=_transform((0, 0, 0), _rx(tilt_rad)),
+        axis=(1.0, 0.0, 0.0),
+        limit_lower=0.0,
+        limit_upper=TRUNNION_TRAVEL,
+        # Dampen stop impacts only. Free travel has bearing drag alone.
+        limit_kd=50.0,
+        target_ke=0.0,
+        target_kd=0.0,
+        damping=0.015,
+        armature=0.0005,
+        collision_filter_parent=True,
+    )
+    j_sun_fixed = builder.add_joint_fixed(
+        parent=drum_body,
+        child=sun_body,
+        parent_xform=_transform((0, 0, 0), _rz(theta_sun)),
+        collision_filter_parent=True,
+    )
+    builder.add_articulation([j_cradle_fixed, j_trunnion_revolute, j_sun_fixed])
+
+    _add_cradle(builder, cradle_body, _contact(0.55))
+    _add_drum(builder, drum_body)
+    steel = _contact(0.28)
+    _cylinder(builder, sun_body, steel, R_SUN - 1.25 * M_MOD, Z_BOTTOM, Z_TOP)
+    _teeth(builder, sun_body, Z_SUN, steel)
+
+    _, _, visuals = _asset(
+        cradle_body, "trunnion_cradle", make_trunnion_cradle_mesh(), (0.10, 0.14, 0.19), 0.33
+    )
+    _, drum_mesh, drum_visuals = _asset(
+        drum_body, "gearbox_drum", make_gearbox_drum_mesh(), (0.14, 0.18, 0.23), 0.33
+    )
+    _, sun_mesh, sun_visuals = _asset(sun_body, "sun_gear", make_sun_gear_mesh(), (0.98, 0.49, 0.076), 0.66)
+    visuals.extend(drum_visuals)
+    visuals.extend(sun_visuals)
+    return cradle_body, drum_body, sun_body, j_trunnion_revolute, drum_mesh, sun_mesh, visuals
 
 
 def add_gear_dock(builder: newton.ModelBuilder, position, rotation=None):
@@ -439,4 +502,4 @@ def add_gear_dock(builder: newton.ModelBuilder, position, rotation=None):
     for x in (-0.036, 0.036):
         for y in (-0.032, 0.032):
             _cylinder(builder, body, cfg, 0.00375, 0.009, 0.0135, x, y)
-    return _asset(body, make_gear_dock_mesh(), (0.10, 0.16, 0.24), 0.35)
+    return _asset(body, "gear_dock", make_gear_dock_mesh(), (0.10, 0.16, 0.24), 0.35)

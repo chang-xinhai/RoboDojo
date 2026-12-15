@@ -1,25 +1,35 @@
 task_id: f1_fairing_hex_fastener
-name: Motorcycle Fairing Blind Hex Quarter-Turn Lock
+name: Enclosed Motorcycle Fairing Blind Hex Bolt Tightening
+prompt: "Reach inside the enclosed motorcycle fairing to find the mounting hole with the hidden hex weld-nut, insert the hex bolt, and screw it in tight without hitting the brake line."
 quadrant: Q2_Fitting
 physics: MJWarp
 control_hz: 25
 physics_hz: 1000
 
-# Origin between the two front bore mouths. +X points into the sealed sockets.
+# Seat centres and line endpoints are expressed in the fairing frame.
 workspace:
   table_top_z_m: 0.750
   fairing_xyz_m: [0.380, 0.000, 0.910]
-  slot_offsets_y_m: [-0.028, 0.028]
-  brake_line_xyz_m: [0.425, 0.000, 0.865]
+  slot_y_m: 0.020
+  slot_offsets_z_m: [0.032, 0.000, -0.032]
+  brake_line_xyz_m: [0.414, -0.016, 0.848]
+  brake_radius_m: 0.004
+  brake_segments_m:
+    - [[0.034, -0.016, -0.062], [0.034, -0.016, 0.055]]
+    - [[0.034, -0.065, -0.062], [0.034, 0.045, -0.062]]
   tray_xyz_m: [0.300, -0.260, 0.750]
-  pickup_xyz_m: [0.300, -0.260, 0.799]
+  pickup_xyz_m: [0.300, -0.260, 0.803]
   pickup_rpy_deg: [180, 0, 0]
+  grasp_width_m: 0.018
+  engage_grip_x_m: -0.029
+  seated_grip_x_m: -0.020
+  wrong_stop_x_m: 0.015
 
 # One independent, uniform slot draw per reset. Do not expose it in observations.
 randomization:
-  true_slot: [0, 1]
+  true_slot: [0, 1, 2]
 
-# Independent uniform +/- half ranges. The tray travels with the stud.
+# Independent uniform +/- half ranges. The tray travels with the bolt.
 # Height adjusts the two risers, keeping the mounting plate on the table.
 difficulty:
   L1: {fairing_xy_mm: 2, fairing_yaw_deg: 1, fairing_z_mm: 2, stud_xy_mm: 3, stud_yaw_deg: 4}
@@ -29,6 +39,8 @@ difficulty:
 evaluation:
   max_brake_line_force_n: 2.5
   pull_out_retention_n: 15.0
-  lock_angle_deg: 90.0
-  lock_tolerance_deg: 3.0
-  insertion_depth_m: 0.010
+  brake_check_hz: 250
+  thread_pitch_m: 0.0036
+  required_turns: 2.0
+  seating_turns: 2.5
+  insertion_depth_m: 0.024

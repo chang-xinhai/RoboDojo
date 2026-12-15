@@ -5,9 +5,9 @@ lateral stroke. At lock the tenon and key are translated by +40s and -16s
 in Y, s = slide_dir. Stand origin is on the table under the pickup TCP.
 Dimensions in the cutting lists are mm. Public poses and meshes use metres.
 
-The Blender author and Newton use the same solids. The OBJ skin owns tactile
-detail, including the recessed grip flutes. Only the fixed, compliant black
-brushes are optical proxies. They must never seal the rigid collision mouth.
+The handed mortise OBJs are tactile skins only. Both RGB and IR use one
+unreflected exterior, including the optical seal. Newton contacts come
+exclusively from the cutting lists, never from a render mesh.
 """
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ TENON_TCP = np.array([-0.025, 0.0, 0.008])
 WEDGE_TCP = np.array([-0.085, 0.0, 0.0])
 PICKUP_HEIGHT = 0.044
 MESH_DIR = Path(__file__).resolve().parents[3] / "assets" / "meshes"
+MORTISE_USD = MESH_DIR.parent / "usd" / "f5_mortise_beam.usd"
 FLARE = radians(15)
 TAPER = radians(3)
 CAM = 0.5  # axial retreat per mm of lateral return
@@ -33,16 +34,17 @@ GUIDE_Y = 16 + 14.75
 RAIL_GAP = 0.1  # vertical stock allowance per flank
 MATERIALS = {
     # Linear RGB, metallic, roughness, IR albedo
-    "BlackSteel": ((0.044, 0.053, 0.064), 0.78, 0.31, 0.21),
-    "Graphite": ((0.095, 0.107, 0.120), 0.71, 0.32, 0.30),
-    "Ebony": ((0.058, 0.030, 0.021), 0.03, 0.43, 0.20),
-    "Brass": ((0.83, 0.476, 0.137), 0.89, 0.27, 0.59),
-    "Maple": ((0.79, 0.414, 0.134), 0.02, 0.36, 0.65),
-    "Silver": ((0.67, 0.72, 0.76), 0.86, 0.27, 0.70),
-    "Crimson": ((0.45, 0.029, 0.017), 0.63, 0.31, 0.35),
-    "Walnut": ((0.25, 0.073, 0.028), 0.02, 0.39, 0.38),
-    "Flute": ((0.13, 0.146, 0.156), 0.72, 0.33, 0.34),
-    "Brush": ((0.002, 0.002, 0.002), 0.0, 1.0, 0.02),
+    "Oak": ((0.58, 0.37, 0.17), 0.02, 0.45, 0.58),
+    "Maple": ((0.84, 0.62, 0.34), 0.02, 0.38, 0.65),
+    "Walnut": ((0.18, 0.056, 0.022), 0.02, 0.42, 0.32),
+    "Brass": ((0.88, 0.60, 0.16), 0.88, 0.27, 0.59),
+    "Crimson": ((0.55, 0.05, 0.04), 0.58, 0.30, 0.35),
+    "Silver": ((0.81, 0.85, 0.89), 0.65, 0.24, 0.70),
+    "Steel": ((0.38, 0.43, 0.49), 0.81, 0.31, 0.51),
+    "Gunmetal": ((0.091, 0.118, 0.152), 0.70, 0.36, 0.30),
+    "Flute": ((0.048, 0.061, 0.078), 0.58, 0.38, 0.28),
+    "Recess": ((0.015, 0.018, 0.023), 0.28, 0.51, 0.14),
+    "Brush": ((0.0, 0.0, 0.0), 0.0, 1.0, 0.02),
 }
 
 
@@ -136,11 +138,11 @@ def mortise_boxes(slide_dir, dz_mm=0.0):
 
 
 def brushes():
-    """Opaque pile across the two neck reliefs and inside the 25 mm throat."""
-    return [
-        block("pile", (24.7, 24.9), (-32, 32), (-18, 18)),
-        *(block("pile", (0.1, 0.3), (d * 32, d * 48.5), (-5, 5.4)) for d in (-1, 1)),
-    ]
+    """Continuous optical backing across both neck reliefs and the throat.
+
+    The front surface sits at 24.8 mm. This never enters _colliders.
+    """
+    return [block("pile", (24.8, 25), (-48.5, 48.5), (-18, 18))]
 
 
 def tenon_boxes():
@@ -212,43 +214,6 @@ def box_skin(boxes):
     return list(verts), faces
 
 
-def finish(part, point, normal):
-    """Flush material boundaries. Used by the Blender and Newton renderers."""
-    x, y, z = point
-    y = abs(y)
-    if part == "mortise":
-        if z < -25.01:
-            if -38.5 < z < -33 or 117 < y < 119:
-                return "Brass"
-            return "Graphite" if z < -145 or z > -33 else "BlackSteel"
-        if z > 49.5 or x < 0.5 or y > 139.5 or x > 114.5:
-            if 122 < y < 125 or 133 < y < 134 or (z > 49 and 6 < x < 7):
-                return "Brass"
-            if x < 0.5 and y < 39 and -22 < z < 22:
-                if (35 < y < 36.5 and abs(z) < 21) or (19.5 < abs(z) < 21 and y < 36.5):
-                    return "Brass"
-                return "BlackSteel"
-            return "Ebony" if y < 122 and (x < 1 or z > 49.5) else "Graphite"
-        return "BlackSteel" if y > 105 else "Brush"
-    if part == "stand":
-        if 5 < z < 6 or (z > 21.9 and abs(normal[2]) > 0.9):
-            return "Brass"
-        return "Graphite" if z > 7 else "BlackSteel"
-    tenon = part == "tenon"
-    x0, end, w, z0 = (-58, -6, 18, 8) if tenon else (-96, -66, 16, 0)
-    if x <= end + 1e-5:
-        if y > w - 1.1 and y < w - 0.045 and abs(normal[1]) > 0.15 and abs(z - z0) < 10:
-            return "Flute" if tenon else "Walnut"
-        if x0 + 2 < x < x0 + 4 or end - 4 < x < end - 2:
-            return "Brass"
-        return "Silver" if tenon else "Crimson"
-    if tenon:
-        if -6 < x < -1 and y > 36:
-            return "Brass"
-        return "Maple"
-    return "Brass" if x > 23 or x < -6 else "Walnut"
-
-
 def _transform(position, rotation):
     import warp as wp
     from ...robot.kinematics import matrix_to_quat_xyzw
@@ -277,89 +242,111 @@ def _fixed(builder, position, rotation):
     return body
 
 
-@lru_cache(maxsize=5)
+@lru_cache(maxsize=6)
 def _mesh(name):
     import trimesh
 
-    if name == "stand":
-        vertices, quads = box_skin(stand_boxes())
-        mesh = trimesh.Trimesh(np.multiply(vertices, 0.001), quads, process=False)
-    else:
-        mesh = trimesh.load_mesh(MESH_DIR / (name + ".obj"), process=False)
+    mesh = trimesh.load_mesh(MESH_DIR / (name + ".obj"), process=False, maintain_order=True)
     if not mesh.is_volume or mesh.body_count != 1:
         raise ValueError(f"Expected one closed, outward-wound F5 mesh: {name}")
     return mesh
 
 
-def _skin(body, mesh, part):
-    vertices = np.asarray(mesh.vertices, dtype=np.float32)
-    faces = np.asarray(mesh.faces, dtype=np.int32)
-    groups = {}
-    for i, (point, normal) in enumerate(zip(mesh.triangles_center * 1000, mesh.face_normals)):
-        groups.setdefault(finish(part, point, normal), []).append(i)
+@lru_cache(maxsize=4)
+def _finishes(name):
+    """OBJ face groups are contiguous material runs, shared with USD subsets.
+
+    Keep a single indexed solid for touch. No MTL sidecar or colour inference
+    from triangle centroids is needed at runtime.
+    """
+    groups = []
+    start = 0
+    data = (MESH_DIR / (name + ".obj")).read_bytes()
+    for group in data.split(b"\ng ")[1:]:
+        label, _, faces = group.partition(b"\n")
+        stop = start + faces.count(b"f ")
+        groups.append((label.decode("ascii"), slice(start, stop)))
+        start = stop
+    if start != len(_mesh(name).faces):
+        raise ValueError(f"Missing F5 material groups: {name}")
+    return groups
+
+
+def _triangles(mesh):
+    return np.asarray(mesh.vertices, dtype=np.float32), np.asarray(mesh.faces, dtype=np.int32)
+
+
+def _skin(body, mesh, name):
+    vertices, faces = _triangles(mesh)
     visuals = []
-    for name, indices in groups.items():
-        color, _, _, ir = MATERIALS[name]
+    for material, indices in _finishes(name):
+        color, _, _, ir = MATERIALS[material]
         used, triangles = np.unique(faces[indices], return_inverse=True)
         visuals.append(dict(body=body, kind="mesh", vertices=vertices[used],
                             faces=triangles.reshape(-1, 3).astype(np.int32), color=color, ir_albedo=ir))
     return (vertices, faces), visuals
 
 
-def add_mortise_beam(builder, origin, rotation, slide_dir, table_z=TABLE_Z):
-    """Fixed portal. Origin is the mouth centre. Only yaw and translation vary."""
-    dz = origin[2] - table_z - 0.160
-    parts = mortise_boxes(slide_dir, dz * 1000)
-    tag = "pos_y" if slide_dir > 0 else "neg_y"
-    mesh = _mesh("f5_mortise_" + tag).copy()
-    # Keep the 10 mm sole and the machined head rigid. Only the posts telescope.
+def _portal_mesh(name, dz):
+    # Keep the 10 mm sole and machined head rigid. Only the posts telescope.
+    mesh = _mesh(name).copy()
     z = mesh.vertices[:, 2]
     mesh.vertices[:, 2] -= dz * np.clip((-z - 0.033) / 0.117, 0, 1)
+    return mesh
+
+
+def add_mortise_beam(builder, origin, rotation, slide_dir, table_z=TABLE_Z):
+    """Only contacts and the tactile triangle soup may depend on handedness."""
+    dz = origin[2] - table_z - 0.160
+    parts = mortise_boxes(slide_dir, dz * 1000)
     body = _fixed(builder, origin, rotation)
     _colliders(builder, body, parts)
-    triangles, visuals = _skin(body, mesh, "mortise")
+    touch = _portal_mesh("f5_mortise_pos_y" if slide_dir > 0 else "f5_mortise_neg_y", dz)
+    exterior = MORTISE_USD.stem
+    _, visuals = _skin(body, _portal_mesh(exterior, dz), exterior)
     color, _, _, ir = MATERIALS["Brush"]
     for p in brushes():
         visuals.append(dict(body=body, kind="box", local_xyz=tuple(np.multiply(p.center, 0.001)),
                             half=tuple(np.multiply(p.size, 0.0005)), color=color, ir_albedo=ir))
-    return body, triangles, visuals
+    return body, _triangles(touch), visuals
 
 
 def add_staging_stand(builder, position, rotation):
     body = _fixed(builder, position, rotation)
     _colliders(builder, body, stand_boxes())
-    return body, *_skin(body, _mesh("stand"), "stand")
+    return body, *_skin(body, _mesh("f5_staging_stand"), "f5_staging_stand")
 
 
-def _moving(builder, position, rotation, part, name, boxes, mass, insert_mass=0.0):
+# Freeze the v1 mass properties in local SI units. These are the original OBJ
+# integrals after the tenon's 116 g stock + 18 g pilot parallel-axis update.
+# Decorative milling and retessellation must not move either physical COM.
+# Inertia order is xx, yy, zz, xy, xz, yz about the COM.
+def _moving(builder, position, rotation, name, boxes, mass, com, inertia):
     import warp as wp
 
-    mesh = _mesh(name)
-    # Effective density for the timber and hollow grip. An internal brass
-    # pilot insert puts the released tenon's COM over the neck shelf.
-    inertia = mesh.moment_inertia * (mass / mesh.volume)
-    com = mesh.center_mass.copy()
-    if insert_mass:
-        span = np.array([0.007, 0.046, 0.008])
-        delta = np.array([0.0895, 0.0, 0.0]) - com
-        inertia += insert_mass / 12 * np.diag(span @ span - span**2)
-        inertia += (mass * insert_mass / (mass + insert_mass)) * (
-            (delta @ delta) * np.eye(3) - np.outer(delta, delta)
-        )
-        mass += insert_mass
-        com += delta * (insert_mass / mass)
-    body = builder.add_body(xform=_transform(position, rotation), mass=mass,
-                            com=wp.vec3(*com), inertia=wp.mat33(*inertia.ravel()))
+    xx, yy, zz, xy, xz, yz = inertia
+    body = builder.add_body(xform=_transform(position, rotation), mass=mass, com=wp.vec3(*com),
+                            inertia=wp.mat33(xx, xy, xz, xy, yy, yz, xz, yz, zz))
     _colliders(builder, body, boxes)
-    return body, *_skin(body, mesh, part)
+    return body, *_skin(body, _mesh(name), name)
 
 
 def add_dovetail_tenon(builder, position, rotation):
-    return _moving(builder, position, rotation, "tenon", "f5_dovetail_tenon", tenon_boxes(), 0.116, 0.018)
+    return _moving(
+        builder, position, rotation, "f5_dovetail_tenon", tenon_boxes(), 0.134,
+        (0.012362414293985137, -4.1610640243017533e-13, -0.00010273651328685231),
+        (3.659505477378548e-05, 0.0003979953972950019, 0.00040751078299997533,
+         -3.883587319196556e-15, -2.724294489543587e-07, 5.427621678591773e-13),
+    )
 
 
 def add_locking_wedge(builder, position, rotation):
-    return _moving(builder, position, rotation, "wedge", "f5_locking_wedge", wedge_boxes(), 0.135)
+    return _moving(
+        builder, position, rotation, "f5_locking_wedge", wedge_boxes(), 0.135,
+        (-0.06177139553337503, -3.8080084596214304e-12, -0.0031961158047160015),
+        (3.106945031700422e-05, 0.00021360436140375482, 0.00020278692743577444,
+         -1.7252525750437714e-14, 2.604858447227134e-05, -2.566352247260454e-14),
+    )
 
 
 def sample_layout(config, level, seed):

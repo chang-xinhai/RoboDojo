@@ -39,18 +39,34 @@ _TABLE_Z = float(_WS["table_top_z_m"])
 
 @wp.kernel
 def _apply_f5_pullout_force(
+    body_q: wp.array(dtype=wp.transform),
+    body_qd: wp.array(dtype=wp.spatial_vector),
     tenon_body_id: int,
-    fx: float,
-    fy: float,
-    fz: float,
+    pull_origin: wp.vec3,
+    pull_dir: wp.vec3,
+    force_n: float,
+    max_stroke_m: float,
     active: wp.array(dtype=wp.int32),
     body_f: wp.array(dtype=wp.spatial_vector),
 ):
+    """Apply bounded-stroke 20 N physical tension-tester pull (stops cleanly after stroke limit)."""
     if active[0] != 0:
-        f_cur = body_f[tenon_body_id]
-        body_f[tenon_body_id] = wp.spatial_vector(
-            f_cur[0] + fx, f_cur[1] + fy, f_cur[2] + fz, f_cur[3], f_cur[4], f_cur[5]
-        )
+        p = wp.transform_get_translation(body_q[tenon_body_id])
+        qd = body_qd[tenon_body_id]
+        v = wp.vec3(qd[0], qd[1], qd[2])
+        disp = wp.dot(p - pull_origin, pull_dir)
+        v_pull = wp.dot(v, pull_dir)
+        if disp < max_stroke_m and v_pull < 0.85:
+            f_add = force_n * pull_dir
+            f_cur = body_f[tenon_body_id]
+            body_f[tenon_body_id] = wp.spatial_vector(
+                f_cur[0] + f_add[0],
+                f_cur[1] + f_add[1],
+                f_cur[2] + f_add[2],
+                f_cur[3],
+                f_cur[4],
+                f_cur[5],
+            )
 
 
 def _configure_f5_mortise_legs_usd(dz_m: float):
@@ -83,6 +99,10 @@ def _configure_f5_mortise_legs_usd(dz_m: float):
 class F5BlindDovetailWedgeTask(RoboExactTask):
     task_id = "f5_blind_dovetail_wedge"
     quadrant = "Q2_Fitting"
+
+    def __init__(self, difficulty: str = "L1", force_pullout_without_wedge: bool = False) -> None:
+        super().__init__(difficulty=difficulty)
+        self.force_pullout_without_wedge = bool(force_pullout_without_wedge)
 
     def build_scene(
         self,
@@ -152,16 +172,21 @@ class F5BlindDovetailWedgeTask(RoboExactTask):
     ) -> None:
         if self._pull_active_wp is None:
             return
-        w6 = assets.pull_wrench(self._mouth_rot, force_n=float(_EVAL["pull_out_force_n"]))
+        force_n = float(_EVAL["pull_out_force_n"])
+        w6 = assets.pull_wrench(self._mouth_rot, force_n=1.0)
+        p0 = self._pull_start_xyz if self._pull_start_xyz is not None else self._mouth_pos
         wp.launch(
             _apply_f5_pullout_force,
             dim=1,
             device=state.body_q.device,
             inputs=[
+                state.body_q,
+                state.body_qd,
                 int(self._tenon_id),
-                float(w6[0]),
-                float(w6[1]),
-                float(w6[2]),
+                wp.vec3(float(p0[0]), float(p0[1]), float(p0[2])),
+                wp.vec3(float(w6[0]), float(w6[1]), float(w6[2])),
+                force_n,
+                0.045,
                 self._pull_active_wp,
                 state.body_f,
             ],
@@ -242,6 +267,14 @@ class F5BlindDovetailWedgeTask(RoboExactTask):
             and wedge_rot_deg <= rot_tol_deg
         )
 
+        # For unkeyed Fail-Demo ablation only: trigger 20 N pull-out as soon as tenon is slid home & Right arm retracted!
+        unkeyed_demo_trigger = bool(
+            self.force_pullout_without_wedge
+            and both_released
+            and tenon_err_mm <= tenon_tol_mm + 2.0
+            and float(np.linalg.norm(np.asarray(obs.ee_pose_right_w[:3]) - p_tenon)) > 0.08
+        )
+
         # Deterministic 20 N physical pull-out retention test (0.25 s = 7 full ticks @ 25 Hz).
         # Trigger tick enables `_pull_active_wp` WITHOUT incrementing `_pull_ticks`; subsequent
         # ticks keep the load active while `both_released` holds without prematurely cancelling
@@ -249,7 +282,7 @@ class F5BlindDovetailWedgeTask(RoboExactTask):
         req_pull_ticks = max(6, int(math.ceil(float(_EVAL["pull_out_duration_s"]) * 25.0)))
         if step_index != self._last_tick:
             if not self._pull_started:
-                if pre_pull_seated:
+                if pre_pull_seated or unkeyed_demo_trigger:
                     self._pull_started = True
                     self._pull_start_xyz = p_tenon.copy()
                     self._pull_ticks = 0
@@ -311,11 +344,10 @@ class F5BlindDovetailWedgeTask(RoboExactTask):
         task_handles: Dict[str, object],
     ) -> List[Dict[str, object]]:
         usd_dir = Path(__file__).resolve().parents[3] / "assets" / "usd"
-        tag = "pos_y" if self._slide_dir > 0 else "neg_y"
         return [
             {
                 "name": "f5_mortise_beam",
-                "usd_path": str(usd_dir / f"f5_mortise_beam_{tag}.usd"),
+                "usd_path": str(usd_dir / "f5_mortise_beam.usd"),
                 "body_id": int(task_handles["mortise_body_id"]),
                 "post_load_fn": _configure_f5_mortise_legs_usd(self._dz_m),
             },

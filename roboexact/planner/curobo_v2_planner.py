@@ -153,8 +153,9 @@ class CuRoboV2ArmPlanner:
         """Update dynamic scene obstacles (strictly from VisibleStateProxy) inside cuRobo."""
         from curobo.scene import Scene
 
-        scene = Scene.create(self._build_scene_cfg(extra_cuboids))
-        self._mp.update_world(scene)
+        with torch.cuda.device(self.device):
+            scene = Scene.create(self._build_scene_cfg(extra_cuboids))
+            self._mp.update_world(scene)
 
     def _tcp_world_to_hand_base(self, target_pos_w: np.ndarray, target_rot_w: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         """Convert desired world TCP pose -> `panda_hand` pose in this arm's slanted shoulder base frame."""
@@ -195,13 +196,14 @@ class CuRoboV2ArmPlanner:
         )
 
         try:
-            res = self._mp.plan_pose(
-                goal_pose,
-                start_state,
-                max_attempts=6,
-                enable_graph_attempt=1 if enable_graph else 10,
-            )
-            ok = bool(res.success.item()) if res is not None and res.success is not None else False
+            with torch.cuda.device(self.device):
+                res = self._mp.plan_pose(
+                    goal_pose,
+                    start_state,
+                    max_attempts=6,
+                    enable_graph_attempt=1 if enable_graph else 10,
+                )
+                ok = bool(res.success.item()) if res is not None and res.success is not None else False
         except Exception as exc:
             print(f"[CuRoboV2ArmPlanner] plan_pose exception ({type(exc).__name__}): {exc}", flush=True)
             res = None

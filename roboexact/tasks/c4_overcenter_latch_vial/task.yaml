@@ -1,5 +1,6 @@
 task_id: c4_overcenter_latch_vial
-name: Over-Center Latch Release Beside a Fragile Vial
+name: Snap-Latch Release Beside Six Glass Reagent Vials
+prompt: "Hold the lab instrument case steady and pull open its stiff snap-latch without knocking over the glass vials behind your hand."
 quadrant: Q3_Force
 physics: MJWarp
 control_hz: 25
@@ -9,14 +10,24 @@ physics_hz: 1000
 workspace:
   table_top_z_m: 0.750
   enclosure_xyz_m: [0.380, 0.080, 0.750]
+  enclosure_size_m: [0.160, 0.130, 0.110]
+  enclosure_mass_kg: 1.40
+  enclosure_mu: 0.50
+  enclosure_free: true
   brace_local_xyz_m: [0.0, 0.075, 0.077]
   tab_locked_local_xyz_m: [0.0, -0.090, 0.075]
-  vial_x_offset_m: 0.0261
-  pedestal_height_m: 0.008
+  num_vials: 6
+  vial_x_offsets_m: [-0.038, 0.0, 0.038]
+  vial_row_pitch_m: 0.037
+  vial_radius_m: 0.016
+  vial_height_m: 0.095
+  vial_mass_kg: 0.065
+  vial_mu: 0.40
+  tray_size_m: [0.124, 0.084, 0.004]
 
 latch:
   axis: [0, -1, 0]
-  travel_mm: [0.0, 22.0]
+  travel_mm: [0.0, 38.0]
   nominal_f_peak_n: 14.0
   nominal_s_crit_mm: 9.0
   cliff_width_mm: 2.5

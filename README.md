@@ -29,13 +29,32 @@
 
 ## Implemented Flagship Tasks (5 Registered — 100% Real Isaac Sim 6.2 RTX Verified)
 
-| Task ID | Quadrant | Core Physical Challenge & Non-Privileged Hidden Variable | L1/L2/L3 Pass Rate | Key Physical Verification & Ablation |
+| Task ID | Quadrant | Core Physical Challenge & Non-Privileged Hidden Variable | L1/L2/L3 Pass Rate | Key Physical Verification & FAIL-vs-SUCCESS Ablation |
 | :--- | :--- | :--- | :--- | :--- |
-| **`c4_overcenter_latch_vial`** | `Q3_Force` | Nonlinear `11–16 N` over-center detent with `2.5 mm` (~8 ms) snap-through cliff beside a `65 g` free borosilicate vial (`16/12/9 mm` clearance). Hidden `f_peak_n`, `s_crit_m`. | **6/6 (100%)** | Vial tilt `0.001–0.034°`, `0.0 N` impact, `6.55 mm` L3 clearance; blind open-loop ablation tips vial (`5.72°` tilt, `-4.89 mm` collision). |
-| **`g1_planetary_gearbox`** | `Q1_Geometry` | `m = 4.5 mm` involute planetary gearset (`8T/10T/28T`, `0.90 mm` backlash) inclined `5/12/20°` with guaranteed `±12–18°` initial tooth-on-tooth clash. Hidden `theta_sun`, unknown tooth phase. | **6/6 (100%)** | `pos_err = 0.030–0.203 mm`, `axial_err = 0.001–0.013 mm`, `0.05 N·m` virtual torque spin `0.69–2.35°`; open-loop without tactile phase search jams on crests (`axial_err = 13.99 mm`). |
-| **`f1_fairing_hex_fastener`** | `Q2_Fitting` | Opaque motorcycle fairing hides `12 mm` rear hex boss vs circular dummy (`true_slot ∈ {0, 1}`) above a brittle hydraulic brake hose (`≤ 2.5 N` MJWarp + 250 Hz pad guard). | **6/6 (100%)** | `0.0 N` & `0` rigid brake contacts, `89.70–89.98°` quarter-turn lock (`≤ 3°` tol), `15 N` pull-out retention `0.507–0.510 mm`. |
-| **`f5_blind_dovetail_wedge`** | `Q2_Fitting` | 100% symmetric shrouded mortise hides `15°` skewed dovetail undercut direction (`slide_dir ∈ {-1, +1}`); bimanual tenon slide + tapered locking wedge (`≥ 5 N` seat). | **6/6 (100%)** | `20 N` pull-out (`0.25 s`) displacement `3.12–4.17 mm < 4.5 mm`; unkeyed ablation ejects **`119.62 mm`** (**38×** physical separation). |
+| **`c4_overcenter_latch_vial`** | `Q3_Force` | **Unbolted** `1.40 kg` stainless-steel RX-04 lab case (`μ = 0.50`, slides at `6.87 N < 11–16 N` pull) + `2.5 mm` (~8 ms) over-center detent cliff directly ahead of a crowded **2×3 rack of 6 dynamic `65 g` borosilicate reagent bottles** (Amber/Teal/Cobalt). Hidden `f_peak_n`, `s_crit_m`. | **6/6 (100%)** | `0/6` tipped, `case_disp = 0.31–1.59 mm`, `L3` clearance `6.71 mm`; **25 Hz open-loop ablation** smashes **`5/6` bottles (`94.0°` tilt, `192 mm` scatter)**; **unbraced ablation** drags the case `15.5 mm` (`0.002 mm` latch travel). |
+| **`g1_planetary_gearbox`** | `Q1_Geometry` | **Passive 1-DoF pivoting trunnion** planetary gearbox (`0°..+25°`, `< 1.0 N` breakaway) with 2 pre-installed idlers + 1 open carrier pin (`m = 4.5 mm`, `0.90 mm` backlash, guaranteed tooth-on-tooth clash). Hidden `theta_sun`, unknown tooth phase. | **6/6 (100%)** | Wobble demo (`5.85°`) → Left clamp (`drum_tilt = 0.001°`) → Right Peck-Index flush mesh (`axial_err = 0.006 mm`, `pos_err = 0.204 mm`); **unbraced ablation** tips entire gearbox **`+25.00°`** onto its trunnion stop; **no-search ablation** jams on tooth crests (`14.00 mm`). |
+| **`f1_fairing_hex_fastener`** | `Q2_Fitting` | **Fully enclosed** racing-red superbike fairing + dark engine-bay cavity + optical light-seal skirt (`0 / 9,210` rays leaked) hiding 1 true `16 mm` rear hex weld-nut vs 2 smooth `Ø12.8 mm` blank cups across **3 pixel-identical vertical holes** above a braided brake hose (`≤ 2.5 N`). Real 1 kHz self-locking helical thread (`2.5` full turns = `900°`). | **6/6 (100%)** | Left blind-probes all 3 holes (`+0.74` vs `-0.50` Track-1 tactile score, `0.0 N` brake contact) → Right screws flanged hex bolt **`2.50–2.58` full turns** flush (`0.00°` axis err, `1.48 mm` retention @ `15 N`); **wrong-hole ablation** spins uselessly (`0.0` turns, `14 mm` proud) & yanks out `48.7 mm`. |
+| **`f5_blind_dovetail_wedge`** | `Q2_Fitting` | Warm golden-oak mortise beam with **single unmirrored exterior USD** (`0.000` pixel diff across `slide_dir ∈ {-1, +1}`), bold symmetric brass-inlaid trapezoidal mouth, pale maple tenon & crimson/brass chevron locking wedge. | **6/6 (100%)** | Blind tactile probe discovers open side (`±38.4–39.6 mm`) → crimson wedge seats flush (`0.14 mm`, `12.82 N`) → `20 N` pull-out holds at `3.76 mm < 5.0 mm`; **unkeyed ablation** visibly ejects the maple tenon **`220.6 mm`** across the optical bench. |
 | **`g7_maxwell_mount`** | `Q1_Geometry` | Canary kinematic Maxwell optical mount (`3×` steel balls into `V`-grooves) with telescoping post height randomization. | **9/9 (100%)** | `pos_err = 0.002–0.003 mm`, `rot_err = 0.000–0.001°`, `t_roll_rendered = 90.96 s`. |
+
+> **Quadrant Coverage Status**: The 4 redesigned flagship tasks establish showcase-grade physical & visual standards for **Q1 Geometry (`G1`)**, **Q2 Fitting (`F1`, `F5`)**, and **Q3 Force (`C4`)**; **Q4 Probing** representative tasks + Shenghan-inspired demos are scheduled next upon sign-off of these 4 showcases.
+
+### Studio Split-Screen Showcase Composition (`FAIL` vs `SUCCESS`)
+
+```bash
+# Record matched L3 real Isaac Sim 6.2 RTX (FAIL, SUCCESS) HDF5 pair on a single GPU
+unset CUDA_VISIBLE_DEVICES
+/data/bupt/IsaacLab/.venv/bin/python scripts/run_showcase_pairs.py \
+    --task c4_overcenter_latch_vial --device cuda:5 --render-backend isaac_rtx --out-dir outputs/v2_rtx_showcase
+
+# Compose 1920x1080 side-by-side FAIL vs SUCCESS H.264 showcase video
+python scripts/make_showcase_video.py \
+    --fail-hdf5 outputs/v2_rtx_showcase/c4_L3_fail.hdf5 \
+    --success-hdf5 outputs/v2_rtx_showcase/c4_L3_success.hdf5 \
+    --out-mp4 outputs/v2_rtx_showcase/c4_showcase_split.mp4 \
+    --title "C4 · Unbolted Snap-Latch Lab Case & 6-Vial Glassware Rack" --quadrant "Q3 FORCE" \
+    --prompt "Hold the steel instrument case steady and pull the red latch open without knocking over the reagent bottles behind it."
+```
 
 ## Quickstart on `pku-l40`
 

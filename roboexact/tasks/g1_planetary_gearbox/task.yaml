@@ -1,18 +1,19 @@
 task_id: g1_planetary_gearbox
 name: Inclined Industrial Planetary Gearbox
+prompt: "Hold the pivoting gearbox steady and mesh the planet gear into the planetary ring."
 quadrant: Q1_Geometry
 physics: MJWarp
 control_hz: 25
 physics_hz: 1000
 
-# R = Rz(yaw) Rx(tilt). The floor is the common local datum for all gears.
+# Cradle Rz(yaw), drum Rz(yaw) Rx(tilt + q). The axle crosses the floor origin.
 workspace:
   table_top_z_m: 0.750
   housing_floor_xyz_m: [0.340, -0.020, 0.855]
   dock_xyz_m: [0.340, -0.340, 0.750]
   pickup_xyz_m: [0.340, -0.340, 0.760]
   right_arm:
-    seated_origin_local_m: [0.0405, 0.0, 0.0]
+    seated_origin_local_m: [0.0, -0.0405, 0.0]
     pad_center_gear_m: [0.0, 0.0, 0.048]
     jaw_axis: Y
     grasp_width_m: 0.034
@@ -21,15 +22,16 @@ workspace:
     jaw_axis: X
     grasp_width_m: 0.032
 
-# Fixed incline per level, uniform symmetric yaw and sun half-ranges.
+# Lower stop per level, uniform symmetric yaw and sun half-ranges.
 # The sign of the initial planet error is sampled independently. Both signs
-# clash. Randomizing the sun by a half pitch would jam the installed planet.
+# clash. Randomizing the sun by a half pitch would jam the installed idlers.
 difficulty:
   L1: {tilt_deg: 5, housing_yaw_deg: 10, theta_sun_deg: 0.25, planet_error_deg: [12, 18]}
   L2: {tilt_deg: 12, housing_yaw_deg: 20, theta_sun_deg: 0.45, planet_error_deg: [15, 18]}
   L3: {tilt_deg: 20, housing_yaw_deg: 30, theta_sun_deg: 0.60, planet_error_deg: [17, 18]}
 
 evaluation:
+  max_drum_tilt_err_deg: 2.0
   pos_err_mm: 0.5
   axial_err_mm: 0.5
   rot_err_deg: 1.0
