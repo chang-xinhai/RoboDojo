@@ -1,0 +1,41 @@
+# Authoritative Newton 1.6.1 SolverMuJoCo (MJWarp 3.12) + FlashTac Simulation Configuration
+
+physics:
+  backend: "newton_mjwarp"
+  physics_hz: 1000.0          # 1 ms substep -> exact sync with 1 kHz FR3 joint torque, 4:1 Track 3b (250 Hz), 40:1 25 FPS GelSight Mini
+  control_hz: 25.0            # 40 ms policy control tick (aligned with 25 FPS GelSight Mini!)
+  substeps_per_control: 40
+  tactile_oracle_hz: 250.0
+  mj_iterations: 32
+  mj_ls_iterations: 32
+  njmax: 256
+  nconmax: 128
+  use_cuda_graph: true        # Warp ScopedCapture over all 40 substeps -> ~44 ms/tick (~10.5 s physics/rollout on L40!)
+  gravity: [0.0, 0.0, -9.81]
+  # Rigid MJWarp-FlashTac coupling invariant:
+  # GelSight elastomer pad shapes have MJWarp shape collision DISABLED against grasped/probed workpieces
+  # (FlashTac owns 100% of elastomer-workpiece contact + scatters equal-and-opposite wrenches to state.body_f),
+  # guaranteeing ZERO double-counting and exact reaction-force conservation!
+  zero_double_counting: true
+
+latency_clock:
+  # Deterministic policy-side observation-to-action delay conditions (NO env-side async_tactile_guard!)
+  presets_ms:
+    T0: 0.0
+    T1: 50.0
+    T2: 250.0
+    T3: 1000.0
+  default_preset: "T0"
+
+determinism:
+  replay_pos_tol_m: 0.00005    # <= 0.05 mm
+  replay_rot_tol_deg: 0.05     # <= 0.05 deg
+  replay_force_tol_n: 0.001    # <= 1e-3 N
+  replay_torque_tol_nm: 0.0001 # <= 1e-4 N*m
+
+l40_capacity_gate:
+  g_avail: 6
+  h_eval_hours: 216.0
+  utilization: 0.70
+  full_sweep_episodes: 24560
+  max_t_roll_gpu_s: 132.9

@@ -1,0 +1,16 @@
+# Cross-Sensor Switchability Preset: DIGIT Mildly-Domed Optical Tactile Pad
+# Compatible with RoboExactFlashTacBridge(sensor_preset="digit")
+
+sensor_name: "digit_dome"
+stencil_filename: "digit_dome.flashtac.npz"
+
+elastomer:
+  geometry: "digit_dome"
+  pad_length_x_m: 0.019
+  pad_width_y_m: 0.016
+  thickness_m: 0.0030
+  crown_drop_m: 0.0009
+  youngs_modulus_pa: 250000.0
+  poisson_ratio: 0.45
+  grid_hw: [20, 24]
+  rate_hz: 60.0

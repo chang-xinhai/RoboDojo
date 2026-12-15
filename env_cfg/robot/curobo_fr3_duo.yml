@@ -1,0 +1,24 @@
+# cuRoboV2-Fast (NVlabs/curobo v0.9.0) FR3 Duo Dual-Arm Planner Configuration
+# Each FR3v2.1 arm uses official Franka kinematics transformed into its slanted FR3 Duo shoulder frame.
+
+planner_backend: "curobo_v2_fast"
+curobo_version: "0.9.0"
+robot_config_per_arm: "franka.yml"
+interpolation_dt_s: 0.04
+position_tolerance_m: 0.004
+orientation_tolerance_rad: 0.04
+num_ik_seeds: 24
+num_trajopt_seeds: 6
+self_collision_check: true
+use_cuda_graph: false
+torch_compile: false
+
+arms:
+  left:
+    shoulder_xyz_m: [0.037, 0.05018, 0.05]
+    shoulder_rpy_rad: [-0.89334809, -0.17456074, -0.46334506]
+    tcp_z_in_hand_m: 0.1304
+  right:
+    shoulder_xyz_m: [0.037, -0.05018, 0.05]
+    shoulder_rpy_rad: [0.89334809, -0.17456074, 0.46334506]
+    tcp_z_in_hand_m: 0.1304

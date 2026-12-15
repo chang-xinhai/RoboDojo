@@ -1,0 +1,76 @@
+# Authoritative Stationary Franka FR3 Duo + Franka Hand + Panda-Adapter-GS-Mini + GelSight Mini + 2x D405
+# Exact official kinematics from frankarobotics/franka_description@2.9.0 & fr3_duo-isaacsim6.tar.gz
+
+robot_name: "fr3_duo_gelsight_mini"
+base_pose_world:
+  # Stationary torso pedestal positioned behind the optical workbench (table top at z = 0.75 m)
+  # Base frame origin sits at pedestal top z = 1.05 m, x = -0.34 m so both slanted FR3 arms reach
+  # comfortably across the central workspace x in [0.05, 0.55] m, y in [-0.35, +0.35] m.
+  xyz: [-0.34, 0.0, 1.05]
+  quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+
+mount:
+  # Official fr3_duo_mount_v0_3 kinematics (51.185 deg, -10.002 deg, 26.548 deg)
+  mounting_point_offset_xyz: [-0.037, 0.0, -0.05]
+  left_shoulder:
+    xyz: [0.0, 0.05018, 0.0]
+    rpy: [-0.89334809, -0.17456074, -0.46334506]
+  right_shoulder:
+    xyz: [0.0, -0.05018, 0.0]
+    rpy: [0.89334809, -0.17456074, 0.46334506]
+  head_link:
+    xyz: [0.0, 0.0, 0.167]
+    rpy: [0.0, 0.0, 0.0]
+  head_camera_mount:
+    xyz: [0.042463788936189344, -0.014113, 0.22352590079539492]
+    rpy: [0.0, 0.7156, 0.0]
+
+arms:
+  # Official FR3v2.1 7-DoF arm parameters
+  dof_per_arm: 7
+  joint_effort_limits_nm: [87.0, 87.0, 87.0, 87.0, 12.0, 12.0, 12.0]
+  joint_velocity_limits_rad_s: [2.62, 2.62, 2.62, 2.62, 5.26, 4.18, 5.26]
+  joint_lower_limits_rad: [-2.90074, -1.83609, -2.90074, -3.07702, -2.87630, 0.43982, -3.05083]
+  joint_upper_limits_rad: [ 2.90074,  1.83609,  2.90074, -0.11694,  2.87630, 4.62163,  3.05083]
+  joint_kp: [4500.0, 4500.0, 4000.0, 4000.0, 1600.0, 1400.0, 1000.0]
+  joint_kd: [ 220.0,  220.0,  200.0,  200.0,   85.0,   75.0,   55.0]
+  body_gravcomp: true          # Authentic Franka FR3 internal gravity compensation (robot links only)
+  # Comfortable bimanual neutral ready pose above table
+  home_q_left:  [ 0.10, -0.35, -0.25, -2.05,  0.15,  1.85,  0.65]
+  home_q_right: [-0.10, -0.35,  0.25, -2.05, -0.15,  1.85,  0.90]
+  native_joint_torque_rate_hz: 1000.0
+  estimated_wrist_wrench_rate_hz: 1000.0
+  estimated_wrist_wrench_noise_n: 0.35
+  estimated_wrist_wrench_noise_nm: 0.025
+
+hand:
+  # Official Franka Hand attached to link8 with rpy=(0, 0, -pi/4)
+  flange_rpy_rad: [0.0, 0.0, -0.7853981633974483]
+  carriage_z_m: 0.0584           # Franka Hand prismatic rail z-offset from hand origin
+  stroke_per_finger_m: 0.040     # 0..40 mm per finger -> 80 mm coupled Franka Hand travel
+  finger_kp: 8000.0
+  finger_kd: 160.0
+  max_finger_force_n: 70.0
+  # Panda-Adapter-GS-Mini + GelSight Mini physical stack along gripper Y (jaw axis) and Z (depth)
+  # Each finger mounts:
+  #   - Franka carriage saddle (y_inner_carriage = q_finger)
+  #   - Panda-Adapter-GS-Mini bracket offsetting the GelSight Mini housing outward by adapter_y_offset
+  #   - GelSight Mini body (32 mm X x 28 mm Y x 31 mm Z) + 4.25 mm elastomer protruding inward
+  # Exact clearance geometry audited at Day-0 Freeze Gate by scripts/day0_hardware_audit.py!
+  adapter_z_length_m: 0.072      # Adapter + sensor projection from carriage rail (z=0.0584) to pad center (z=0.1304)
+  pad_center_z_in_hand_m: 0.1304 # TCP z in hand frame (centered on GelSight Mini optical pad)
+  housing_depth_y_m: 0.028       # 28 mm total GelSight Mini sensor thickness (includes 4.25 mm elastomer)
+  adapter_overhang_y_m: 0.002    # 2 mm adapter backplate -> rigid backing behind gel = 25.75 mm
+  elastomer_thickness_m: 0.00425 # 4.25 mm real GelSight Mini gel layer
+  gel_inner_zero_y_m: 0.004      # inner gel surface |y| at q_finger=0 -> g_min = 2 * 4 mm = 8.0 mm
+  g_min_m: 0.008
+  g_max_m: 0.088
+  # Outer jaw envelope per side = rigid backing (25.75 mm) + elastomer (4.25 mm) = 30.0 mm -> W_outer(g) = g + 60.0 mm!
+  outer_overhang_per_side_m: 0.030
+  enable_housing_collision: true # Physical Franka Hand palm + 42x42x23 mm D405 + adapter + GelSight Mini housing collisions enabled
+  palm_face_z_in_hand_m: 0.0684  # Bottom face of Franka Hand housing -> d_throat = pad_tip_z - palm_face_z
+
+table:
+  top_z_m: 0.75
+  size_xyz_m: [1.10, 1.40, 0.04]
+  center_xyz_m: [0.35, 0.0, 0.73]

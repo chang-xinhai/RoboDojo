@@ -1,4 +1,0 @@
-task: roboarc_lite
-suite: RoboARC-Lite
-simulator: isaacsim
-action_space: published_instance_controls

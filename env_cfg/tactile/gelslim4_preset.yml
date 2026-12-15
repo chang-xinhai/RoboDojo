@@ -1,0 +1,15 @@
+# Cross-Sensor Switchability Preset: GelSlim 4.0 Planar Elastomer Pad
+# Compatible with RoboExactFlashTacBridge(sensor_preset="gelslim_4p0")
+
+sensor_name: "gelslim_4p0"
+stencil_filename: "planar_gelsight_32x24_nu045.npz"
+
+elastomer:
+  geometry: "planar"
+  pad_length_x_m: 0.025
+  pad_width_y_m: 0.019
+  thickness_m: 0.0030
+  youngs_modulus_pa: 200000.0
+  poisson_ratio: 0.45
+  grid_hw: [24, 32]
+  rate_hz: 60.0

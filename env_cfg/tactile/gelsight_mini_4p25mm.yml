@@ -1,0 +1,62 @@
+# Commercial GelSight Mini 4.25 mm Elastomer + 4-Condition Causal Tactile Protocol
+# Internal solver: FlashTac (anonymized pre-submission via scripts/export_anonymous_release.py)
+
+sensor_name: "gelsight_mini_4p25mm"
+stencil_filename: "gelsight_mini_4p25mm_32x24_nu045.flashtac.npz"
+
+elastomer:
+  pad_length_x_m: 0.02525       # 25.25 mm physical elastomer length
+  pad_width_y_m: 0.02075        # 20.75 mm physical elastomer width
+  thickness_m: 0.00425          # 4.25 +/- 0.20 mm official GelSight Mini gel thickness
+  thickness_tol_m: 0.00020
+  optical_fov_x_m: 0.0186       # 18.6 mm real camera optical FOV
+  optical_fov_y_m: 0.0143       # 14.3 mm real camera optical FOV
+  youngs_modulus_pa: 200000.0   # 0.20 MPa Shore-00 silicone
+  poisson_ratio: 0.45
+  grid_hw: [24, 32]             # 768 taxels over 25.25 x 20.75 mm -> ~0.81 x 0.90 mm pitch
+  optical_fov_crop_hw: [17, 24] # Exact central 18.6 x 14.3 mm active optical FOV window
+
+housing:
+  # Official GelSight Mini enclosure (32 x 31 x 28 mm) + Panda-Adapter-GS-Mini.stp
+  size_xyz_m: [0.032, 0.028, 0.031]  # X=32 mm width, Y=28 mm depth along jaw axis, Z=31 mm height
+  mass_kg: 0.045
+  adapter_step: "assets/robots/Panda-Adapter-GS-Mini.stp"
+  adapter_mass_kg: 0.035
+
+solver:
+  solver_mode: "tensor_core"    # tensor_core | sram_stencil | tacsl_penalty
+  tc_dtype: "fp16"
+  pgs_iters: 12
+  friction_mu: 0.65
+  neo_hookean_alpha: 0.25
+  backing_barrier_beta: 0.20
+  kv_tau: 0.0020
+  normal_damping_tau: 0.0
+  semi_implicit_inv_mass: 0.0
+  elastomer_e_scale: 2.5        # Real commercial GelSight Mini Shore 00-20 effective modulus: 200 kPa / 2.5 = 80 kPa
+  compute_optics: true
+  optics_antialias: true
+  domain_randomization:
+    enabled: false
+    mu_range: [0.50, 0.85]
+    E_scale_range: [0.75, 1.35]
+
+causal_tracks:
+  # Phase-locked 4-condition causal protocol: separates representation error vs sampling-rate bottleneck
+  track_1_physical_equivalent:
+    rate_hz: 25.0
+    channels: ["tactile_rgb_fov", "tactile_depth_fov", "marker_flow_fov"]
+  track_2_estimated_mechanics:
+    rate_hz: 25.0
+    channels: ["est_force_w", "est_torque_w", "est_pressure_map", "est_slip_ratio"]
+  track_3a_matched_rate_oracle:
+    rate_hz: 25.0
+    channels: ["oracle_force_w", "oracle_torque_w", "oracle_stress_map", "oracle_slip_ratio"]
+  track_3b_high_rate_oracle:
+    rate_hz: 250.0
+    channels: ["oracle_force_w_250hz", "oracle_torque_w_250hz", "oracle_slip_ratio_250hz"]
+
+cross_sensor_presets:
+  gelsight_mini_4p25mm: "gelsight_mini_4p25mm_32x24_nu045.flashtac.npz"
+  digit: "digit_dome.flashtac.npz"
+  gelslim_4p0: "planar_gelsight_32x24_nu045.npz"
