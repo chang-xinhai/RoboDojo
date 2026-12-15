@@ -37,5 +37,9 @@ difficulty:
 
 evaluation:
   min_unlatch_travel_mm: 11.5  # inclusive
+  min_peak_pull_force_n: 7.5   # inclusive
+  min_left_brace_force_n: 1.5  # inclusive
   max_vial_impact_n: 1.5       # inclusive
   max_vial_tilt_deg: 5.0       # strict
+  max_vial_disp_mm: 3.0        # inclusive
+  post_unlatch_hold_ticks: 8   # inclusive (0.32 s @ 25 Hz)

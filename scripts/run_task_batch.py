@@ -204,7 +204,7 @@ def run_task_episode(
                 if want_snap:
                     snap_idx += 1
                     seen_phases.add(phase)
-                    tag = "final_success" if cur_status.done else phase.lower()[:22]
+                    tag = ("final_success" if cur_status.success else "final_fail") if cur_status.done else phase.lower()[:22]
                     m_str = " | ".join(
                         f"{k}={v:.3f}" for k, v in list(cur_status.metrics.items())[:4] if isinstance(v, (int, float))
                     )
@@ -245,11 +245,17 @@ def run_task_episode(
             hdf5_rec.finalize(success=bool(cur_status.success), final_metrics=metrics)
             artifacts["episode_hdf5"] = str(hdf5_path)
             if export_rrd and render_cameras:
-                from scripts.replay_hdf5_rerun import export_hdf5_to_rrd
+                try:
+                    from scripts.replay_hdf5_rerun import export_hdf5_to_rrd
 
-                rrd_path = export_hdf5_to_rrd(hdf5_path, hdf5_path.with_suffix(".rrd"), spawn=False)
-                if rrd_path is not None:
-                    artifacts["rerun_rrd"] = str(rrd_path)
+                    rrd_path = export_hdf5_to_rrd(hdf5_path, hdf5_path.with_suffix(".rrd"), spawn=False)
+                    if rrd_path is not None:
+                        artifacts["rerun_rrd"] = str(rrd_path)
+                except ModuleNotFoundError as exc:
+                    print(
+                        f"[{task_id}] Skipping inline .rrd export ({exc}); run scripts/replay_hdf5_rerun.py where rerun-sdk is installed.",
+                        flush=True,
+                    )
     finally:
         if hdf5_rec is not None:
             hdf5_rec.close()

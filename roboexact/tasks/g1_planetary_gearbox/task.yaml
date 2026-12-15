@@ -34,8 +34,10 @@ evaluation:
   axial_err_mm: 0.5
   rot_err_deg: 1.0
   phase_period_deg: 36.0
-  speed_m_s: 0.01
+  speed_m_s: 0.025
   release_gap_m: 0.054
   min_brace_force_n: 0.8
   virtual_mesh_torque_nm: 0.05
+  mesh_torque_test_ticks: 5
+  mesh_torque_max_spin_deg: 4.5
   post_release_hold_ticks: 8

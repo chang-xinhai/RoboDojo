@@ -83,7 +83,7 @@ def _encode_png(img: np.ndarray) -> bytes:
     return buf.getvalue()
 
 
-def _make_blueprint(*, has_cams: bool, has_overview: bool, left_tactile_active: bool):
+def _make_blueprint(*, has_cams: bool, has_overview: bool, left_tactile_active: bool, left_pad_name: str = "left_pad_in"):
     import rerun.blueprint as rrb
 
     rows = []
@@ -116,11 +116,13 @@ def _make_blueprint(*, has_cams: bool, has_overview: bool, left_tactile_active: 
         shares.append(1.0)
 
     if left_tactile_active:
-        # Bimanual tactile view: show active pads of BOTH Left & Right GelSight Mini grippers!
+        # Bimanual tactile view: show the highest-signal Left pad (e.g. `left_pad_out` on F1 blind
+        # hex boss, `left_pad_in` on C4/G1/F5) alongside the active Right GelSight Mini pad!
+        l_tag = "Out" if left_pad_name.endswith("out") else "In"
         rows.append(
             rrb.Horizontal(
-                rrb.Spatial2DView(origin="tactile/left_pad_in/rgb", name="Left GelSight In RGB (3-LED)"),
-                rrb.Spatial2DView(origin="tactile/left_pad_in/depth_spectral_r", name="Left GelSight In Depth (Spectral_r)"),
+                rrb.Spatial2DView(origin=f"tactile/{left_pad_name}/rgb", name=f"Left GelSight {l_tag} RGB (3-LED)"),
+                rrb.Spatial2DView(origin=f"tactile/{left_pad_name}/depth_spectral_r", name=f"Left GelSight {l_tag} Depth (Spectral_r)"),
                 rrb.Spatial2DView(origin="tactile/right_pad_in/rgb", name="Right GelSight In RGB (3-LED)"),
                 rrb.Spatial2DView(origin="tactile/right_pad_in/depth_spectral_r", name="Right GelSight In Depth (Spectral_r)"),
                 name="Bimanual GelSight Mini 4.25mm Tactile (Left + Right Grippers)",
@@ -195,12 +197,15 @@ def export_hdf5_to_rrd(
 
         f_oracle = f["observations/tactile/track3a_oracle_force_w_25hz"][:]
         left_tactile_active = bool(float(np.linalg.norm(f_oracle[:, 0:2, :], axis=-1).max()) > 0.25)
+        dep_left = f["observations/tactile/track1_depth_fov_m"][:, 0:2, :, :]
+        left_pad_name = "left_pad_out" if float(np.nanmax(dep_left[:, 1])) > float(np.nanmax(dep_left[:, 0])) * 1.15 else "left_pad_in"
 
         app_id = f"RoboExact_{task_id}_{difficulty}_seed{seed}"
         blueprint = _make_blueprint(
             has_cams=has_cams,
             has_overview=has_overview,
             left_tactile_active=left_tactile_active,
+            left_pad_name=left_pad_name,
         )
         rec = rr.RecordingStream(app_id)
         if spawn:

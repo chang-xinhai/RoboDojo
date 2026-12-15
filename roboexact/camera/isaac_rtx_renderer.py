@@ -17,10 +17,10 @@ Renders STRICTLY the 7 raw authentic commercial camera streams (Option B — NO 
 Optional non-policy spectator overview camera (`overview_rgb`) is rendered purely for QA/Rerun
 visualization and stored separately from the 7 robot camera streams.
 
-IMPORTANT L40 MULTI-GPU RULE:
+IMPORTANT MULTI-GPU RULE:
   Do NOT set `CUDA_VISIBLE_DEVICES` when running Isaac Sim 6.2 RTX on multi-GPU servers (it breaks
   Vulkan-to-CUDA GPU matching). Leave `CUDA_VISIBLE_DEVICES` unset and select a healthy GPU via
-  `device="cuda:0"` (skip broken slots cuda:3 and cuda:4 on pku-l40).
+  `device="cuda:0"` (or `ROBOEXACT_EXCLUDED_GPUS` + `gpu_guard.select_healthy_cuda_device()`).
 """
 
 from __future__ import annotations

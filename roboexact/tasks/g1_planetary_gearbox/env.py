@@ -186,7 +186,7 @@ class G1PlanetaryGearboxTask(RoboExactTask):
                 },
                 "planet_gear": {
                     "staging_origin_xyz_m": self._pickup_pos.round(5).tolist(),
-                    "staging_yaw_deg": round(float(math.degrees(self._housing_yaw)), 2),
+                    "staging_yaw_deg": round(float(math.degrees(self._housing_yaw + self._planet_phase_err)), 2),
                     "pad_z_local_m": float(assets.PAD_Z),
                     "grasp_width_m": float(_WS["right_arm"]["grasp_width_m"]),
                     "stem_half_m": list(assets.STEM_HALF),
@@ -232,13 +232,16 @@ class G1PlanetaryGearboxTask(RoboExactTask):
         released = bool(obs.gripper_width_right_m >= float(_EVAL["release_gap_m"]))
         seated_now = (
             released
-            and pos_err_mm <= max(float(_EVAL["pos_err_mm"]), 0.85)
-            and axial_err_mm <= max(float(_EVAL["axial_err_mm"]), 0.65)
-            and axis_err_deg <= max(float(_EVAL["rot_err_deg"]), 1.5)
-            and speed < float(_EVAL["speed_m_s"]) * 2.5
+            and pos_err_mm <= float(_EVAL["pos_err_mm"])
+            and axial_err_mm <= float(_EVAL["axial_err_mm"])
+            and axis_err_deg <= float(_EVAL["rot_err_deg"])
+            and speed < float(_EVAL["speed_m_s"])
         )
 
         # Activate physical 0.05 N*m mesh torque check once planet is seated and released!
+        # Note: on the trigger tick we activate `_torque_active_wp` WITHOUT incrementing
+        # `_torque_test_ticks` so every counted tick has experienced a full 40 ms torque load.
+        req_torque_ticks = int(_EVAL["mesh_torque_test_ticks"])
         if seated_now and step_index != self._last_tick:
             consec = self._last_tick is not None and step_index == self._last_tick + 1
             self._post_release_hold_ticks = self._post_release_hold_ticks + 1 if consec else 1
@@ -247,9 +250,12 @@ class G1PlanetaryGearboxTask(RoboExactTask):
                     self._torque_start_phi = phi_p
                     if self._torque_active_wp is not None:
                         self._torque_active_wp.fill_(1)
-                self._torque_test_ticks += 1
-                dphi = abs(math.degrees(math.atan2(math.sin(phi_p - self._torque_start_phi), math.cos(phi_p - self._torque_start_phi))))
-                self._torque_max_spin_deg = max(self._torque_max_spin_deg, dphi)
+                elif self._torque_test_ticks < req_torque_ticks:
+                    self._torque_test_ticks += 1
+                    dphi = abs(math.degrees(math.atan2(math.sin(phi_p - self._torque_start_phi), math.cos(phi_p - self._torque_start_phi))))
+                    self._torque_max_spin_deg = max(self._torque_max_spin_deg, dphi)
+                    if self._torque_test_ticks >= req_torque_ticks and self._torque_active_wp is not None:
+                        self._torque_active_wp.zero_()
         elif not seated_now:
             self._post_release_hold_ticks = 0
             self._torque_test_ticks = 0
@@ -259,7 +265,8 @@ class G1PlanetaryGearboxTask(RoboExactTask):
         self._last_tick = step_index
 
         mesh_torque_ok = bool(
-            self._torque_test_ticks >= 5 and self._torque_max_spin_deg <= 4.5
+            self._torque_test_ticks >= req_torque_ticks
+            and self._torque_max_spin_deg <= float(_EVAL["mesh_torque_max_spin_deg"])
         )
         success = bool(
             seated_now

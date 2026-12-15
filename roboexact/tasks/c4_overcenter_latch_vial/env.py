@@ -246,15 +246,15 @@ class C4OvercenterLatchVialTask(RoboExactTask):
         vial_broken = bool(
             vial_tilt_deg >= float(_EVAL["max_vial_tilt_deg"])
             or self._peak_vial_impact_n > float(_EVAL["max_vial_impact_n"])
-            or vial_disp_mm > 3.0
+            or vial_disp_mm > float(_EVAL["max_vial_disp_mm"])
         )
 
         # Unlatched & arrested cleanly (slider past cliff, low velocity, vial intact, real peak pull verified!)
         unlatched_clean = (
             not vial_broken
             and travel_mm >= float(_EVAL["min_unlatch_travel_mm"])
-            and self._peak_pull_n >= 7.0
-            and self._peak_left_brace_n >= 1.5
+            and self._peak_pull_n >= float(_EVAL["min_peak_pull_force_n"])
+            and self._peak_left_brace_n >= float(_EVAL["min_left_brace_force_n"])
             and float(np.linalg.norm(v_slider)) < 0.012
             and obs.gripper_width_right_m >= 0.050
         )
@@ -265,7 +265,7 @@ class C4OvercenterLatchVialTask(RoboExactTask):
             self._post_unlatch_hold_ticks = self._post_unlatch_hold_ticks + 1 if consec else 1
         self._last_tick = step_index
 
-        success = bool(unlatched_clean and self._post_unlatch_hold_ticks >= 8)
+        success = bool(unlatched_clean and self._post_unlatch_hold_ticks >= int(_EVAL["post_unlatch_hold_ticks"]))
         done = bool(success or vial_broken)
         failure_reason = None
         if vial_broken:

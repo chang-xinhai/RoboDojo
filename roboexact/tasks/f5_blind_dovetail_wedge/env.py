@@ -9,7 +9,7 @@ Physics & Benchmark Invariants:
     Left arm drives the tapered crimson/walnut locking wedge into the vacated `-slide_dir * 16 mm`
     entry bay (`6-10 N` tactile seating force) and retracts.
   - Deterministic `20.0 N` physical pull-out test (`0.25 s`) via `apply_substep_forces_wp`:
-    only holds `< 1.0 mm` when the tenon is slid into the hidden dovetail AND the locking wedge
+    only holds `< 4.5 mm` when the tenon is slid into the hidden dovetail AND the locking wedge
     blocks lateral cam-out!
 """
 
@@ -110,6 +110,7 @@ class F5BlindDovetailWedgeTask(RoboExactTask):
 
         # Pull-out test state
         self._pull_active_wp: Optional[wp.array] = None
+        self._pull_started = False
         self._pull_ticks = 0
         self._pull_start_xyz: Optional[np.ndarray] = None
         self._pull_max_disp_mm = 0.0
@@ -228,36 +229,67 @@ class F5BlindDovetailWedgeTask(RoboExactTask):
             self._peak_wedge_seat_n = max(self._peak_wedge_seat_n, f_seat)
 
         both_released = bool(obs.gripper_width_left_m >= 0.052 and obs.gripper_width_right_m >= 0.052)
-        both_in_place = (
+        tenon_tol_mm = float(_EVAL["tenon_pos_err_mm"])
+        wedge_tol_mm = float(_EVAL["wedge_pos_err_mm"])
+        rot_tol_deg = float(_EVAL["rot_err_deg"])
+        wedge_seat_ok = bool(self._peak_wedge_seat_n >= float(_EVAL["wedge_seating_force_min_n"]))
+        pre_pull_seated = (
             both_released
-            and tenon_err_mm <= 4.0
-            and wedge_err_mm <= 5.0
-            and tenon_rot_deg <= 4.0
-            and wedge_rot_deg <= 4.0
+            and wedge_seat_ok
+            and tenon_err_mm <= tenon_tol_mm
+            and wedge_err_mm <= wedge_tol_mm
+            and tenon_rot_deg <= rot_tol_deg
+            and wedge_rot_deg <= rot_tol_deg
         )
 
-        # Deterministic 20 N physical pull-out retention test (0.25 s = 7 ticks @ 25 Hz)
+        # Deterministic 20 N physical pull-out retention test (0.25 s = 7 full ticks @ 25 Hz).
+        # Trigger tick enables `_pull_active_wp` WITHOUT incrementing `_pull_ticks`; subsequent
+        # ticks keep the load active while `both_released` holds without prematurely cancelling
+        # if elastic/cam deflection transiently pushes `tenon_err_mm` past `tenon_tol_mm` (< 4.5 mm).
         req_pull_ticks = max(6, int(math.ceil(float(_EVAL["pull_out_duration_s"]) * 25.0)))
-        if both_in_place and self._pull_ticks < req_pull_ticks and step_index != self._last_tick:
-            if self._pull_start_xyz is None:
-                self._pull_start_xyz = p_tenon.copy()
-            if self._pull_active_wp is not None:
-                self._pull_active_wp.fill_(1)
-            self._pull_ticks += 1
-            disp_m = assets.pull_displacement_m(self._mouth_rot, self._pull_start_xyz, p_tenon[None, :])
-            self._pull_max_disp_mm = max(self._pull_max_disp_mm, disp_m * 1000.0)
-            if self._pull_ticks >= req_pull_ticks and self._pull_active_wp is not None:
-                self._pull_active_wp.zero_()
-        elif not both_in_place:
-            if self._pull_active_wp is not None:
-                self._pull_active_wp.zero_()
+        if step_index != self._last_tick:
+            if not self._pull_started:
+                if pre_pull_seated:
+                    self._pull_started = True
+                    self._pull_start_xyz = p_tenon.copy()
+                    self._pull_ticks = 0
+                    self._pull_max_disp_mm = 0.0
+                    if self._pull_active_wp is not None:
+                        self._pull_active_wp.fill_(1)
+                elif self._pull_active_wp is not None:
+                    self._pull_active_wp.zero_()
+            elif self._pull_ticks < req_pull_ticks:
+                if not both_released:
+                    # Policy re-closed a gripper during pull-out: abort & reset test
+                    self._pull_started = False
+                    self._pull_ticks = 0
+                    self._pull_start_xyz = None
+                    self._pull_max_disp_mm = 0.0
+                    if self._pull_active_wp is not None:
+                        self._pull_active_wp.zero_()
+                else:
+                    self._pull_ticks += 1
+                    assert self._pull_start_xyz is not None
+                    disp_m = assets.pull_displacement_m(self._mouth_rot, self._pull_start_xyz, p_tenon[None, :])
+                    self._pull_max_disp_mm = max(self._pull_max_disp_mm, disp_m * 1000.0)
+                    if self._pull_ticks >= req_pull_ticks and self._pull_active_wp is not None:
+                        self._pull_active_wp.zero_()
         self._last_tick = step_index
 
+        max_pull_disp_mm = float(_EVAL["pull_out_max_displacement_mm"])
         pull_passed = bool(
-            self._pull_ticks >= req_pull_ticks
-            and self._pull_max_disp_mm < max(float(_EVAL["pull_out_max_displacement_mm"]), 1.5)
+            self._pull_started
+            and self._pull_ticks >= req_pull_ticks
+            and self._pull_max_disp_mm < max_pull_disp_mm
         )
-        success = bool(both_in_place and pull_passed)
+        post_pull_geometry_ok = bool(
+            both_released
+            and wedge_seat_ok
+            and wedge_err_mm <= wedge_tol_mm
+            and tenon_rot_deg <= rot_tol_deg
+            and wedge_rot_deg <= rot_tol_deg
+        )
+        success = bool(post_pull_geometry_ok and pull_passed)
 
         return TaskEvalStatus(
             success=success,

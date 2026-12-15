@@ -102,7 +102,10 @@ def _render_tactile_strip(obs: ObservationPacket, w: int, h: int) -> np.ndarray:
         dep_p = obs.tactile.full_tactile_depth[p]
         flow_p = obs.tactile.marker_flow_fov[p]
         if float(dep_p.max()) > 1e-5:
-            dep_rgb = colorize_depth_spectral_r(dep_p, z_min=0.0, z_max=0.0010)
+            # Convert tactile indentation depth to camera-to-surface distance so deepest contact = near (blue)
+            # and undeformed gel background = far (red), matching Spectral_r DepthCore standard!
+            z_cam = np.clip(0.0010 - dep_p, 1e-5, 0.0010)
+            dep_rgb = colorize_depth_spectral_r(z_cam, z_min=0.0, z_max=0.0010)
         else:
             dep_rgb = np.full((dep_p.shape[0], dep_p.shape[1], 3), (26, 34, 52), dtype=np.uint8)
 

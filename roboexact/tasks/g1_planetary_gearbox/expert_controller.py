@@ -38,6 +38,7 @@ class G1PlanetaryExpertController:
         left_planner: Optional[CuRoboV2ArmPlanner] = None,
         right_planner: Optional[CuRoboV2ArmPlanner] = None,
         use_curobo: bool = True,
+        enable_phase_search: bool = True,
     ) -> None:
         if use_curobo:
             if left_planner is None:
@@ -49,6 +50,7 @@ class G1PlanetaryExpertController:
             right_planner = None
         self.left = ArmMotionDriver("left", planner=left_planner)
         self.right = ArmMotionDriver("right", planner=right_planner)
+        self.enable_phase_search = bool(enable_phase_search)
         self.reset()
 
     def reset(self) -> None:
@@ -62,13 +64,15 @@ class G1PlanetaryExpertController:
         self._l_braced = False
         self._r_grip_ticks = 0
         self._l_grip_ticks = 0
-        # Closed-loop tooth-search state
+        # Closed-loop tooth-search & tactile gravity-tare state
         self._z_off_m = 0.024
         self._phi_rad = 0.0
-        self._sweep_dir = 1.0
-        self._sweep_amp_rad = math.radians(22.0)
+        self._peck_subphase = "PROBE"  # "PROBE" -> "LIFT_INDEX" -> "PROBE"
+        self._peck_ticks = 0
         self._clashed_seen = False
         self._seated_preload_ticks = 0
+        self._f_grav_w = np.zeros(3, dtype=np.float64)
+        self._lat_comp_w = np.zeros(3, dtype=np.float64)
         self._release_gap_start = OPEN_GAP_M
 
     def _enter(self, phase: str) -> None:
@@ -99,12 +103,22 @@ class G1PlanetaryExpertController:
         self._R_pick = hand_rot_from_z_and_y(-_UP, y_pick)
 
         # Right arm coaxial seated pose over carrier pin:
-        # 10T involute planet gear is 180-deg symmetric (5 full tooth pitches); pick the sign of ±Y_h
-        # closest to pickup wrist Y so wrist roll stays <= 90 deg and never clips FR3 Joint-7 limits!
+        # Transport the grasped planet from the horizontal dock onto the inclined housing plane via
+        # pure shortest-arc tilt (`_UP -> _n_h`) with ZERO local spin around the insertion axis!
+        # This preserves the genuine unknown tooth-phase mismatch so pure open-loop descent clashes
+        # on the tooth crests and closed-loop tactile phase search must genuinely locate the mesh!
         self._seat_w = self._pin_w + self._pad_z * self._n_h
-        y_seat = self._R_h[:, 1] if float(self._R_pick[:, 1] @ self._R_h[:, 1]) >= 0.0 else -self._R_h[:, 1]
-        self._y_seat_base = y_seat
-        self._x_seat_base = np.cross(y_seat, self._n_h)
+        v_cross = np.cross(_UP, self._n_h)
+        s_ang = float(np.linalg.norm(v_cross))
+        c_ang = float(np.clip(np.dot(_UP, self._n_h), -1.0, 1.0))
+        if s_ang > 1e-8:
+            k = v_cross / s_ang
+            K = np.array([[0.0, -k[2], k[1]], [k[2], 0.0, -k[0]], [-k[1], k[0], 0.0]], dtype=np.float64)
+            R_tilt = np.eye(3, dtype=np.float64) + s_ang * K + (1.0 - c_ang) * (K @ K)
+        else:
+            R_tilt = np.eye(3, dtype=np.float64)
+        self._y_seat_base = R_tilt @ self._R_pick[:, 1]
+        self._x_seat_base = np.cross(self._y_seat_base, self._n_h)
         self._R_seat_base = hand_rot_from_z_and_y(-self._n_h, self._y_seat_base)
 
         # Left arm brace pose on exterior indexing lever (jaw along housing X)
@@ -150,9 +164,10 @@ class G1PlanetaryExpertController:
 
         self._ticks += 1
         phase = self.phase
-        f_r = np.asarray(obs.tactile.oracle_force_w_25hz[2:4], dtype=np.float64)
-        # Axial contact reaction pushing UP along +n_h on Right pads (positive when teeth clash or seat!)
-        f_axial = float(f_r.sum(axis=0) @ self._n_h)
+        f_r_sum = np.asarray(obs.tactile.oracle_force_w_25hz[2:4], dtype=np.float64).sum(axis=0)
+        # Contact force in world frame after free-air tactile gravity tare
+        f_contact_w = f_r_sum - self._f_grav_w
+        f_axial = float(f_contact_w @ self._n_h)
 
         if phase == "APPROACH_PICK_AND_BRACE":
             if not self._l_arrived:
@@ -233,59 +248,89 @@ class G1PlanetaryExpertController:
         elif phase == "APPROACH_TEETH":
             self._maintain_left_brace(obs)
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
-                obs, "right", self.right.gap_cmd, self._r_gap_nom, min_load_n=5.5, max_load_n=14.0
+                obs, "right", self.right.gap_cmd, self._r_gap_nom, min_load_n=6.0, max_load_n=15.0
             )
             pre_mesh = self._seat_w + 0.022 * self._n_h
             if self.right.step_to_pose(obs, pre_mesh, self._R_seat_base, 18, free=False, pos_arrive_m=0.0008, label="R_pre_mesh"):
                 self._z_off_m = 0.022
                 self._phi_rad = 0.0
-                self._sweep_dir = 1.0
+                self._peck_subphase = "PROBE"
+                self._peck_ticks = 0
                 self._clashed_seen = False
                 self._seated_preload_ticks = 0
+                self._f_grav_w = np.zeros(3, dtype=np.float64)
+                self._lat_comp_w = np.zeros(3, dtype=np.float64)
                 self._enter("TACTILE_PHASE_SEARCH")
 
         elif phase == "TACTILE_PHASE_SEARCH":
             self._maintain_left_brace(obs)
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
-                obs, "right", self.right.gap_cmd, self._r_gap_nom, min_load_n=6.0, max_load_n=15.0
+                obs, "right", self.right.gap_cmd, self._r_gap_nom, min_load_n=6.5, max_load_n=16.0
             )
-            # Closed-loop axial admittance + tactile tooth-clash angular search!
-            # Tooth crests sit near z_off ~ 14 mm (`Z_TOP - Z_BOTTOM = 14 mm`).
-            # When f_axial rises above 1.4 N while z_off > 2.5 mm, teeth are clashing -> hold light
-            # downward bias and sweep wrist roll smoothly ±22 deg until teeth drop into backlash slot!
-            if self._z_off_m > 0.0025:
-                if f_axial > 1.35:
-                    self._clashed_seen = True
-                    # Hold light contact pressure while rotating into involute mesh
-                    dz = float(np.clip((1.6 - f_axial) * 0.00018, -0.00035, 0.00025))
-                    self._z_off_m = float(np.clip(self._z_off_m - dz, -0.0010, 0.024))
-                    dphi = math.radians(1.9) * self._sweep_dir
-                    self._phi_rad += dphi
-                    if abs(self._phi_rad) >= self._sweep_amp_rad:
-                        self._sweep_dir *= -1.0
-                else:
-                    # Free descent into mesh / onto precision carrier pin!
-                    step_down = 0.00090 if self._z_off_m > 0.008 else 0.00065
-                    self._z_off_m = max(-0.0010, self._z_off_m - step_down)
+            # Hold 4 ticks stationary at `z_off = 22 mm` in free air to sample true static planet weight
+            # (zero deceleration inertia bias!) & compensate static downhill elastomer shear!
+            if self._ticks <= 4:
+                if self._ticks == 4:
+                    self._f_grav_w = f_r_sum.copy()
+                    f_grav_tang = self._f_grav_w - float(self._f_grav_w @ self._n_h) * self._n_h
+                    self._lat_comp_w = -0.00095 * f_grav_tang
+                p_cmd = self._seat_w + self._lat_comp_w + self._z_off_m * self._n_h
+                R_cmd = self._seat_rot(self._phi_rad)
+                self.right.q_cmd = self.right.solve_ik(
+                    p_cmd, R_cmd, self.right.q_cmd, nullspace_gain=0.0, label="R_tare_hold"
+                )
             else:
-                # Near bottom thrust bush (z_off <= 2.5 mm): gentle axial seating preload (2.5 - 5.5 N)
-                dz = float(np.clip((3.2 - f_axial) * 0.00012, -0.00025, 0.00025))
-                self._z_off_m = float(np.clip(self._z_off_m - dz, -0.0022, 0.0030))
-                if 1.5 <= f_axial <= 7.0 and self._z_off_m <= 0.0012:
-                    self._seated_preload_ticks += 1
+                # True industrial "Peck-Index" closed-loop tactile meshing:
+                # 1. PROBE straight down coaxially (dphi=0) so the planet stays 100% square (`tilt < 0.2 deg`).
+                # 2. On tooth-crest clash (`f_axial > 1.35 N` while `z_off > 5.0 mm`), NEVER twist under
+                #    axial friction (which cocks the gear in the 0.6 mm chamfer!); instead LIFT clear
+                #    to `z_off = 17.5 mm` in free air, index wrist angle by `+2.5 deg` (monotonic sweep
+                #    across the 36-deg tooth pitch), and drop straight down again!
+                # 3. Once teeth align within the ±2.0 deg chamfer funnel, planet glides straight down
+                #    onto the precision carrier pin and seats onto the bottom thrust bush!
+                if self._peck_subphase == "LIFT_INDEX":
+                    self._peck_ticks += 1
+                    self._z_off_m = min(0.0175, self._z_off_m + 0.0018)
+                    if self._peck_ticks == 2 and self.enable_phase_search:
+                        self._phi_rad += math.radians(2.5)
+                        if self._phi_rad > math.radians(38.0):
+                            self._phi_rad -= math.radians(36.0)
+                    if self._peck_ticks >= 4:
+                        self._peck_subphase = "PROBE"
+                        self._peck_ticks = 0
+                elif self._z_off_m > 0.0028:
+                    if f_axial > 1.35:
+                        self._clashed_seen = True
+                        if self._z_off_m > 0.0060 and self.enable_phase_search:
+                            self._peck_subphase = "LIFT_INDEX"
+                            self._peck_ticks = 0
+                            self._z_off_m = min(0.0175, self._z_off_m + 0.0018)
+                        else:
+                            # Hold light contact if open-loop ablation or lower pin guide
+                            dz = float(np.clip((1.10 - f_axial) * 0.00018, -0.00035, 0.00015))
+                            self._z_off_m = float(np.clip(self._z_off_m - dz, -0.0010, 0.0175))
+                    else:
+                        step_down = 0.00110 if self._z_off_m > 0.008 else 0.00075
+                        self._z_off_m = max(-0.0010, self._z_off_m - step_down)
                 else:
-                    self._seated_preload_ticks = 0
+                    # Near bottom thrust bush (z_off <= 2.8 mm): gentle axial seating preload (1.5 - 6.0 N)
+                    dz = float(np.clip((2.8 - f_axial) * 0.00012, -0.00025, 0.00025))
+                    self._z_off_m = float(np.clip(self._z_off_m - dz, -0.0022, 0.0030))
+                    if 1.2 <= f_axial <= 6.5 and self._z_off_m <= 0.0012:
+                        self._seated_preload_ticks += 1
+                    else:
+                        self._seated_preload_ticks = 0
 
-            p_cmd = self._seat_w + self._z_off_m * self._n_h
-            R_cmd = self._seat_rot(self._phi_rad)
-            self.right.q_cmd = self.right.solve_ik(
-                p_cmd, R_cmd, self.right.q_cmd, nullspace_gain=0.0, label="R_mesh_search"
-            )
-            if self._seated_preload_ticks >= 4:
-                self._release_gap_start = self.right.gap_cmd
-                self._release_rot = R_cmd
-                self._release_pos = p_cmd.copy()
-                self._enter("RELEASE_PLANET")
+                p_cmd = self._seat_w + self._lat_comp_w + self._z_off_m * self._n_h
+                R_cmd = self._seat_rot(self._phi_rad)
+                self.right.q_cmd = self.right.solve_ik(
+                    p_cmd, R_cmd, self.right.q_cmd, nullspace_gain=0.0, label="R_mesh_search"
+                )
+                if self._seated_preload_ticks >= 4:
+                    self._release_gap_start = self.right.gap_cmd
+                    self._release_rot = R_cmd
+                    self._release_pos = p_cmd.copy()
+                    self._enter("RELEASE_PLANET")
 
         elif phase == "RELEASE_PLANET":
             self._maintain_left_brace(obs)

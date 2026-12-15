@@ -27,6 +27,16 @@
   - Complete episodes stored losslessly in **HDF5 (`.hdf5`)** via `roboexact/io/hdf5_recorder.py`.
   - Reproducible interactive visualization & `.rrd` recording via `scripts/replay_hdf5_rerun.py` (`rerun <episode>.rrd`).
 
+## Implemented Flagship Tasks (5 Registered — 100% Real Isaac Sim 6.2 RTX Verified)
+
+| Task ID | Quadrant | Core Physical Challenge & Non-Privileged Hidden Variable | L1/L2/L3 Pass Rate | Key Physical Verification & Ablation |
+| :--- | :--- | :--- | :--- | :--- |
+| **`c4_overcenter_latch_vial`** | `Q3_Force` | Nonlinear `11–16 N` over-center detent with `2.5 mm` (~8 ms) snap-through cliff beside a `65 g` free borosilicate vial (`16/12/9 mm` clearance). Hidden `f_peak_n`, `s_crit_m`. | **6/6 (100%)** | Vial tilt `0.001–0.034°`, `0.0 N` impact, `6.55 mm` L3 clearance; blind open-loop ablation tips vial (`5.72°` tilt, `-4.89 mm` collision). |
+| **`g1_planetary_gearbox`** | `Q1_Geometry` | `m = 4.5 mm` involute planetary gearset (`8T/10T/28T`, `0.90 mm` backlash) inclined `5/12/20°` with guaranteed `±12–18°` initial tooth-on-tooth clash. Hidden `theta_sun`, unknown tooth phase. | **6/6 (100%)** | `pos_err = 0.030–0.203 mm`, `axial_err = 0.001–0.013 mm`, `0.05 N·m` virtual torque spin `0.69–2.35°`; open-loop without tactile phase search jams on crests (`axial_err = 13.99 mm`). |
+| **`f1_fairing_hex_fastener`** | `Q2_Fitting` | Opaque motorcycle fairing hides `12 mm` rear hex boss vs circular dummy (`true_slot ∈ {0, 1}`) above a brittle hydraulic brake hose (`≤ 2.5 N` MJWarp + 250 Hz pad guard). | **6/6 (100%)** | `0.0 N` & `0` rigid brake contacts, `89.70–89.98°` quarter-turn lock (`≤ 3°` tol), `15 N` pull-out retention `0.507–0.510 mm`. |
+| **`f5_blind_dovetail_wedge`** | `Q2_Fitting` | 100% symmetric shrouded mortise hides `15°` skewed dovetail undercut direction (`slide_dir ∈ {-1, +1}`); bimanual tenon slide + tapered locking wedge (`≥ 5 N` seat). | **6/6 (100%)** | `20 N` pull-out (`0.25 s`) displacement `3.12–4.17 mm < 4.5 mm`; unkeyed ablation ejects **`119.62 mm`** (**38×** physical separation). |
+| **`g7_maxwell_mount`** | `Q1_Geometry` | Canary kinematic Maxwell optical mount (`3×` steel balls into `V`-grooves) with telescoping post height randomization. | **9/9 (100%)** | `pos_err = 0.002–0.003 mm`, `rot_err = 0.000–0.001°`, `t_roll_rendered = 90.96 s`. |
+
 ## Quickstart on `pku-l40`
 
 > **CRITICAL Isaac Sim 6.2 Multi-GPU Note**: Do **NOT** export `CUDA_VISIBLE_DEVICES` when running Isaac Sim 6.2 RTX (it breaks Vulkan-to-CUDA GPU matching on multi-GPU hosts). Keep `CUDA_VISIBLE_DEVICES` unset and select a healthy GPU via `--device cuda:0` (skip known faulty slots `3` and `4`).
@@ -39,15 +49,17 @@ source scripts/setup_l40.sh
 # 1. Day-0 Hardware Freeze Gate (g_min, g_max, d_throat, W_outer, F_min(Δw), P8 4.25mm PSF)
 /data/bupt/IsaacLab/.venv/bin/python scripts/day0_hardware_audit.py
 
-# 2. Run mandatory CI gates (Camera Specs + HDF5 Schema + FlashTac Conservation + Hardware Freeze + 6-DoF Replay + G7 Canary)
+# 2. Run mandatory CI gates (14 tests: Camera Specs, HDF5 Schema, FlashTac Conservation, Hardware Freeze,
+#    6-DoF Replay Determinism, Flagship CAD Watertightness, Proxy Counterfactual Isolation & AST Expert Isolation)
 /data/bupt/IsaacLab/.venv/bin/python scripts/run_ci_gate.py --full
 
-# 3. Run G7 Canary Batch with Real Isaac Sim 6.2 RTX + cuRoboV2-Fast + HDF5 + Rerun `.rrd`
-/data/bupt/IsaacLab/.venv/bin/python scripts/run_g7_canary.py \
-    --difficulties L1 L2 L3 --episodes-per-level 4 --render-backend isaac_rtx --device cuda:0
+# 3. Run any flagship task with Real Isaac Sim 6.2 RTX + Bimanual cuRoboV2-Fast + Lossless HDF5
+/data/bupt/IsaacLab/.venv/bin/python scripts/run_task_batch.py \
+    --task f1_fairing_hex_fastener --difficulties L1 L2 L3 --episodes-per-level 2 \
+    --render-backend isaac_rtx --no-rrd --device cuda:0 --out-dir outputs/rtx_f1
 
 # 4. Replay any HDF5 episode into a reproducible Rerun `.rrd` recording (or open live with `--spawn`)
-/data/bupt/IsaacLab/.venv/bin/python scripts/replay_hdf5_rerun.py outputs/g7_canary/g7_L1_seed1505971913.hdf5 --save-rrd episode.rrd
+python scripts/replay_hdf5_rerun.py outputs/rtx_f1/f1_fairing_hex_fastener_L3_seed1831264653.hdf5 --save-rrd episode.rrd
 rerun episode.rrd
 ```
 

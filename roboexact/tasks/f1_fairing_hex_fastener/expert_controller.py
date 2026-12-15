@@ -5,7 +5,7 @@ Does NOT know `true_slot in {0, 1}`!
   1. Left arm approaches over the open `+Y` fairing lip at a 40-deg C-clamp posture (`+Y_hand = -X_fair`),
      placing GelSight Mini `pad 1` flat against the blind rear boss (`x_local = +18 mm`) while keeping
      all finger housings > 15 mm above the brittle hydraulic brake hose (`0 N` brake contact!).
-  2. Left arm gently pinches Slot 1 (`y = +28 mm`) and Slot 0 (`y = -28 mm`), computing a pure
+  2. Left arm gently pinches Slot 0 (`y = -28 mm`) and Slot 1 (`y = +28 mm`), computing a pure
      Track-1 optical depth `m=6` Fourier angular-harmonic hexagonal score (`compute_hex_vs_circle_tactile_score`)
      from `obs.tactile.tactile_depth_fov[1]` to classify the true `12 mm` hex boss vs the smooth circular dummy!
   3. Left arm opens and retracts clear; Right arm picks up the fluted titanium stud from the parts tray,

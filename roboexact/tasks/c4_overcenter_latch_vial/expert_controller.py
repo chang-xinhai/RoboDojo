@@ -83,7 +83,7 @@ class C4OvercenterExpertController:
         self._tab_gap_nom = float(tab["size_xyz_m"][0]) - 0.0054          # 18 - 5.4 = 12.6 mm (~22 N/pad -> >22 N slip-free traction!)
         self._max_travel_m = float(tab["max_travel_m"])
 
-        # Left pinches brace along +X (D405 faces -Y over case, clear); Right pinches tab along -X (D405 faces +Y over case, AWAY from vial!)
+        # Left pinches brace along +X (`+X_hand = +Y`, D405 faces +Y); Right pinches tab along -X (`+X_hand = -Y`, D405 faces -Y)
         self._R_left = hand_rot_from_z_and_y(np.array([0.0, 0.0, -1.0]), np.array([1.0, 0.0, 0.0]))
         self._R_right = hand_rot_from_z_and_y(np.array([0.0, 0.0, -1.0]), np.array([-1.0, 0.0, 0.0]))
 

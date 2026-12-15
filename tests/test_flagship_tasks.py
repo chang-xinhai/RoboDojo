@@ -15,6 +15,7 @@ Verifies all 4 flagship RoboExact v2 tasks (`f1_fairing_hex_fastener`, `g1_plane
 
 from __future__ import annotations
 
+import ast
 import inspect
 import json
 from pathlib import Path
@@ -80,10 +81,13 @@ def test_flagship_cad_meshes_watertight_and_usds_present():
         assert float(mesh.volume) > 0.0, f"Mesh {obj_path.name} has non-positive volume: {mesh.volume}"
 
     required_usds = [
-        "c4_enclosure_body.usd",
+        "c4_enclosure_base.usd",
         "c4_latch_tab.usd",
-        "c4_borosilicate_vial.usd",
+        "c4_glass_vial.usd",
+        "c4_vial_pedestal.usd",
         "f1_fairing_assembly.usd",
+        "f1_hex_boss.usd",
+        "f1_dummy_boss.usd",
         "f1_brake_line.usd",
         "f1_fastener_stud.usd",
         "f1_parts_tray.usd",
@@ -95,7 +99,7 @@ def test_flagship_cad_meshes_watertight_and_usds_present():
         "g1_gearbox_housing.usd",
         "g1_sun_gear.usd",
         "g1_planet_gear.usd",
-        "g1_planet_dock.usd",
+        "g1_gear_dock.usd",
     ]
     for name in required_usds:
         p = USD_DIR / name
@@ -145,3 +149,46 @@ def test_flagship_visible_state_proxy_strict_isolation():
     t_f5._slide_dir = +1
     d_pos = json.dumps(t_f5.get_visible_state_proxy(dummy_q).visible_objects, sort_keys=True)
     assert d_neg == d_pos, "F5 VisibleStateProxy differs between slide_dir=-1 and slide_dir=+1!"
+
+    # 4. Byte-identical counterfactual check for G1 hidden `theta_sun`
+    t_g1 = make_task("g1_planetary_gearbox", difficulty="L3")
+    bg = newton.ModelBuilder()
+    rig = add_fr3_duo_to_builder(bg)
+    t_g1.build_scene(bg, rig, np.random.default_rng(789))
+    t_g1._theta_sun = -0.01
+    g_a = json.dumps(t_g1.get_visible_state_proxy(dummy_q).visible_objects, sort_keys=True)
+    t_g1._theta_sun = +0.01
+    g_b = json.dumps(t_g1.get_visible_state_proxy(dummy_q).visible_objects, sort_keys=True)
+    assert g_a == g_b, "G1 VisibleStateProxy differs when hidden theta_sun changes!"
+
+    # 5. Byte-identical counterfactual check for C4 hidden over-center detent (`s_crit_m`, `f_peak_n`)
+    from roboexact.tasks.c4_overcenter_latch_vial.assets import Detent
+
+    t_c4 = make_task("c4_overcenter_latch_vial", difficulty="L3")
+    bc = newton.ModelBuilder()
+    ric = add_fr3_duo_to_builder(bc)
+    t_c4.build_scene(bc, ric, np.random.default_rng(321))
+    t_c4._detent = Detent(f_peak_n=11.0, s_crit_m=0.007)
+    c_a = json.dumps(t_c4.get_visible_state_proxy(dummy_q).visible_objects, sort_keys=True)
+    t_c4._detent = Detent(f_peak_n=16.0, s_crit_m=0.011)
+    c_b = json.dumps(t_c4.get_visible_state_proxy(dummy_q).visible_objects, sort_keys=True)
+    assert c_a == c_b, "C4 VisibleStateProxy differs when hidden detent parameters change!"
+
+
+def test_flagship_experts_strict_import_isolation():
+    """AST-verify that no flagship expert_controller.py imports task env, assets, or RoboExactEnv."""
+    forbidden = {"env", "assets", "base_env", "roboexact_env"}
+    for tid in FLAGSHIP_TASKS[1:]:
+        p = REPO_ROOT / "roboexact" / "tasks" / tid / "expert_controller.py"
+        assert p.is_file(), f"Missing expert controller: {p}"
+        tree = ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    parts = set(alias.name.split("."))
+                    assert not (parts & forbidden), f"{p.name} imports forbidden module '{alias.name}'"
+            elif isinstance(node, ast.ImportFrom):
+                mod_parts = set((node.module or "").split("."))
+                name_parts = {a.name for a in node.names}
+                assert not (mod_parts & forbidden), f"{p.name} imports from forbidden module '{node.module}'"
+                assert not (name_parts & forbidden), f"{p.name} imports forbidden symbol {name_parts & forbidden}"

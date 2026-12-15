@@ -106,13 +106,20 @@ class F1FairingHexFastenerTask(RoboExactTask):
         slot_y = float(assets.SLOT_OFFSETS_Y[self._true_slot])
         self._seated_stud_w = self._origin + self._rot @ np.array([assets.SEATED_GRIP_X, slot_y, 0.0])
         self._brake_center_w = self._origin + self._rot @ assets.BRAKE_OFFSET
+        self._pad_body_ids = list(robot_info.pad_body_ids[:2])
+        self._pad_local_offsets = list(robot_info.pad_local_offsets[:2])
+        self._monitored_nw_bodies = set(int(b) for b in robot_info.robot_body_ids) | {int(self._stud_id)}
+        self._solver_mjc: Optional[object] = None
+        self._brake_mjc_geoms: set[int] = set()
+        self._monitored_mjc_geoms: set[int] = set()
 
         self._pull_active_wp: Optional[wp.array] = None
+        self._pull_started = False
         self._pull_ticks = 0
         self._pull_start_xyz: Optional[np.ndarray] = None
         self._pull_max_disp_mm = 0.0
         self._peak_brake_force_n = 0.0
-        self._left_probed_contact = False
+        self._brake_rigid_contact_ticks = 0
         self._last_tick: Optional[int] = None
 
         brake_tac_mesh = _make_fast_brake_tactile_mesh()
@@ -140,6 +147,18 @@ class F1FairingHexFastenerTask(RoboExactTask):
 
     def after_reset_hook(self, model: newton.Model, state_0: newton.State, solver_mjc: object) -> None:
         self._pull_active_wp = wp.zeros(1, dtype=wp.int32, device=state_0.body_q.device)
+        self._solver_mjc = solver_mjc
+        self._brake_mjc_geoms = set()
+        self._monitored_mjc_geoms = set()
+        if hasattr(solver_mjc, "mjc_body_to_newton") and hasattr(solver_mjc, "mjw_model"):
+            mjc_to_nw = solver_mjc.mjc_body_to_newton.numpy()
+            if mjc_to_nw.ndim == 2:
+                mjc_to_nw = mjc_to_nw[0]
+            brake_mjc_bodies = {int(mi) for mi, ni in enumerate(mjc_to_nw) if int(ni) == int(self._brake_id)}
+            mon_mjc_bodies = {int(mi) for mi, ni in enumerate(mjc_to_nw) if int(ni) in self._monitored_nw_bodies}
+            geom_bodyid = solver_mjc.mjw_model.geom_bodyid.numpy()
+            self._brake_mjc_geoms = {int(g) for g, b in enumerate(geom_bodyid) if int(b) in brake_mjc_bodies}
+            self._monitored_mjc_geoms = {int(g) for g, b in enumerate(geom_bodyid) if int(b) in mon_mjc_bodies}
 
     def apply_substep_forces_wp(
         self,
@@ -216,19 +235,66 @@ class F1FairingHexFastenerTask(RoboExactTask):
         lock_angle_deg = float(math.degrees(math.atan2(abs(cb_z), abs(cb_y))))
         lock_err_deg = abs(float(_EVAL["lock_angle_deg"]) - lock_angle_deg)
 
-        # Left-arm tactile probing + brittle brake-line force safety monitor
-        f_l = np.asarray(obs.tactile.oracle_force_w_25hz[0:2], dtype=np.float64)
-        f_l_norm = float(np.linalg.norm(f_l[0]) + np.linalg.norm(f_l[1]))
-        if f_l_norm > 0.6:
-            self._left_probed_contact = True
+        # Brittle hydraulic brake-line safety monitor:
+        # (a) Per-pad 250 Hz FlashTac force check using EACH Left pad's exact world pose
+        #     (catches open pad 1 or pad 0 touching the brake hose, not just TCP midpoint).
+        f_250 = np.asarray(obs.tactile.oracle_force_w_250hz[:, 0:2, :], dtype=np.float64)
+        for p_idx, (b_id, p_off) in enumerate(zip(self._pad_body_ids, self._pad_local_offsets)):
+            pb = np.asarray(body_q_np[b_id, :3], dtype=np.float64)
+            Rb = quat_xyzw_to_matrix(body_q_np[b_id, 3:7])
+            p_loc_off = np.array([float(p_off.p[0]), float(p_off.p[1]), float(p_off.p[2])], dtype=np.float64)
+            pad_w = pb + Rb @ p_loc_off
+            pad_fair = self._rot.T @ (pad_w - self._origin)
+            dy_hose = max(0.0, abs(float(pad_fair[1])) - 0.125)
+            dist_hose_m = math.sqrt(
+                (float(pad_fair[0]) - float(assets.BRAKE_OFFSET[0])) ** 2
+                + dy_hose ** 2
+                + (float(pad_fair[2]) - float(assets.BRAKE_OFFSET[2])) ** 2
+            )
+            if dist_hose_m < 0.024:
+                pad_peak_n = float(np.max(np.linalg.norm(f_250[:, p_idx, :], axis=-1)))
+                self._peak_brake_force_n = max(self._peak_brake_force_n, pad_peak_n)
 
-        # Check Left TCP proximity to brittle brake line (`x_loc=45mm, z_loc=-45mm`)
-        l_tcp_loc = self._rot.T @ (np.asarray(obs.ee_pose_left_w[:3], dtype=np.float64) - self._origin)
-        dist_brake_m = math.hypot(float(l_tcp_loc[0] - assets.BRAKE_OFFSET[0]), float(l_tcp_loc[2] - assets.BRAKE_OFFSET[2]))
-        if dist_brake_m < 0.032:
-            self._peak_brake_force_n = max(self._peak_brake_force_n, f_l_norm)
+        # (b) Exact MJWarp rigid-contact check against `self._brake_id` (catches rigid finger
+        #     housings, Franka palm, wrist D405, forearm, and dropped stud collisions!).
+        rigid_brake_hit = False
+        if (
+            self._solver_mjc is not None
+            and self._brake_mjc_geoms
+            and hasattr(self._solver_mjc, "mjw_data")
+            and hasattr(self._solver_mjc.mjw_data, "nacon")
+        ):
+            mjd = self._solver_mjc.mjw_data
+            ncon = int(mjd.nacon.numpy().reshape(-1)[0])
+            if ncon > 0:
+                g_pairs = mjd.contact.geom.numpy()[:ncon]
+                dists = mjd.contact.dist.numpy()[:ncon]
+                efc_addr = mjd.contact.efc_address.numpy()[:ncon] if hasattr(mjd.contact, "efc_address") else None
+                efc_force = mjd.efc.force.numpy().reshape(-1) if (hasattr(mjd, "efc") and hasattr(mjd.efc, "force")) else None
+                for k in range(ncon):
+                    if float(dists[k]) > 0.0005:
+                        continue
+                    g0, g1 = int(g_pairs[k, 0]), int(g_pairs[k, 1])
+                    if (g0 in self._brake_mjc_geoms and g1 in self._monitored_mjc_geoms) or (
+                        g1 in self._brake_mjc_geoms and g0 in self._monitored_mjc_geoms
+                    ):
+                        rigid_brake_hit = True
+                        f_c = 0.0
+                        if efc_addr is not None and efc_force is not None:
+                            adr = int(efc_addr[k])
+                            if 0 <= adr < len(efc_force):
+                                f_c = abs(float(efc_force[adr]))
+                        # Any rigid indentation beyond 0.2 mm counts as a fatal brittle-line strike
+                        if float(dists[k]) <= -0.0002:
+                            f_c = max(f_c, float(_EVAL["max_brake_line_force_n"]) + 0.5)
+                        self._peak_brake_force_n = max(self._peak_brake_force_n, f_c)
+        if rigid_brake_hit and step_index != self._last_tick:
+            self._brake_rigid_contact_ticks += 1
 
-        brake_violated = bool(self._peak_brake_force_n > float(_EVAL["max_brake_line_force_n"]))
+        brake_violated = bool(
+            self._peak_brake_force_n > float(_EVAL["max_brake_line_force_n"])
+            or self._brake_rigid_contact_ticks > 0
+        )
 
         released = bool(obs.gripper_width_right_m >= 0.052)
         locked_in_true_slot = (
@@ -238,28 +304,47 @@ class F1FairingHexFastenerTask(RoboExactTask):
             and abs(float(stud_loc[2])) <= 0.004
             and float(stud_loc[0]) >= assets.SEATED_GRIP_X - 0.0035
             and axis_err_deg <= 6.0
-            and lock_err_deg <= max(float(_EVAL["lock_tolerance_deg"]), 8.0)
+            and lock_err_deg <= float(_EVAL["lock_tolerance_deg"])
         )
 
-        # Deterministic 15 N pull-out retention test once locked & released!
-        if locked_in_true_slot and step_index != self._last_tick:
-            if self._pull_start_xyz is None:
-                self._pull_start_xyz = p_stud.copy()
-                if self._pull_active_wp is not None:
-                    self._pull_active_wp.fill_(1)
-            self._pull_ticks += 1
-            disp_out_m = float(np.dot(self._pull_start_xyz - p_stud, self._rot[:, 0]))
-            self._pull_max_disp_mm = max(self._pull_max_disp_mm, max(0.0, disp_out_m * 1000.0))
-        elif not locked_in_true_slot and self._pull_ticks == 0:
-            if self._pull_active_wp is not None:
-                self._pull_active_wp.zero_()
+        # Deterministic 15 N pull-out retention test once locked & released (6 full ticks = 0.24 s).
+        # On the trigger tick we enable `_pull_active_wp` WITHOUT incrementing `_pull_ticks`.
+        req_pull_ticks = 6
+        if step_index != self._last_tick:
+            if not self._pull_started:
+                if locked_in_true_slot:
+                    self._pull_started = True
+                    self._pull_start_xyz = p_stud.copy()
+                    self._pull_ticks = 0
+                    self._pull_max_disp_mm = 0.0
+                    if self._pull_active_wp is not None:
+                        self._pull_active_wp.fill_(1)
+                elif self._pull_active_wp is not None:
+                    self._pull_active_wp.zero_()
+            elif self._pull_ticks < req_pull_ticks:
+                if not released or brake_violated:
+                    self._pull_started = False
+                    self._pull_ticks = 0
+                    self._pull_start_xyz = None
+                    self._pull_max_disp_mm = 0.0
+                    if self._pull_active_wp is not None:
+                        self._pull_active_wp.zero_()
+                else:
+                    self._pull_ticks += 1
+                    assert self._pull_start_xyz is not None
+                    disp_out_m = float(np.dot(self._pull_start_xyz - p_stud, self._rot[:, 0]))
+                    self._pull_max_disp_mm = max(self._pull_max_disp_mm, max(0.0, disp_out_m * 1000.0))
+                    if self._pull_ticks >= req_pull_ticks and self._pull_active_wp is not None:
+                        self._pull_active_wp.zero_()
         self._last_tick = step_index
 
-        pull_ok = bool(self._pull_ticks >= 6 and self._pull_max_disp_mm <= 2.0)
-        success = bool(locked_in_true_slot and pull_ok and self._left_probed_contact)
+        pull_ok = bool(
+            self._pull_started and self._pull_ticks >= req_pull_ticks and self._pull_max_disp_mm <= 2.0
+        )
+        success = bool(locked_in_true_slot and pull_ok)
         done = bool(success or brake_violated)
         failure_reason = (
-            f"brake_line_force_exceeded({self._peak_brake_force_n:.2f}N > {_EVAL['max_brake_line_force_n']}N)"
+            f"brake_line_violated(force={self._peak_brake_force_n:.2f}N, rigid_contacts={self._brake_rigid_contact_ticks})"
             if brake_violated
             else None
         )
@@ -274,6 +359,7 @@ class F1FairingHexFastenerTask(RoboExactTask):
                 "lock_angle_deg": round(lock_angle_deg, 2),
                 "axis_err_deg": round(axis_err_deg, 2),
                 "peak_brake_force_n": round(self._peak_brake_force_n, 3),
+                "brake_rigid_contacts": float(self._brake_rigid_contact_ticks),
                 "pull_out_disp_mm": round(self._pull_max_disp_mm, 3),
                 "pull_test_ticks": float(self._pull_ticks),
             },

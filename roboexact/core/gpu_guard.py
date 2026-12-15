@@ -6,7 +6,14 @@ import os
 from typing import Iterable, Tuple
 
 
-DEFAULT_EXCLUDED_GPUS: Tuple[int, ...] = (3, 4)  # Known faulty L40 slots on pku-l40
+def _parse_excluded_gpus_env() -> Tuple[int, ...]:
+    raw = os.environ.get("ROBOEXACT_EXCLUDED_GPUS", "").strip()
+    if not raw:
+        return ()
+    return tuple(int(tok.strip()) for tok in raw.split(",") if tok.strip().isdigit())
+
+
+DEFAULT_EXCLUDED_GPUS: Tuple[int, ...] = _parse_excluded_gpus_env()
 
 
 def probe_cuda_device(index: int) -> Tuple[bool, float, str]:
@@ -26,7 +33,7 @@ def probe_cuda_device(index: int) -> Tuple[bool, float, str]:
 
 def select_healthy_cuda_device(
     preferred: int | None = None,
-    excluded: Iterable[int] = DEFAULT_EXCLUDED_GPUS,
+    excluded: Iterable[int] | None = None,
     min_free_gib: float = 4.0,
 ) -> str:
     """Return a verified healthy `cuda:<idx>` device string.
@@ -47,7 +54,7 @@ def select_healthy_cuda_device(
     else:
         visible_phys = list(range(n_dev))
 
-    excluded_set = set(int(i) for i in excluded)
+    excluded_set = set(int(i) for i in (_parse_excluded_gpus_env() if excluded is None else excluded))
     candidates: list[Tuple[int, int]] = []  # (logical_idx, physical_idx)
     for logical_idx in range(n_dev):
         phys_idx = visible_phys[logical_idx] if logical_idx < len(visible_phys) else logical_idx

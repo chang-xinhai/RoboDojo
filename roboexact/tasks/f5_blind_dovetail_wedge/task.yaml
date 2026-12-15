@@ -31,8 +31,10 @@ evaluation:
   wrong_way_limit_mm: 2.0
   wedge_opposite_y_mm: 16.0
   wedge_seating_force_n: [6.0, 10.0]
-  pos_err_mm: 0.5
-  rot_err_deg: 0.5
+  wedge_seating_force_min_n: 5.0
+  tenon_pos_err_mm: 4.0
+  wedge_pos_err_mm: 5.0
+  rot_err_deg: 4.0
   pull_out_force_n: 20.0
   pull_out_axis_local: [-1, 0, 0]
   pull_out_duration_s: 0.25
