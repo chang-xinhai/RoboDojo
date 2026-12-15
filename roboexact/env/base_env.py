@@ -65,10 +65,10 @@ class RoboExactEnvConfig:
     physics_hz: float = 1000.0
     control_hz: float = 25.0
     tactile_oracle_hz: float = 250.0
-    mj_iterations: int = 32
+    mj_iterations: int = 40
     mj_ls_iterations: int = 32
-    njmax: int = 256
-    nconmax: int = 128
+    njmax: int = 4096
+    nconmax: int = 2048
     use_cuda_graph: bool = True
     latency_preset: str = "T0"
     render_cameras: bool = True

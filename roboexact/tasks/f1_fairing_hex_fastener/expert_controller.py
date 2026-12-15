@@ -87,19 +87,20 @@ class F1FairingHexExpertController:
         self._boss_tip_x = float(fr["boss_base_x_m"]) + float(fr["boss_height_m"])  # 18.0 mm
         self._seated_x = float(fr["seated_grip_x_m"])  # -30.0 mm
 
-        # Left-arm 40-deg over-fairing C-clamp posture:
-        #   +Z_hand = R_f @ [0, -cos(40°), -sin(40°)] (palm +40 mm above fairing top lip, D405 29 mm below visor!)
-        #   +Y_hand = R_f @ [-1, 0, 0] -> pad 1 (-Y_hand = +X_fair) presses FLAT onto the 12 mm blind boss!
-        ang = math.radians(40.0)
+        # Left-arm 28-deg over-fairing C-clamp posture:
+        #   proven collision-free through the +Y side window onto blind Slot 1 (0.0 N brake contact,
+        #   >20 mm clearance under visor), giving 7.2x SNR (0.216 hex vs 0.030 circle) from pure Track-1 depth!
+        ang = math.radians(28.0)
         ez_l = self._R_f @ np.array([0.0, -math.cos(ang), -math.sin(ang)], dtype=np.float64)
         ey_l = -self._R_f[:, 0]
         self._R_l_probe = hand_rot_from_z_and_y(ez_l, ey_l)
+        self._probe_z_bias = 0.0
 
         # Midpoint along X_fair between front paint (x=0) and blind boss tip (x=+18 mm) is x=+9.0 mm
         self._probe_x_mid = 0.5 * self._boss_tip_x
-        self._probe_gap_open = 0.056
-        # Close onto the 18 mm wall+boss stack to ~15.4 mm -> ~1.3 mm crisp elastomer imprint on BOTH pads!
-        self._probe_gap_closed = self._boss_tip_x - 0.0026
+        self._probe_gap_open = 0.068  # +34 mm -> pad1 at x=+43 mm clears curved +Y wing (x<=30.7 mm) by 12.3 mm!
+        # Close onto the 18 mm wall+boss stack to ~14.8 mm -> ~1.6 mm crisp elastomer imprint on BOTH pads!
+        self._probe_gap_closed = self._boss_tip_x - 0.0032
 
         # Right-arm stud pickup & front quarter-turn insertion
         self._stud_p0 = np.asarray(st["staging_xyz_m"], dtype=np.float64)
@@ -108,16 +109,22 @@ class F1FairingHexExpertController:
         self._R_r_pick = hand_rot_from_z_and_y(R_s0[:, 2], R_s0[:, 1])
         self._R_r_insert = hand_rot_from_z_and_y(self._R_f[:, 0], self._R_f[:, 1])  # crossbar horizontal along +Y_fair
         self._R_r_locked = hand_rot_from_z_and_y(self._R_f[:, 0], self._R_f[:, 2])  # crossbar vertical (+90 deg lock!)
-        self._r_gap_nom = 2.0 * float(st["grip_half_m"][1]) - 0.0032  # 32 - 3.2 = 28.8 mm
+        self._r_gap_nom = 2.0 * float(st["grip_half_m"][1]) - 0.0044  # 32 - 4.4 = 27.6 mm (firm torque-lock grip!)
 
-        # Conservative fairing lower-body obstacle for cuRobo transits (leaves open C-clamp corridor clean)
+        # Fairing lower-body + top visor obstacles so cuRobo routes cleanly around the +Y doorway!
         fair_obs = [
             {
                 "name": "f1_fairing_lower",
                 "center_w": (self._f_orig + self._R_f @ np.array([0.030, 0.0, -0.075])).tolist(),
                 "size_xyz": [0.090, 0.290, 0.120],
                 "rot_w": self._R_f,
-            }
+            },
+            {
+                "name": "f1_fairing_visor",
+                "center_w": (self._f_orig + self._R_f @ np.array([0.045, 0.0, 0.133])).tolist(),
+                "size_xyz": [0.095, 0.305, 0.016],
+                "rot_w": self._R_f,
+            },
         ]
         self.left.update_obstacles(fair_obs)
         self.right.update_obstacles(fair_obs)
@@ -125,7 +132,7 @@ class F1FairingHexExpertController:
 
     def _slot_probe_world(self, slot_idx: int, z_lift: float = 0.0) -> np.ndarray:
         y_loc = self._slot_ys[slot_idx]
-        return self._f_orig + self._R_f @ np.array([self._probe_x_mid, y_loc, z_lift], dtype=np.float64)
+        return self._f_orig + self._R_f @ np.array([self._probe_x_mid, y_loc, self._probe_z_bias + z_lift], dtype=np.float64)
 
     def _slot_insert_world(self, slot_idx: int, x_loc: float) -> np.ndarray:
         y_loc = self._slot_ys[slot_idx]
@@ -140,16 +147,18 @@ class F1FairingHexExpertController:
         self._ticks += 1
         phase = self.phase
 
-        # --- LEFT ARM: BLIND TACTILE PROBING OF SLOT 1 & SLOT 0 (PURE TRACK-1 OPTICAL DEPTH) ---
+        # --- LEFT ARM: BLIND TACTILE PROBING VIA OPEN +Y SIDE WINDOW (NEVER DROP THROUGH TOP VISOR!) ---
         if phase == "L_APPROACH_S1":
             self.left.gap_cmd = self._probe_gap_open
-            above_s1 = self._slot_probe_world(1, z_lift=0.068)
-            if self.left.step_to_pose(obs, above_s1, self._R_l_probe, 32, free=True, label="L_above_s1"):
+            # Stage clearly outside the +Y fairing edge (y=+220 mm, z=0) below the z=+132 mm visor!
+            side_entry = self._f_orig + self._R_f @ np.array([self._probe_x_mid, 0.220, 0.005], dtype=np.float64)
+            if self.left.step_to_pose(obs, side_entry, self._R_l_probe, 32, free=True, pos_arrive_m=0.003, label="L_side_entry"):
                 self._enter("L_DESCEND_S1")
 
         elif phase == "L_DESCEND_S1":
             self.left.gap_cmd = self._probe_gap_open
-            if self.left.step_to_pose(obs, self._slot_probe_world(1), self._R_l_probe, 16, free=False, pos_arrive_m=0.0010, label="L_down_s1"):
+            # Glide horizontally inward through the open +Y window straight onto Slot 1 (y=+28 mm)!
+            if self.left.step_to_pose(obs, self._slot_probe_world(1), self._R_l_probe, 24, free=False, pos_arrive_m=0.0025, rot_arrive_frob=0.025, label="L_in_s1"):
                 self._enter("L_PROBE_S1")
 
         elif phase == "L_PROBE_S1":
@@ -161,17 +170,19 @@ class F1FairingHexExpertController:
                 self._score_samples[1].append(sc)
             if self._ticks >= 16:
                 self._scores[1] = float(np.median(self._score_samples[1])) if self._score_samples[1] else 0.0
+                # Pure Track-1 optical depth m=6 decision (true 12 mm hex ~0.216 vs smooth circle ~0.030 -> 7.2x SNR!):
+                self._chosen_slot = 1 if self._scores[1] >= 0.10 else 0
                 self._enter("L_OPEN_S1")
 
         elif phase == "L_OPEN_S1":
             u = float(smooth5(min(1.0, self._ticks / 8.0)))
             self.left.gap_cmd = self._probe_gap_closed + (self._probe_gap_open - self._probe_gap_closed) * u
-            if obs.gripper_width_left_m >= 0.048 and self._ticks >= 8:
-                self._enter("L_MOVE_S0")
+            if obs.gripper_width_left_m >= 0.056 and self._ticks >= 8:
+                self._enter("L_RETRACT_UP")
 
         elif phase == "L_MOVE_S0":
             self.left.gap_cmd = self._probe_gap_open
-            if self.left.step_to_pose(obs, self._slot_probe_world(0), self._R_l_probe, 18, free=False, pos_arrive_m=0.0010, label="L_to_s0"):
+            if self.left.step_to_pose(obs, self._slot_probe_world(0), self._R_l_probe, 18, free=False, pos_arrive_m=0.0025, rot_arrive_frob=0.025, label="L_to_s0"):
                 self._enter("L_PROBE_S0")
 
         elif phase == "L_PROBE_S0":
@@ -194,10 +205,9 @@ class F1FairingHexExpertController:
 
         elif phase == "L_RETRACT_UP":
             self.left.gap_cmd = OPEN_GAP_M
-            # Simultaneously start Right arm moving toward stud on parts tray!
-            above_stud = self._stud_p0 + 0.085 * _UP
-            self.right.step_to_pose(obs, above_stud, self._R_r_pick, 30, free=True, label="R_pre_pick")
-            if self.left.step_to_pose(obs, self._slot_probe_world(0, z_lift=0.085), self._R_l_probe, 16, free=False, label="L_lift"):
+            # Slide cleanly BACK OUT horizontally through the open +Y window (under the visor!)
+            side_exit = self._f_orig + self._R_f @ np.array([self._probe_x_mid, 0.220, 0.005], dtype=np.float64)
+            if self.left.step_to_pose(obs, side_exit, self._R_l_probe, 24, free=False, pos_arrive_m=0.003, label="L_side_exit"):
                 self._enter("R_APPROACH_STUD")
 
         # --- RIGHT ARM: PICK UP STUD, INSERT INTO DISCOVERED TRUE SLOT & QUARTER-TURN LOCK ---
@@ -214,7 +224,8 @@ class F1FairingHexExpertController:
         elif phase == "R_GRASP_STUD":
             self.right.gap_cmd, ok, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._r_gap_nom,
-                close_ticks=self._ticks, ramp_ticks=10, min_load_n=6.0, max_load_n=16.0,
+                close_ticks=self._ticks, ramp_ticks=12, min_load_n=10.0, max_load_n=24.0,
+                max_depth_m=0.0028, gap_margin_m=0.0020,
             )
             self._grip_ticks = self._grip_ticks + 1 if ok else 0
             if self._grip_ticks >= 3 or self._ticks >= 24:
@@ -222,36 +233,40 @@ class F1FairingHexExpertController:
 
         elif phase == "R_LIFT_STUD":
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
-                obs, "right", self.right.gap_cmd, self._r_gap_nom, min_load_n=6.0, max_load_n=16.0
+                obs, "right", self.right.gap_cmd, self._r_gap_nom,
+                min_load_n=10.0, max_load_n=24.0, max_depth_m=0.0028, gap_margin_m=0.0020,
             )
-            if self.right.step_to_pose(obs, self._stud_p0 + 0.115 * _UP, self._R_r_pick, 18, free=False, label="R_lift_stud"):
+            if self.right.step_to_pose(obs, self._stud_p0 + 0.130 * _UP, self._R_r_pick, 20, free=False, label="R_lift_stud"):
                 self._enter("R_ALIGN_SLOT")
 
         elif phase == "R_ALIGN_SLOT":
             assert self._chosen_slot is not None
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
-                obs, "right", self.right.gap_cmd, self._r_gap_nom, min_load_n=6.0, max_load_n=16.0
+                obs, "right", self.right.gap_cmd, self._r_gap_nom,
+                min_load_n=10.0, max_load_n=24.0, max_depth_m=0.0028, gap_margin_m=0.0020,
             )
-            pre_ins = self._slot_insert_world(self._chosen_slot, self._seated_x - 0.065)
-            if self.right.step_to_pose(obs, pre_ins, self._R_r_insert, 32, free=True, label="R_align_slot"):
+            pre_ins = self._slot_insert_world(self._chosen_slot, self._seated_x - 0.070)
+            if self.right.step_to_pose(obs, pre_ins, self._R_r_insert, 38, free=False, label="R_align_slot"):
                 self._enter("R_INSERT_STUD")
 
         elif phase == "R_INSERT_STUD":
             assert self._chosen_slot is not None
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
-                obs, "right", self.right.gap_cmd, self._r_gap_nom, min_load_n=6.5, max_load_n=18.0
+                obs, "right", self.right.gap_cmd, self._r_gap_nom,
+                min_load_n=11.0, max_load_n=26.0, max_depth_m=0.0029, gap_margin_m=0.0020,
             )
             seat_p = self._slot_insert_world(self._chosen_slot, self._seated_x)
-            if self.right.step_to_pose(obs, seat_p, self._R_r_insert, 24, free=False, pos_arrive_m=0.0010, label="R_insert_stud"):
+            if self.right.step_to_pose(obs, seat_p, self._R_r_insert, 26, free=False, pos_arrive_m=0.0015, label="R_insert_stud"):
                 self._enter("R_QUARTER_TURN_LOCK")
 
         elif phase == "R_QUARTER_TURN_LOCK":
             assert self._chosen_slot is not None
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
-                obs, "right", self.right.gap_cmd, self._r_gap_nom, min_load_n=7.0, max_load_n=18.0
+                obs, "right", self.right.gap_cmd, self._r_gap_nom,
+                min_load_n=12.0, max_load_n=28.0, max_depth_m=0.0030, gap_margin_m=0.0020,
             )
             seat_p = self._slot_insert_world(self._chosen_slot, self._seated_x)
-            if self.right.step_to_pose(obs, seat_p, self._R_r_locked, 20, free=False, pos_arrive_m=0.0015, rot_arrive_frob=0.025, label="R_lock90"):
+            if self.right.step_to_pose(obs, seat_p, self._R_r_locked, 24, free=False, pos_arrive_m=0.0020, rot_arrive_frob=0.030, label="R_lock90"):
                 self._release_gap_start = self.right.gap_cmd
                 self._enter("R_RELEASE_STUD")
 

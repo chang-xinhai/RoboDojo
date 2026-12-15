@@ -305,9 +305,11 @@ def main() -> int:
     planners: Dict[str, Any] = {}
     if not args.no_curobo:
         t_p0 = time.perf_counter()
-        planners["left"] = CuRoboV2ArmPlanner(side="left", device=device)
-        planners["right"] = CuRoboV2ArmPlanner(side="right", device=device)
-        print(f"[{args.task}] Bimanual cuRoboV2-Fast (left + right) ready on {device} in {time.perf_counter() - t_p0:.2f}s", flush=True)
+        # cuRobo v0.9.0 cuda.core backend requires cuda:0 when CUDA_VISIBLE_DEVICES is unset (Isaac Sim RTX multi-GPU).
+        planner_dev = "cuda:0" if (args.render_backend == "isaac_rtx" and str(device).startswith("cuda")) else device
+        planners["left"] = CuRoboV2ArmPlanner(side="left", device=planner_dev)
+        planners["right"] = CuRoboV2ArmPlanner(side="right", device=planner_dev)
+        print(f"[{args.task}] Bimanual cuRoboV2-Fast (left + right) ready on {planner_dev} in {time.perf_counter() - t_p0:.2f}s", flush=True)
 
     results = []
     for diff in args.difficulties:

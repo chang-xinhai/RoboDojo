@@ -59,6 +59,8 @@ class CuRoboV2ArmPlanner:
         self.interpolation_dt = float(interpolation_dt)
         self.device = device
         self._table_top_z_m = float(table_top_z_m)
+        if str(device).startswith("cuda") and torch.cuda.is_available():
+            torch.cuda.set_device(torch.device(device))
 
         # Initialize official cuRobo v0.9.0 MotionPlanner on GPU (disable slow torch.compile subprocess pool)
         import os

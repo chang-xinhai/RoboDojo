@@ -80,7 +80,7 @@ class C4OvercenterExpertController:
         self._brace_pos = np.asarray(enc["brace_center_xyz_m"], dtype=np.float64)
         self._tab_pos = np.asarray(tab["locked_center_xyz_m"], dtype=np.float64)
         self._brace_gap_nom = float(enc["brace_size_xyz_m"][0]) - 0.0030  # 34 - 3 = 31 mm
-        self._tab_gap_nom = float(tab["size_xyz_m"][0]) - 0.0034          # 18 - 3.4 = 14.6 mm (high friction pinch)
+        self._tab_gap_nom = float(tab["size_xyz_m"][0]) - 0.0054          # 18 - 5.4 = 12.6 mm (~22 N/pad -> >22 N slip-free traction!)
         self._max_travel_m = float(tab["max_travel_m"])
 
         # Left pinches brace along +X (D405 faces -Y over case, clear); Right pinches tab along -X (D405 faces +Y over case, AWAY from vial!)
@@ -156,8 +156,8 @@ class C4OvercenterExpertController:
             )
             self.right.gap_cmd, r_ok, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._tab_gap_nom,
-                close_ticks=self._ticks, ramp_ticks=10, min_load_n=8.0, max_load_n=20.0,
-                max_depth_m=0.0021, gap_margin_m=0.0018,
+                close_ticks=self._ticks, ramp_ticks=12, min_load_n=14.0, max_load_n=34.0,
+                max_depth_m=0.0033, gap_margin_m=0.0022,
             )
             self._l_grip_ticks = self._l_grip_ticks + 1 if l_ok else 0
             self._r_grip_ticks = self._r_grip_ticks + 1 if r_ok else 0
@@ -173,7 +173,7 @@ class C4OvercenterExpertController:
             )
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._tab_gap_nom,
-                min_load_n=9.0, max_load_n=22.0, max_depth_m=0.0022, gap_margin_m=0.0020,
+                min_load_n=15.0, max_load_n=36.0, max_depth_m=0.0034, gap_margin_m=0.0022,
             )
 
             self._peak_pull_n = max(self._peak_pull_n, pull_tick_max)
@@ -181,34 +181,32 @@ class C4OvercenterExpertController:
             measured_travel = float(self._tab_pos[1] - tcp_r[1])
 
             # 250 Hz Tactile Snap-Through Cliff Detector:
-            # Once we have climbed over a real detent load (>= 6.5 N) and the 250 Hz resistance
-            # drops sharply (> 45% drop OR > 4.2 N unloading within/across ticks), INSTANTLY ARREST!
+            # Wait until we have climbed over a real detent load (>= 8.5 N) AND the 250 Hz resistance
+            # drops cleanly to ~0 N (<= 0.30 N, proving s > s_crit + 2.5 mm cliff even for s_crit=11 mm!),
+            # then IMMEDIATELY FREEZE TCP in place (zero backward push into the detent cliff)!
             snap_detected = bool(
-                self._peak_pull_n >= 6.5
-                and measured_travel >= 0.0095
-                and (
-                    pull_now <= 0.50 * self._peak_pull_n
-                    or (self._peak_pull_n - pull_now) >= 4.2
-                )
+                self._peak_pull_n >= 8.5
+                and measured_travel >= 0.0128
+                and pull_now <= 0.30
             )
-            # Safety rail: never command past 15.5 mm travel even if sensor glitches (guarantees vial safety!)
-            safety_stop = measured_travel >= 0.0145
+            # Safety rail: never command past 18.0 mm travel (keeps housing safely short of L3 9 mm vial!)
+            safety_stop = measured_travel >= 0.0180
 
             if snap_detected or safety_stop:
-                # Immediate recoil arrest: clamp TCP target to current measured position + tiny +1.2 mm forward bias
-                # to kill residual joint-PD elastic windup before the housing ever approaches the vial!
-                y_arrest = min(float(tcp_r[1]) + 0.0012, float(self._tab_pos[1]) - 0.0120)
+                # Immediate recoil arrest: settle +1.8 mm past cliff tail (capped at 15.2 mm travel)
+                # so latch clears worst-case s_crit+2.5=13.5 mm into 0.000 N flat zone while stopping
+                # >=6.8 mm clear of the fragile L3 glass vial!
+                y_arrest = max(float(tcp_r[1]) - 0.0018, float(self._tab_pos[1]) - 0.0152)
                 self._arrest_pos = np.array([self._tab_pos[0], y_arrest, self._tab_pos[2]], dtype=np.float64)
                 self.right.q_cmd = self.right.solve_ik(
                     self._arrest_pos, self._R_right, self.right.q_cmd, nullspace_gain=0.0, label="R_arrest"
                 )
                 self._enter("ARREST_HOLD")
             else:
-                # Controlled loading step along -Y; limit elastic lead ahead of actual TCP to <= 2.8 mm
-                # so stored joint-PD elastic energy at snap-through is strictly bounded!
-                step_dy = 0.00065 if pull_now < 6.0 else 0.00050
-                max_lead_y = float(tcp_r[1]) - 0.0028
-                min_y_limit = float(self._tab_pos[1]) - 0.0170
+                # Controlled loading step along -Y; limit elastic lead ahead of actual TCP to <= 4.5 mm
+                step_dy = 0.00075 if pull_now < 8.0 else 0.00055
+                max_lead_y = float(tcp_r[1]) - 0.0045
+                min_y_limit = float(self._tab_pos[1]) - 0.0205
                 self._pull_y_cmd = max(min_y_limit, max(max_lead_y, self._pull_y_cmd - step_dy))
                 p_tgt = np.array([self._tab_pos[0], self._pull_y_cmd, self._tab_pos[2]], dtype=np.float64)
                 self.right.q_cmd = self.right.solve_ik(

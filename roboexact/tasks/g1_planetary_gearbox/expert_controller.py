@@ -103,18 +103,18 @@ class G1PlanetaryExpertController:
         # Left arm brace pose on exterior indexing lever (jaw along housing X)
         self._R_brace = hand_rot_from_z_and_y(-self._n_h, self._R_h[:, 0])
 
-        self._r_gap_nom = float(pg["grasp_width_m"]) - 0.0032
+        self._r_gap_nom = float(pg["grasp_width_m"]) - 0.0042  # firmer ~13 N grip for 12-20 deg tilted transport
         self._l_gap_nom = float(gb["brace_grasp_width_m"]) - 0.0030
 
-        # Obstacles for collision-checked cuRobo transit
+        # Exact housing body obstacle for collision-checked cuRobo transit
         h_orig = np.asarray(gb["floor_origin_xyz_m"], dtype=np.float64)
         r_out = float(gb["outer_radius_m"])
         rim_z = float(gb["rim_z_local_m"])
         h_box = [
             {
                 "name": "g1_housing_box",
-                "center_w": (h_orig + self._R_h @ np.array([0.0, 0.0, -0.020])).tolist(),
-                "size_xyz": [2.0 * r_out + 0.010, 2.0 * r_out + 0.010, rim_z + 0.065],
+                "center_w": (h_orig + self._R_h @ np.array([0.0, 0.0, -0.005])).tolist(),
+                "size_xyz": [2.0 * r_out, 2.0 * r_out, rim_z + 0.025],
                 "rot_w": self._R_h,
             }
         ]
@@ -178,7 +178,8 @@ class G1PlanetaryExpertController:
             )
             self.right.gap_cmd, r_ok, _, _ = regulate_bilateral_pinch(
                 obs, "right", self.right.gap_cmd, self._r_gap_nom,
-                close_ticks=self._ticks, ramp_ticks=10, min_load_n=5.5, max_load_n=14.0,
+                close_ticks=self._ticks, ramp_ticks=10, min_load_n=8.0, max_load_n=20.0,
+                max_depth_m=0.0025, gap_margin_m=0.0018,
             )
             self._l_grip_ticks = self._l_grip_ticks + 1 if l_ok else 0
             self._r_grip_ticks = self._r_grip_ticks + 1 if r_ok else 0
@@ -189,20 +190,22 @@ class G1PlanetaryExpertController:
         elif phase == "LIFT_PLANET":
             self._maintain_left_brace(obs)
             self.right.gap_cmd, r_ok, _, _ = regulate_bilateral_pinch(
-                obs, "right", self.right.gap_cmd, self._r_gap_nom, min_load_n=5.5, max_load_n=14.0
+                obs, "right", self.right.gap_cmd, self._r_gap_nom,
+                min_load_n=8.0, max_load_n=20.0, max_depth_m=0.0025, gap_margin_m=0.0018,
             )
             if r_ok or self._ticks > 5:
-                lift_p = self._pick_w + 0.145 * _UP
-                if self.right.step_to_pose(obs, lift_p, self._R_pick, 22, free=False, label="R_lift"):
+                lift_p = self._pick_w + 0.170 * _UP
+                if self.right.step_to_pose(obs, lift_p, self._R_pick, 24, free=False, label="R_lift"):
                     self._enter("TRANSPORT_ABOVE_PIN")
 
         elif phase == "TRANSPORT_ABOVE_PIN":
             self._maintain_left_brace(obs)
             self.right.gap_cmd, _, _, _ = regulate_bilateral_pinch(
-                obs, "right", self.right.gap_cmd, self._r_gap_nom, min_load_n=5.5, max_load_n=14.0
+                obs, "right", self.right.gap_cmd, self._r_gap_nom,
+                min_load_n=8.5, max_load_n=22.0, max_depth_m=0.0026, gap_margin_m=0.0018,
             )
-            above_pin = self._seat_w + 0.085 * self._n_h
-            if self.right.step_to_pose(obs, above_pin, self._R_seat_base, 36, free=True, label="R_above_pin"):
+            above_pin = self._seat_w + 0.095 * self._n_h
+            if self.right.step_to_pose(obs, above_pin, self._R_seat_base, 48, free=False, label="R_above_pin"):
                 self._enter("APPROACH_TEETH")
 
         elif phase == "APPROACH_TEETH":

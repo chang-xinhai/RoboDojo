@@ -14,6 +14,7 @@ from scipy.spatial.transform import Rotation
 
 from ..core.contracts import ObservationPacket
 from ..planner.curobo_v2_planner import CuRoboV2ArmPlanner
+from ..robot.fr3_duo_builder import DEFAULT_HOME_Q_LEFT, DEFAULT_HOME_Q_RIGHT
 from ..robot.kinematics import FR3ArmKinematics, make_fr3_duo_kinematics, quat_xyzw_to_matrix
 
 OPEN_GAP_M = 0.068
@@ -107,37 +108,43 @@ class ArmMotionDriver:
         rot_tol: float = 5e-5,
         strict_pos_m: float = 0.0015,
         strict_rot_rad: float = 0.008,
+        allow_branch_jump: bool = True,
         label: str = "",
     ) -> np.ndarray:
-        q, ok, dp, dr = self.kin.solve_ik(
-            pos_w,
-            rot_w,
-            q_seed,
-            max_iters=120,
-            pos_tol=pos_tol,
-            rot_tol=rot_tol,
-            damping=0.018,
-            nullspace_q=nullspace_q,
-            nullspace_gain=nullspace_gain,
+        q_home = DEFAULT_HOME_Q_LEFT if self.side == "left" else DEFAULT_HOME_Q_RIGHT
+        seeds = (
+            (q_seed, 0.018, nullspace_gain),
+            (q_seed, 0.028, 0.0),
         )
-        if not ok or dp > strict_pos_m or dr > strict_rot_rad:
-            # Retry once with zero nullspace pull and slightly higher damping
-            q2, ok2, dp2, dr2 = self.kin.solve_ik(
+        if allow_branch_jump:
+            seeds = seeds + (
+                (q_home, 0.020, 0.0),
+                (q_home + np.array([0.0, 0.25, 0.0, 0.2, 0.0, 0.25, -0.5]), 0.025, 0.0),
+            )
+        best = None
+        for seed_i, (qs, damp, nsg) in enumerate(seeds):
+            q_try, ok_try, dp_try, dr_try = self.kin.solve_ik(
                 pos_w,
                 rot_w,
-                q_seed,
-                max_iters=160,
+                qs,
+                max_iters=140 if seed_i == 0 else 180,
                 pos_tol=pos_tol,
                 rot_tol=rot_tol,
-                damping=0.025,
-                nullspace_gain=0.0,
+                damping=damp,
+                nullspace_q=nullspace_q if nsg > 0.0 else None,
+                nullspace_gain=nsg,
             )
-            if ok2 and dp2 <= strict_pos_m and dr2 <= strict_rot_rad:
-                return q2
-            raise RuntimeError(
-                f"[{self.side}:{label}] IK failed (dp={min(dp, dp2)*1000:.3f} mm, dr={min(dr, dr2):.5f} rad)"
-            )
-        return q
+            if ok_try and dp_try <= strict_pos_m and dr_try <= strict_rot_rad:
+                if allow_branch_jump or float(np.max(np.abs(q_try - q_seed))) <= 0.40:
+                    return q_try
+            if best is None or (dp_try + 0.1 * dr_try) < (best[2] + 0.1 * best[3]):
+                best = (q_try, ok_try, dp_try, dr_try)
+        assert best is not None
+        if not allow_branch_jump and best[2] <= 0.004 and best[3] <= 0.02:
+            return best[0]
+        raise RuntimeError(
+            f"[{self.side}:{label}] IK failed (dp={best[2]*1000:.3f} mm, dr={best[3]:.5f} rad)"
+        )
 
     def _geodesic_ik_path(
         self,
@@ -160,7 +167,7 @@ class ArmMotionDriver:
         for u in prog:
             R_u = Rotation.from_rotvec(float(u) * rotvec).as_matrix() @ R0
             p_u = p0 + float(u) * (pos_w - p0)
-            q_prev = self.solve_ik(p_u, R_u, q_prev, nullspace_gain=0.0, label=label)
+            q_prev = self.solve_ik(p_u, R_u, q_prev, nullspace_gain=0.0, allow_branch_jump=False, label=label)
             path.append(q_prev)
         return path
 
