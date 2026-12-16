@@ -87,7 +87,10 @@ class _EpisodeReader:
         ]
         self.f_oracle = self.f["observations/tactile/track3a_oracle_force_w_25hz"][:]
         self.tac_depth_all = self.f["observations/tactile/track1_depth_fov_m"][:]
-        self.max_depth_mm = max(0.65, min(2.0, float(np.nanmax(self.tac_depth_all)) * 1000.0 * 1.15))
+        self.pad_max_depth_mm = [
+            max(0.65, min(2.0, float(np.nanmax(self.tac_depth_all[:, i])) * 1000.0 * 1.12))
+            for i in range(4)
+        ]
 
         # Resolve camera keys
         cam_map = {
@@ -99,13 +102,25 @@ class _EpisodeReader:
         self.primary_key = cam_map.get(primary_cam, "observations/cameras/head_d435i/rgb")
         if self.primary_key not in self.f:
             self.primary_key = "observations/cameras/head_d435i/rgb"
-        self.wrist_key = cam_map.get(wrist_cam, "observations/cameras/right_wrist_d405/rgb_left")
+        self.wrist_mode = wrist_cam
+        self.left_wrist_key = (
+            "observations/cameras/left_wrist_d405/rgb_left"
+            if "observations/cameras/left_wrist_d405/rgb_left" in self.f
+            else self.primary_key
+        )
+        self.right_wrist_key = (
+            "observations/cameras/right_wrist_d405/rgb_left"
+            if "observations/cameras/right_wrist_d405/rgb_left" in self.f
+            else self.left_wrist_key
+        )
+        self.wrist_key = cam_map.get(wrist_cam, self.right_wrist_key)
         if self.wrist_key not in self.f:
-            self.wrist_key = "observations/cameras/left_wrist_d405/rgb_left"
+            self.wrist_key = self.left_wrist_key
         self.overview_key = "qa_spectator/overview_rgb" if "qa_spectator/overview_rgb" in self.f else self.primary_key
         self.head_key = "observations/cameras/head_d435i/rgb" if "observations/cameras/head_d435i/rgb" in self.f else self.primary_key
 
         # Auto-pick active tactile pad if not forced
+        self.forced_pad = int(tactile_pad) if tactile_pad is not None else None
         if tactile_pad is not None:
             self.pad_idx = int(tactile_pad)
         else:
@@ -121,31 +136,54 @@ class _EpisodeReader:
                 if np.issubdtype(ds.dtype, np.number):
                     self.metrics[k] = ds[:]
 
-    def frame_data(self, idx: int) -> Dict[str, object]:
+    def frame_data(self, idx: int, pad_override: Optional[int] = None) -> Dict[str, object]:
         t = int(np.clip(idx, 0, self.T - 1))
+        phase = self.phases[t]
         prim = self.f[self.primary_key][t]
-        wrist = self.f[self.wrist_key][t]
+        if self.wrist_mode == "auto":
+            use_left = phase.startswith("L_")
+            wrist = self.f[self.left_wrist_key if use_left else self.right_wrist_key][t]
+            wrist_label = "Left Wrist D405 (Raw RGB)" if use_left else "Right Wrist D405 (Raw RGB)"
+        else:
+            wrist = self.f[self.wrist_key][t]
+            wrist_label = (
+                "Left Wrist D405 (Raw RGB)" if self.wrist_mode == "left_wrist" else "Right Wrist D405 (Raw RGB)"
+            )
         pip_key = self.overview_key if self.primary_key != self.overview_key else self.head_key
         pip_label = "Studio Overview" if self.primary_key != self.overview_key else "Head D435i RGB"
         ov = self.f[pip_key][t]
-        # Dynamically show whichever pad has strongest signal at tick `t` (fallback to episode peak pad)
+        # Dynamically show whichever pad has strongest tactile indentation (or override / force fallback)
         f_norms = np.linalg.norm(self.f_oracle[t], axis=-1)
-        p_now = int(np.argmax(f_norms)) if float(f_norms.max()) > 0.35 else self.pad_idx
+        d_peaks = np.nanmax(self.tac_depth_all[t], axis=(1, 2))
+        if pad_override is not None:
+            p_now = int(pad_override)
+        elif self.forced_pad is not None:
+            p_now = self.forced_pad
+        elif float(d_peaks.max()) > 8e-5:
+            p_now = int(np.argmax(d_peaks))
+        elif float(f_norms.max()) > 0.35:
+            p_now = int(np.argmax(f_norms))
+        else:
+            p_now = self.pad_idx
         tac_rgb = self.f["observations/tactile/track1_rgb_fov"][t, p_now]
         tac_dep = self.tac_depth_all[t, p_now]
         H_o, W_o = tac_rgb.shape[0], tac_rgb.shape[1]
-        dep_rgb = colorize_tactile_depth_spectral_r(tac_dep, vmax_mm=self.max_depth_mm, out_hw=(H_o, W_o))
+        dep_rgb = colorize_tactile_depth_spectral_r(
+            tac_dep, vmax_mm=self.pad_max_depth_mm[p_now], out_hw=(H_o, W_o)
+        )
         m_now = {k: float(v[t]) for k, v in self.metrics.items()}
         pad_labels = ("L-Pad In", "L-Pad Out", "R-Pad In", "R-Pad Out")
         return {
             "primary": prim,
             "wrist": wrist,
+            "wrist_label": wrist_label,
             "overview": ov,
             "pip_label": pip_label,
             "tac_rgb": tac_rgb,
             "tac_dep": dep_rgb,
             "pad_label": f"{pad_labels[p_now]} ({float(f_norms[p_now]):.1f} N)",
-            "phase": self.phases[t],
+            "pad_depth_mm": float(d_peaks[p_now]) * 1000.0,
+            "phase": phase,
             "metrics": m_now,
             "t": t,
             "T": self.T,
@@ -200,6 +238,9 @@ def render_split_showcase(
     fps: int = 25,
     speedup: float = 1.0,
     hold_end_s: float = 2.0,
+    highlight_phase: Optional[str] = None,
+    highlight_hold_s: float = 0.85,
+    highlight_pad: Optional[int] = None,
 ) -> Path:
     W, H = 1920, 1080
     bg = (14, 18, 25)
@@ -258,11 +299,35 @@ def render_split_showcase(
     try:
         max_T = max(ep_fail.T, ep_ok.T)
         step_inc = max(1, int(round(speedup)))
-        frame_indices = list(range(0, max_T, step_inc))
-        if frame_indices[-1] != max_T - 1:
-            frame_indices.append(max_T - 1)
+        # Optional brief holds on peak tactile read ticks of a chosen phase (e.g. L_PROBE_READ)
+        highlight_ticks: Dict[int, int] = {}
+        if highlight_phase:
+            seg_start: Optional[int] = None
+            seg_idx = 0
+            for ti in range(ep_ok.T + 1):
+                in_ph = ti < ep_ok.T and ep_ok.phases[ti] == highlight_phase
+                if in_ph and seg_start is None:
+                    seg_start = ti
+                elif not in_ph and seg_start is not None:
+                    seg_idx += 1
+                    pad_sel = highlight_pad if highlight_pad is not None else slice(None)
+                    sub_d = np.nanmax(ep_ok.tac_depth_all[seg_start:ti, pad_sel], axis=tuple(range(1, ep_ok.tac_depth_all[seg_start:ti, pad_sel].ndim)))
+                    t_pk = seg_start + int(np.argmax(sub_d))
+                    highlight_ticks[t_pk] = seg_idx
+                    seg_start = None
+
+        base_ticks = sorted(set(list(range(0, max_T, step_inc)) + [max_T - 1] + list(highlight_ticks.keys())))
+        hl_frames = max(1, int(round(highlight_hold_s * fps)))
+        timeline: List[Tuple[int, bool, int]] = []  # (t_global, is_highlight_hold, probe_num)
+        for tg in base_ticks:
+            if tg in highlight_ticks:
+                for _ in range(hl_frames):
+                    timeline.append((tg, True, highlight_ticks[tg]))
+            else:
+                timeline.append((tg, False, 0))
+        end_hold_start = len(timeline) - 1
         hold_frames = int(round(hold_end_s * fps))
-        timeline = frame_indices + [max_T - 1] * hold_frames
+        timeline.extend([(max_T - 1, False, 0)] * hold_frames)
 
         # Resolve optional {metric_key} format placeholders directly against terminal HDF5 metrics
         fail_term_m = ep_fail.frame_data(ep_fail.T - 1)["metrics"]
@@ -271,7 +336,7 @@ def render_split_showcase(
         resolved_ok_verdict = success_verdict.format(**ok_term_m) if "{" in success_verdict else success_verdict
         playback_tag = "1x real-time" if step_inc == 1 else f"{step_inc}x playback"
 
-        for k_idx, t_global in enumerate(timeline):
+        for k_idx, (t_global, is_hl, probe_num) in enumerate(timeline):
             canvas = Image.new("RGB", (W, H), bg)
             draw = ImageDraw.Draw(canvas)
 
@@ -286,11 +351,16 @@ def render_split_showcase(
 
             # Right-aligned simulation clock & explicit playback speed
             t_sec = min(t_global, max_T - 1) / 25.0
-            clock_txt = f"Sim {t_sec:05.2f} s  |  Sim 25 Hz · {playback_tag}"
+            if is_hl:
+                clock_txt = f"Sim {t_sec:05.2f} s  |  Tactile Read #{probe_num} Hold ({highlight_hold_s:.2f}s)"
+                clock_col = (245, 196, 82)
+            else:
+                clock_txt = f"Sim {t_sec:05.2f} s  |  Sim 25 Hz · {playback_tag}"
+                clock_col = text_lo
             clock_w = int(draw.textlength(clock_txt, font=f_mono))
-            draw.text((W - 28 - clock_w, 22), clock_txt, fill=text_lo, font=f_mono)
+            draw.text((W - 28 - clock_w, 22), clock_txt, fill=clock_col, font=f_mono)
 
-            is_end_hold = k_idx >= len(frame_indices) - 1
+            is_end_hold = k_idx >= end_hold_start
 
             for col_i, (ep, header_txt, accent, verdict_txt) in enumerate(
                 [
@@ -309,7 +379,8 @@ def render_split_showcase(
                 draw.rounded_rectangle([x0 + 14, y0 + 12, x0 + 24, y0 + 50], radius=4, fill=accent)
                 draw.text((x0 + 38, y0 + 19), header_txt, fill=text_hi, font=f_col)
 
-                fd = ep.frame_data(t_global)
+                pad_ov = highlight_pad if (is_hl and col_i == 1 and highlight_pad is not None) else None
+                fd = ep.frame_data(t_global, pad_override=pad_ov)
                 # Primary view (Head or Overview): 896 x 504 (16:9!)
                 prim_im = _fit_img(fd["primary"], (896, 504))
                 px, py = x0 + 14, y0 + 62
@@ -342,8 +413,8 @@ def render_split_showcase(
                 wrist_im = _fit_img(fd["wrist"], (416, 234))
                 canvas.paste(wrist_im, (px, by))
                 draw.rectangle([px, by, px + 416, by + 234], outline=border, width=1)
-                draw.rectangle([px, by, px + 210, by + 24], fill=(14, 18, 25))
-                draw.text((px + 8, by + 3), "Active Wrist D405 (Raw RGB)", fill=text_hi, font=f_sub)
+                draw.rectangle([px, by, px + 216, by + 24], fill=(14, 18, 25))
+                draw.text((px + 8, by + 3), str(fd["wrist_label"]), fill=text_hi, font=f_sub)
 
                 # Tactile block (right of wrist)
                 tx = px + 428
@@ -352,10 +423,22 @@ def render_split_showcase(
                 tac_dep_im = _fit_img(fd["tac_dep"], (tw, th))
                 canvas.paste(tac_rgb_im, (tx, by + 28))
                 canvas.paste(tac_dep_im, (tx + tw + 12, by + 28))
-                draw.rectangle([tx, by + 28, tx + tw, by + 28 + th], outline=border, width=1)
-                draw.rectangle([tx + tw + 12, by + 28, tx + 2 * tw + 12, by + 28 + th], outline=border, width=1)
-                draw.text((tx, by + 4), f"GelSight Mini · {fd['pad_label']}", fill=text_hi, font=f_sub)
-                draw.text((tx + tw + 12, by + 4), "Depth (Spectral_r, near=blue)", fill=text_lo, font=f_sub)
+                tac_border = (245, 196, 82) if (is_hl and col_i == 1) else border
+                tac_bw = 3 if (is_hl and col_i == 1) else 1
+                draw.rectangle([tx, by + 28, tx + tw, by + 28 + th], outline=tac_border, width=tac_bw)
+                draw.rectangle([tx + tw + 12, by + 28, tx + 2 * tw + 12, by + 28 + th], outline=tac_border, width=tac_bw)
+                draw.text(
+                    (tx, by + 4),
+                    f"GelSight · {fd['pad_label']}",
+                    fill=(245, 196, 82) if (is_hl and col_i == 1) else text_hi,
+                    font=f_sub,
+                )
+                draw.text(
+                    (tx + tw + 12, by + 4),
+                    f"Depth ({fd['pad_depth_mm']:.2f}mm · Spectral_r)",
+                    fill=(245, 196, 82) if (is_hl and col_i == 1) else text_lo,
+                    font=f_sub,
+                )
                 draw.text(
                     (tx, by + 208),
                     f"Step {fd['t']:03d}/{fd['T']-1:03d}  |  Outcome: {'SUCCESS' if ep.success else 'FAIL'}",
@@ -400,11 +483,14 @@ def main() -> int:
     ap.add_argument("--fail-verdict", default="FAILED")
     ap.add_argument("--success-verdict", default="PASSED")
     ap.add_argument("--primary-cam", default="head", choices=["head", "overview"])
-    ap.add_argument("--wrist-cam", default="right_wrist", choices=["left_wrist", "right_wrist"])
+    ap.add_argument("--wrist-cam", default="right_wrist", choices=["left_wrist", "right_wrist", "auto"])
     ap.add_argument("--tactile-pad", type=int, default=None)
     ap.add_argument("--metric-keys", nargs="*", default=None)
     ap.add_argument("--speedup", type=float, default=1.0)
     ap.add_argument("--hold-end-s", type=float, default=2.0)
+    ap.add_argument("--highlight-phase", default=None)
+    ap.add_argument("--highlight-hold-s", type=float, default=0.85)
+    ap.add_argument("--highlight-pad", type=int, default=None)
     args = ap.parse_args()
 
     render_split_showcase(
@@ -424,6 +510,9 @@ def main() -> int:
         metric_keys=args.metric_keys,
         speedup=args.speedup,
         hold_end_s=args.hold_end_s,
+        highlight_phase=args.highlight_phase,
+        highlight_hold_s=args.highlight_hold_s,
+        highlight_pad=args.highlight_pad,
     )
     return 0
 
