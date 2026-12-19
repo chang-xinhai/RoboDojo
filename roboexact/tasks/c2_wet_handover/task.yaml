@@ -1,0 +1,63 @@
+task_id: c2_wet_handover
+name: Wet Glass Reagent Bottle Handover
+revision: C2-R21
+status: specification_pending_evaluation
+asset: assets/usd/c2_gl45_wet_50ml.usda
+workspace:
+  table_top_z_m: 0.750
+  bottle_bottom_x_m: [0.365, 0.395]
+  bottle_bottom_y_m: [-0.018, 0.018]
+  bottle_axis: +Z
+  bottle_diameter_mm: 56
+  bottle_height_mm: 105
+  dry_mass_kg: 0.110
+  fluid_mass_kg: 0.050
+quadrant: Q3_Force
+prompt: "Pass the wet glass reagent bottle from the left hand to the right. Keep it supported, limit slip and avoid excessive gripping force."
+physics_hz: 1000
+control_hz: 25
+# R21 candidate parameters for matched policy evaluation, not calibration data.
+# Scalar ranges are uniform, integer ranges include both endpoints.
+# The wet patch starts on the first action after two consecutive overlap observations.
+# Low friction persists until reset. Left pads retain their original friction.
+difficulty:
+  L1:
+    fill_ml: 50
+    wet: true
+    eccentric: true
+    insert_y_mm: 6
+    mu_range: [0.34, 0.41]
+    target_mu: [0.24, 0.30]
+    delay_ticks: [0, 2]
+    ramp_ticks: [3, 5]
+    receiver_stiffness: [1.0, 1.0]
+    pad_mismatch: 0.0
+    flow_speed_mps: [0.0, 0.0]
+  L2:
+    fill_ml: 50
+    wet: true
+    eccentric: true
+    insert_y_mm: 13
+    mu_range: [0.21, 0.30]
+    target_mu: [0.15, 0.19]
+    delay_ticks: [0, 2]
+    ramp_ticks: [2, 5]
+    receiver_stiffness: [0.90, 1.10]
+    pad_mismatch: 0.0
+    flow_speed_mps: [0.0, 0.015]
+  L3:
+    fill_ml: 50
+    wet: true
+    eccentric: true
+    insert_y_mm: 13
+    mu_range: [0.19, 0.24]
+    target_mu: [0.125, 0.145]
+    other_mu: [0.155, 0.18]
+    delay_ticks: [0, 4]
+    ramp_ticks: [2, 5]
+    receiver_stiffness: [0.86, 1.14]
+    pad_mismatch: 0.03
+    flow_speed_mps: [0.01, 0.03]
+# Design limit for simulated per-pad load. The glass is not fractured by the solver.
+ring: {allowable_MPa: 7.0, radius_mm: 27.0, wall_mm: 2.0, axial_band_mm: 14.3}
+evaluation: {peak_per_pad_n: 7.764775916650328, hold_ticks: 12, release_window_ticks: 20}

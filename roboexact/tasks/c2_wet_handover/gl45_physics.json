@@ -1,0 +1,297 @@
+{
+  "task": "c2_wet_handover",
+  "revision": "C2-R21",
+  "frame": "Bottle bottom center, Z up. All inertia tensors use local XYZ axes.",
+  "render": "The USDA is the initial visual layer. WaterBeads, Runoff and WaterFilm are visual only.",
+  "collision": {
+    "newton": "Seven coaxial cylinders on a single body. Set mu at runtime.",
+    "columns_mm": [
+      "z_min",
+      "z_max",
+      "radius"
+    ],
+    "bands": [
+      [
+        0,
+        2.5,
+        25.8
+      ],
+      [
+        2.5,
+        60,
+        28
+      ],
+      [
+        60,
+        65,
+        27
+      ],
+      [
+        65,
+        69,
+        24.8
+      ],
+      [
+        69,
+        73,
+        22
+      ],
+      [
+        73,
+        78.6,
+        21.1
+      ],
+      [
+        78.6,
+        105,
+        25.7
+      ]
+    ],
+    "fingertip_surface": "Use the exterior envelope revolved with 64 azimuthal segments for tactile contact. Do not use internal surfaces."
+  },
+  "insert": {
+    "mass_included_in_dry_body_kg": 0.0145152,
+    "size_m": [
+      0.024,
+      0.014,
+      0.0024
+    ],
+    "z_m": 0.00175
+  },
+  "fluid": {
+    "fill_ml": 50,
+    "mass_kg": 0.05,
+    "runtime": "In WCSPH mode combine the dry rigid body with the 50 g water particles and update /Bottle/Water."
+  },
+  "variants": [
+    {
+      "levels": [
+        "L1"
+      ],
+      "insert_y_mm": -6,
+      "body_for_coupled_fluid": {
+        "mass_kg": 0.11,
+        "center_of_mass_m": [
+          0.0,
+          -0.000791738182,
+          0.047
+        ],
+        "inertia_about_com_kg_m2": [
+          [
+            0.000115825260438,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.000115371666667,
+            -3.9408768e-06
+          ],
+          [
+            0.0,
+            -3.9408768e-06,
+            6.9203593772e-05
+          ]
+        ]
+      },
+      "rigid_fill_reference_only": {
+        "mass_kg": 0.16,
+        "center_of_mass_m": [
+          0.0,
+          -0.00054432,
+          0.037241192287
+        ],
+        "inertia_about_com_kg_m2": [
+          [
+            0.000160128885767,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.000159653744049,
+            -3.090970526e-06
+          ],
+          [
+            0.0,
+            -3.090970526e-06,
+            8.6125141718e-05
+          ]
+        ]
+      }
+    },
+    {
+      "levels": [
+        "L1"
+      ],
+      "insert_y_mm": 6,
+      "body_for_coupled_fluid": {
+        "mass_kg": 0.11,
+        "center_of_mass_m": [
+          0.0,
+          0.000791738182,
+          0.047
+        ],
+        "inertia_about_com_kg_m2": [
+          [
+            0.000115825260438,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.000115371666667,
+            3.9408768e-06
+          ],
+          [
+            0.0,
+            3.9408768e-06,
+            6.9203593772e-05
+          ]
+        ]
+      },
+      "rigid_fill_reference_only": {
+        "mass_kg": 0.16,
+        "center_of_mass_m": [
+          0.0,
+          0.00054432,
+          0.037241192287
+        ],
+        "inertia_about_com_kg_m2": [
+          [
+            0.000160128885767,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.000159653744049,
+            3.090970526e-06
+          ],
+          [
+            0.0,
+            3.090970526e-06,
+            8.6125141718e-05
+          ]
+        ]
+      }
+    },
+    {
+      "levels": [
+        "L2",
+        "L3"
+      ],
+      "insert_y_mm": -13,
+      "body_for_coupled_fluid": {
+        "mass_kg": 0.11,
+        "center_of_mass_m": [
+          0.0,
+          -0.001715432727,
+          0.047
+        ],
+        "inertia_about_com_kg_m2": [
+          [
+            0.000117501037428,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.000115371666667,
+            -8.5385664e-06
+          ],
+          [
+            0.0,
+            -8.5385664e-06,
+            7.0879370761e-05
+          ]
+        ]
+      },
+      "rigid_fill_reference_only": {
+        "mass_kg": 0.16,
+        "center_of_mass_m": [
+          0.0,
+          -0.00117936,
+          0.037241192287
+        ],
+        "inertia_about_com_kg_m2": [
+          [
+            0.000161884270447,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.000159653744049,
+            -6.697102806e-06
+          ],
+          [
+            0.0,
+            -6.697102806e-06,
+            8.7880526398e-05
+          ]
+        ]
+      }
+    },
+    {
+      "levels": [
+        "L2",
+        "L3"
+      ],
+      "insert_y_mm": 13,
+      "body_for_coupled_fluid": {
+        "mass_kg": 0.11,
+        "center_of_mass_m": [
+          0.0,
+          0.001715432727,
+          0.047
+        ],
+        "inertia_about_com_kg_m2": [
+          [
+            0.000117501037428,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.000115371666667,
+            8.5385664e-06
+          ],
+          [
+            0.0,
+            8.5385664e-06,
+            7.0879370761e-05
+          ]
+        ]
+      },
+      "rigid_fill_reference_only": {
+        "mass_kg": 0.16,
+        "center_of_mass_m": [
+          0.0,
+          0.00117936,
+          0.037241192287
+        ],
+        "inertia_about_com_kg_m2": [
+          [
+            0.000161884270447,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.000159653744049,
+            6.697102806e-06
+          ],
+          [
+            0.0,
+            6.697102806e-06,
+            8.7880526398e-05
+          ]
+        ]
+      }
+    }
+  ],
+  "geometry_source": "R17 unchanged",
+  "contact": "See task.yaml and README.md section 4 for pad friction and modulus. Rigid-fill variants are static references only.",
+  "initialization": "The initial liquid velocity varies with difficulty. No additional force is applied at handover."
+}
