@@ -1,0 +1,71 @@
+{
+  "scope": "environment_only",
+  "reference": "R28",
+  "base_k_left_N_mm": 0.54,
+  "extra_k_left_N_mm_per_u": {
+    "L1": 0,
+    "L2": 0,
+    "L3": 0.66
+  },
+  "skip_after_layout": 11,
+  "correlated_noise_half_range": {
+    "support_mu": 0.035,
+    "pinch_mu": 0.045
+  },
+  "levels": {
+    "L1": {
+      "support_mu": [
+        0.6,
+        0.6
+      ],
+      "pinch_mu": [
+        0,
+        0
+      ],
+      "rail_mu": [
+        0,
+        0
+      ],
+      "pressure_tau_s": [
+        0.025,
+        0.025
+      ]
+    },
+    "L2": {
+      "support_mu": [
+        0.6,
+        0.8
+      ],
+      "pinch_mu": [
+        0.035,
+        0.435
+      ],
+      "rail_mu": [
+        0.02,
+        0.1
+      ],
+      "pressure_tau_s": [
+        0.02,
+        0.035
+      ]
+    },
+    "L3": {
+      "support_mu": [
+        0.6,
+        0.95
+      ],
+      "pinch_mu": [
+        0.025,
+        1.1
+      ],
+      "rail_mu": [
+        0.04,
+        0.16
+      ],
+      "pressure_tau_s": [
+        0.02,
+        0.035
+      ]
+    }
+  }
+}

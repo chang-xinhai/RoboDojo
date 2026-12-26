@@ -1,0 +1,197 @@
+{
+  "task_id": "upright_silicone_pouch",
+  "revision": "pouch-v3",
+  "scope": "environment_only",
+  "sampler": "layout.sample(level, episode_seed)",
+  "examples": [
+    {
+      "level": "L1",
+      "episode_seed": 660175031,
+      "evidence": "parameters_only",
+      "sampled": {
+        "STARTZ": 7.903,
+        "FOLD": 1,
+        "CREASE": 48,
+        "TWIST": 1,
+        "MIS": 0.31,
+        "BULGE": 0.85,
+        "PAYLOAD_G": 0.0,
+        "LOAD_S": 0.0,
+        "DRIFT": 0.0,
+        "PEEL": 0.0,
+        "WATER_ML": 0.0,
+        "SHOULDER": 0.19,
+        "GRIPMU": 1.0,
+        "BEND": 17
+      }
+    },
+    {
+      "level": "L2",
+      "episode_seed": 1221,
+      "evidence": "parameters_only",
+      "sampled": {
+        "STARTZ": -9.897,
+        "FOLD": 1,
+        "CREASE": 64,
+        "TWIST": -2.38,
+        "MIS": 0.31,
+        "BULGE": 1.064,
+        "PAYLOAD_G": 1.617,
+        "LOAD_S": 43.55,
+        "DRIFT": -4.733,
+        "PEEL": 0.427,
+        "WATER_ML": 0.0,
+        "SHOULDER": 0.19,
+        "GRIPMU": 1.0,
+        "BEND": 17
+      }
+    },
+    {
+      "level": "L3",
+      "episode_seed": 1221,
+      "evidence": "parameters_only",
+      "sampled": {
+        "STARTZ": -9.897,
+        "FOLD": 1,
+        "CREASE": 64,
+        "TWIST": -2.38,
+        "MIS": 0.31,
+        "BULGE": 1.064,
+        "PAYLOAD_G": 1.617,
+        "LOAD_S": 43.55,
+        "DRIFT": -4.733,
+        "PEEL": 0.427,
+        "WATER_ML": 2,
+        "SHOULDER": 0.19,
+        "GRIPMU": 1.0,
+        "BEND": 17
+      }
+    },
+    {
+      "level": "L1",
+      "episode_seed": 0,
+      "evidence": "parameters_only",
+      "sampled": {
+        "STARTZ": 9.032,
+        "FOLD": 1,
+        "CREASE": 48,
+        "TWIST": 1,
+        "MIS": 0.31,
+        "BULGE": 0.85,
+        "PAYLOAD_G": 0.0,
+        "LOAD_S": 0.0,
+        "DRIFT": 0.0,
+        "PEEL": 0.0,
+        "WATER_ML": 0.0,
+        "SHOULDER": 0.19,
+        "GRIPMU": 1.0,
+        "BEND": 17
+      }
+    },
+    {
+      "level": "L2",
+      "episode_seed": 0,
+      "evidence": "parameters_only",
+      "sampled": {
+        "STARTZ": 9.032,
+        "FOLD": 1,
+        "CREASE": 32,
+        "TWIST": 2.948,
+        "MIS": 0.298,
+        "BULGE": 1.217,
+        "PAYLOAD_G": 2.079,
+        "LOAD_S": 44.47,
+        "DRIFT": -4.514,
+        "PEEL": 0.362,
+        "WATER_ML": 0.0,
+        "SHOULDER": 0.19,
+        "GRIPMU": 1.0,
+        "BEND": 17
+      }
+    },
+    {
+      "level": "L3",
+      "episode_seed": 0,
+      "evidence": "parameters_only",
+      "sampled": {
+        "STARTZ": 9.032,
+        "FOLD": 1,
+        "CREASE": 32,
+        "TWIST": 2.948,
+        "MIS": 0.298,
+        "BULGE": 1.217,
+        "PAYLOAD_G": 2.079,
+        "LOAD_S": 44.47,
+        "DRIFT": -4.514,
+        "PEEL": 0.362,
+        "WATER_ML": 1,
+        "SHOULDER": 0.19,
+        "GRIPMU": 1.0,
+        "BEND": 17
+      }
+    },
+    {
+      "level": "L1",
+      "episode_seed": 1,
+      "evidence": "parameters_only",
+      "sampled": {
+        "STARTZ": -8.277,
+        "FOLD": 1,
+        "CREASE": 48,
+        "TWIST": 1,
+        "MIS": 0.31,
+        "BULGE": 0.85,
+        "PAYLOAD_G": 0.0,
+        "LOAD_S": 0.0,
+        "DRIFT": 0.0,
+        "PEEL": 0.0,
+        "WATER_ML": 0.0,
+        "SHOULDER": 0.19,
+        "GRIPMU": 1.0,
+        "BEND": 17
+      }
+    },
+    {
+      "level": "L2",
+      "episode_seed": 1,
+      "evidence": "parameters_only",
+      "sampled": {
+        "STARTZ": -8.277,
+        "FOLD": -1,
+        "CREASE": 48,
+        "TWIST": -2.243,
+        "MIS": 0.294,
+        "BULGE": 1.111,
+        "PAYLOAD_G": 2.025,
+        "LOAD_S": -50.441,
+        "DRIFT": 4.298,
+        "PEEL": 0.468,
+        "WATER_ML": 0.0,
+        "SHOULDER": 0.19,
+        "GRIPMU": 1.0,
+        "BEND": 17
+      }
+    },
+    {
+      "level": "L3",
+      "episode_seed": 1,
+      "evidence": "parameters_only",
+      "sampled": {
+        "STARTZ": -8.277,
+        "FOLD": -1,
+        "CREASE": 48,
+        "TWIST": -2.243,
+        "MIS": 0.294,
+        "BULGE": 1.111,
+        "PAYLOAD_G": 2.025,
+        "LOAD_S": -50.441,
+        "DRIFT": 4.298,
+        "PEEL": 0.468,
+        "WATER_ML": 1,
+        "SHOULDER": 0.19,
+        "GRIPMU": 1.0,
+        "BEND": 17
+      }
+    }
+  ]
+}

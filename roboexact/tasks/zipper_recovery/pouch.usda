@@ -1,0 +1,13 @@
+#usda 1.0
+(
+    defaultPrim = "Zipper"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+def Xform "Zipper" {
+    def Xform "MaterialFrame" {
+        double3 xformOp:translate = (0, 0, -0.03)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        def Xform "Bag" {}
+    }
+}

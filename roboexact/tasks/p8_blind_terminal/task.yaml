@@ -5,7 +5,11 @@ quadrant: Q4_Probing
 prompt: "Probe the four shielded pin groups by touch. The socket in your right gripper has a blocked upper-middle position. Choose the matching group on your first insertion and seat the socket securely without bending any pin."
 status: reference_rollouts_only
 asset: assets/usd/p8_long_pin_r26.usda
+# Target runtime contract. This task is not registered on this branch.
+physics: MJWarp
 physics_hz: 1000
+tactile_oracle_hz: 250
+max_steps: 500
 control_hz: 25
 workspace:
   station_origin_world_m: [0.316, 0.0, 0.835]

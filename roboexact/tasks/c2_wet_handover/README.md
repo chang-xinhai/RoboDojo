@@ -6,7 +6,7 @@
 
 [Agent 指令](../c2_p8_agent_instructions.json) · [难度配置](task.yaml) · [瓶体 USDA](../../../assets/usd/c2_gl45_wet_50ml.usda) · [物理参数](gl45_physics.json) · [过载推导](LIMIT.md)
 
-**版本范围**　R21 沿用 R17 的瓶体外观和动作接口。本目录记录任务定义、扰动和评分规则。R21 尚未完成仿真与策略评测，运行环境和控制器不在本次提交范围内。
+**版本范围**　R21 沿用 R17 的瓶体外观。第 5 节给出 RoboExact 公共环境的接入规格，并单列历史适配器。当前分支仅含任务定义、物性表和静态资产，尚未注册运行环境或完成 R21 仿真验收。
 
 ## 1. 给执行 Agent 的指令
 
@@ -50,7 +50,7 @@
 - 瓶体为自建的 100 mL 规格 GL45 密封试剂瓶，外径 56 mm、高 105 mm。三档使用同一外观、相同水量和同一评分器。
 - 干瓶质量 110 g，已含 14.5152 g 隐藏配重。配重中心位于瓶底上方 1.75 mm，沿局部 Y 偏置。另装 50 mL 水，质量约 50 g，名义总质量 160 g。
 - 配重偏移 6 mm 或 13 mm 时，按其质量占比计算，静水状态下整瓶质心的横向偏移约为 0.544 或 1.179 mm。水体运动时实际质心随之变化。
-- R21 流体模式使用三维弱可压缩光滑粒子流体动力学（WCSPH），将液体碰壁产生的力和力矩反馈给瓶体，再经接触传到指垫。外壁水珠、水膜是视觉几何，湿滑由指垫接触摩擦控制。当前没有外壁水膜流动、玻璃碎裂或液体外溢求解。
+- R21 流体方案采用三维弱可压缩光滑粒子流体动力学（WCSPH），将液体碰壁产生的力和力矩反馈给瓶体，再经接触传到指垫。外壁水珠、水膜是视觉几何，湿滑由指垫接触摩擦控制。当前没有外壁水膜流动、玻璃碎裂或液体外溢求解。
 
 ## 4. 每局怎样随机化
 
@@ -152,6 +152,20 @@ def sample_c2(seed, level):
 
 ## 5. 策略接口与信息隔离
 
+### 5.1 RoboExact 公共接口
+
+目标为 [RoboExactEnv](../../env/base_env.py) 和 [统一数据类型](../../core/contracts.py)。`task.yaml` 中的 `physics: MJWarp` 指 Newton 1.6.1 的 `SolverMuJoCo` 后端，双臂和瓶体在同一场景中以 1 ms 步长求解。干瓶使用一个刚体、七段同轴圆柱。瓶壁与四个原装 GelSight Mini 的接触走 FlashTac 双向耦合，避免用 MJWarp 再算同一对接触。
+
+- `env.reset(seed)` 返回 `ObservationPacket` 和 `VisibleStateProxy`。工位代理不提供瓶体真实位姿、内部配重和湿滑参数。接入时先按实验组筛选观测，不能直接把完整记录包交给被测策略。
+- 每 40 ms，参考专家 `step(obs, visible_state_proxy)` 返回 `ActionPacket`。`q_target_left` 和 `q_target_right` 各为 7 维关节目标（rad），`gripper_width_left_m` 和 `gripper_width_right_m` 为两手净开度目标（m）。`env.step(action)` 推进 40 个物理子步并返回观测与判分。预热不计入 355 拍预算。
+- 相机按公共 Option B 使用 Isaac Sim 6.2 `isaac_rtx`。`obs.cameras` 中包含头部 D435i 的 RGB、左右 IR 和两台腕部 D405 各自的左右 RGB，共七路原始图。默认 `compute_sgm_depth=False`。额外深度估计须注明来源，不能用真值填补无效像素。
+- 图像组读取 `obs.tactile.tactile_rgb_fov`。估力组只取规定的估计字段。250 Hz 力学参考量留给评分和复核。无触觉对照应同时关闭关节力矩和估计腕部力矩通道。
+- WCSPH 负责瓶内液体。若采用 [任务子步接口](../base_task.py) 的 `apply_substep_forces_wp`，要将液体对瓶壁的合力与合力矩每子步回写一次，保留粒子侧等大反向作用。重置后需复核总质量、动量交换与 CUDA Graph 兼容性。公共环境不自动提供此流体扩展。
+
+### 5.2 历史适配器与可选观测
+
+以下平坦字典、`@` 模式名和深度字段仅用于解释独立实验。外接程序应把两组关节角和两项开度映射至上面的 `ActionPacket`。`instruction` 取自任务指令表。
+
 R21 适配器每局调用一次 `Policy.reset()`，随后每 40 ms 调用 `Policy.act(obs)`。输入是平坦字典，输出是长度 16 的绝对目标向量。接口依赖配套 RoboExact 运行环境，单独载入瓶子不能调用该接口。
 
 | 字段或模式 | 精确内容 |
@@ -160,7 +174,7 @@ R21 适配器每局调用一次 `Policy.reset()`，随后每 40 ms 调用 `Polic
 | 本体状态 | `q_left`、`qd_left`、`q_right`、`qd_right` 各为 float32[7]，单位 rad 或 rad/s。`gripper_width_left_m` 和 `gripper_width_right_m` 为标量 |
 | 末端位姿 | `ee_pose_left_w`、`ee_pose_right_w` 为 float32[7]，顺序 `x,y,z,qx,qy,qz,qw`，平移单位 m |
 | `rgb` | `head_rgb`、`left_wrist_rgb_left`、`right_wrist_rgb_left` 各为 uint8[480,848,3] |
-| `raw7` | 默认视觉配置。在三路 RGB 上增加 `head_ir_left`、`head_ir_right` 两路 uint8[480,848] 及两只腕部的 `rgb_right` 彩色图 |
+| `raw7` | 旧适配器的默认视觉配置。在三路 RGB 上增加 `head_ir_left`、`head_ir_right` 两路 uint8[480,848] 及两只腕部的 `rgb_right` 彩色图 |
 | `rgbd`、`rgbd_all` | 三路 RGB 加头部深度，后者再加左右腕深度。按 `head`、`left_wrist`、`right_wrist` 前缀输出 `*_depth_m` 和 `*_depth_valid`，分别为 float32 和 bool，尺寸均为 [480,848] |
 
 深度是头部主动红外双目和腕部 RGB 双目的估计光轴距离，单位 m。无效像素为 0，使用掩码过滤。没有仿真真值深度回退。`initial_only` 只在第 0 拍提供头部 RGB，不能与深度模式并用。R17 的首帧定位试验不代表全程 RGB-D 评测。

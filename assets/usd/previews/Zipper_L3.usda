@@ -1,0 +1,18 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    subLayers = [@../Zipper_Recovery.usda@]
+)
+
+over "World"
+{
+    over "ZipperCell" (
+        variants = {
+            string difficulty = "L3"
+        }
+    )
+    {
+    }
+}

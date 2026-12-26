@@ -1,0 +1,102 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def Xform "CableCell" (
+        customData = {
+            string scope = "Static visual asset. Dynamics and sensor bindings are not embedded. Units: metres."
+        }
+        variants = {
+            string difficulty = "L2"
+        }
+        prepend variantSets = "difficulty"
+    )
+    {
+        double3 xformOp:translate = (0.345, 0, 0.75)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        variantSet "difficulty" = {
+            "L1" {
+                def Xform "Workpiece" (
+                    prepend references = @./layers/Cable_Routing_L1.usdc@</Asset>
+                )
+                {
+                }
+
+            }
+            "L2" {
+                def Xform "Workpiece" (
+                    prepend references = @./layers/Cable_Routing_L2.usdc@</Asset>
+                )
+                {
+                }
+
+            }
+            "L3" {
+                def Xform "Workpiece" (
+                    prepend references = @./layers/Cable_Routing_L3.usdc@</Asset>
+                )
+                {
+                }
+
+            }
+        }
+    }
+
+    def Xform "Preview"
+    {
+        def Cube "Table" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </World/Preview/TableMaterial>
+            color3f[] primvars:displayColor = [(0.26, 0.299, 0.325)]
+            double size = 1
+            float3 xformOp:scale = (1.15, 1.48, 0.038)
+            double3 xformOp:translate = (0.3, 0, 0.731)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Material "TableMaterial"
+        {
+            token outputs:surface.connect = </World/Preview/TableMaterial/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.26, 0.299, 0.325)
+                float inputs:metallic = 0.35
+                float inputs:roughness = 0.62
+                token outputs:surface
+            }
+        }
+
+        def DomeLight "Fill"
+        {
+            float inputs:intensity = 530
+        }
+
+        def RectLight "Softbox"
+        {
+            float inputs:height = 0.65
+            float inputs:intensity = 2050
+            float inputs:width = 0.78
+            double3 xformOp:translate = (0.08499999999999996, -0.21, 1.7)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Camera "Inspection"
+        {
+            float2 clippingRange = (0.002, 20)
+            float focalLength = 27
+            float horizontalAperture = 24
+            float verticalAperture = 13.5
+            matrix4d xformOp:transform = ( (0.35713746626659154, -0.9340518348510854, 0, 0), (0.5850763976944569, 0.22370568147141, 0.7795135514782859, 0), (-0.7281060630495789, -0.27839349469542723, 0.6263853630647114, 0), (-0.3350000000000001, -0.25999999999999995, 1.3600000000000005, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+}

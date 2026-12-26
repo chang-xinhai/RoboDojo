@@ -1,0 +1,494 @@
+{
+  "task_id": "cable_buckling_recovery",
+  "revision": "Newton-1",
+  "status": "integration_candidate",
+  "asset": "assets/usd/Cable_Routing.usda",
+  "prompt": "Feed the orange cable through both guides from the roller side. If it jams, release the load and correct the feed. Catch the emerging end with the right gripper, draw it through and hold it steady without kinking or dropping the cable.",
+  "layout": "layout.py",
+  "random_order": [
+    "dx_mm",
+    "dy_mm",
+    "yaw_deg",
+    "EI_Nm2",
+    "mu_guide",
+    "curl_per_m",
+    "abs_x_mm",
+    "sign_random",
+    "start_z_mm",
+    "mu_pad",
+    "speed_mm_s"
+  ],
+  "levels": {
+    "L1": {
+      "xy_mm": 3,
+      "yaw_deg": 2,
+      "bore_mm": 16,
+      "outlet_dx_mm": 0,
+      "EI_Nm2": [
+        0.00135,
+        0.00165
+      ],
+      "mu_guide": [
+        0.2,
+        0.28
+      ],
+      "curl_per_m": [
+        -0.18,
+        0.18
+      ],
+      "abs_x_mm": [
+        0,
+        1.5
+      ],
+      "start_z_mm": [
+        0.3,
+        1.3
+      ],
+      "mu_pad": [
+        0.5,
+        0.62
+      ],
+      "speed_mm_s": [
+        80,
+        90
+      ]
+    },
+    "L2": {
+      "xy_mm": 8,
+      "yaw_deg": 5,
+      "bore_mm": 14,
+      "outlet_dx_mm": 0.6,
+      "EI_Nm2": [
+        0.00086,
+        0.00135
+      ],
+      "mu_guide": [
+        0.25,
+        0.48
+      ],
+      "curl_per_m": [
+        -0.6,
+        0.6
+      ],
+      "abs_x_mm": [
+        0,
+        9.5
+      ],
+      "start_z_mm": [
+        3.2,
+        4.8
+      ],
+      "mu_pad": [
+        0.43,
+        0.6
+      ],
+      "speed_mm_s": [
+        80,
+        100
+      ]
+    },
+    "L3": {
+      "xy_mm": 15,
+      "yaw_deg": 8,
+      "bore_mm": 12,
+      "outlet_dx_mm": 1.35,
+      "EI_Nm2": [
+        0.00062,
+        0.00123
+      ],
+      "mu_guide": [
+        0.35,
+        0.61
+      ],
+      "curl_per_m": [
+        -1,
+        1
+      ],
+      "abs_x_mm": [
+        0,
+        11.5
+      ],
+      "start_z_mm": [
+        3.4,
+        5.7
+      ],
+      "mu_pad": [
+        0.32,
+        0.62
+      ],
+      "speed_mm_s": [
+        75,
+        108
+      ]
+    }
+  },
+  "limits": {
+    "curvature_per_m": 35,
+    "axial_strain": 0.012,
+    "penetration_mm": 0.4,
+    "tolerated_slip_mm": 12,
+    "min_tailout_mm": 55,
+    "min_right_draw_mm": 17,
+    "hold_s": 0.32,
+    "max_hold_delta_mm": 2,
+    "timeout_s": 18
+  },
+  "assumptions": "All material ranges and protection limits are uncalibrated benchmark hypotheses. Not cable ratings.",
+  "physics": "MJWarp",
+  "physics_hz": 1000,
+  "control_hz": 25,
+  "tactile_oracle_hz": 250,
+  "max_steps": 450,
+  "layout_contract": {
+    "version": "35.0",
+    "scope": "L3 infeed selector and metadata for the fixed sampler and evaluator.",
+    "scene_axes": {
+      "rod_mm": [
+        "u",
+        "x",
+        "z"
+      ],
+      "expert_mm": [
+        "x",
+        "u",
+        "z"
+      ],
+      "origin_world_mm": [
+        "345 + dx_mm",
+        "dy_mm",
+        814
+      ],
+      "positive_u_world": [
+        "sin(yaw)",
+        "-cos(yaw)",
+        0
+      ],
+      "positive_x_world": [
+        "cos(yaw)",
+        "sin(yaw)",
+        0
+      ],
+      "positive_z_world": [
+        0,
+        0,
+        1
+      ],
+      "proxy_origin_shift_world_mm": [
+        0,
+        0,
+        4.4
+      ],
+      "guide_centers_u_mm": [
+        -27,
+        27
+      ],
+      "guide_exit_u_mm": 51.722,
+      "roller_centers_u_mm": [
+        -148,
+        -69
+      ],
+      "throat_u_mm": [
+        -46.177,
+        -7.823,
+        7.823,
+        46.177
+      ],
+      "throat_center_x_mm": [
+        0,
+        0,
+        "outlet_dx_mm",
+        "outlet_dx_mm"
+      ],
+      "body_radius_mm": 5,
+      "tip_radius_mm": 4.62,
+      "nodes": 95,
+      "length_mm": 380
+    },
+    "primary": {
+      "generator": "numpy.random.default_rng(seed)",
+      "seed": "Python int >= 0",
+      "order_key": "random_order",
+      "uniform": "Draw dx_mm and dy_mm separately from [-xy_mm, xy_mm], yaw_deg from [-yaw_deg, yaw_deg]. Other range pairs are uniform. The sign_random draw uses rng.random().",
+      "start_x_mm": "abs_x_mm * (+1 if sign_random >= 0.5 else -1)",
+      "initial_tip_center_mm": [
+        -59.62,
+        "feeder_mm + start_x_mm",
+        "start_z_mm"
+      ],
+      "level_constants": [
+        "bore_mm",
+        "outlet_dx_mm"
+      ],
+      "speed_usage": "Nominal feed command only. Frozen default reference expert caps all three levels at 2.35 mm per control step before other limits."
+    },
+    "auxiliary": {
+      "generator": "numpy.random.default_rng(numpy.random.SeedSequence([28, seed]))",
+      "namespace": 28,
+      "order": [
+        "feeder_sign",
+        "feeder_abs_mm",
+        "mu_static_base",
+        "handoff_u_delta_mm",
+        "handoff_x_base_mm",
+        "handoff_z_base_mm",
+        "lead_curl_base",
+        "lead_pitch_base"
+      ],
+      "feeder_sign_choice": [
+        -1,
+        1
+      ],
+      "uniform": {
+        "mu_static_base": [
+          0.72,
+          1.16
+        ],
+        "handoff_u_delta_mm": [
+          -6,
+          7
+        ],
+        "handoff_x_base_mm": [
+          -1.2,
+          1.2
+        ],
+        "handoff_z_base_mm": [
+          -1,
+          1
+        ],
+        "lead_curl_base": [
+          -3.5,
+          3.5
+        ],
+        "lead_pitch_base": [
+          -2,
+          2
+        ]
+      },
+      "handoff_u_center_mm": 80,
+      "formulas": {
+        "feeder_mm": "feeder_sign * feeder_abs_mm",
+        "mu_static": "max(mu_guide, f * mu_static_base)",
+        "handoff_u_mm": "80 + f * handoff_u_delta_mm",
+        "handoff_x_mm": "f * handoff_x_base_mm",
+        "handoff_z_mm": "f * handoff_z_base_mm",
+        "lead_curl": "f * lead_curl_base (1/m)",
+        "lead_pitch": "f * lead_pitch_base (1/m)"
+      },
+      "levels": {
+        "L1": {
+          "f": 0,
+          "feeder_abs_mm": [
+            0,
+            0
+          ],
+          "mu_static": [
+            0.2,
+            0.28
+          ],
+          "handoff_u_mm": [
+            80,
+            80
+          ],
+          "handoff_x_mm": [
+            0,
+            0
+          ],
+          "handoff_z_mm": [
+            0,
+            0
+          ],
+          "lead_curl": [
+            0,
+            0
+          ],
+          "lead_pitch": [
+            0,
+            0
+          ]
+        },
+        "L2": {
+          "f": 0.5,
+          "feeder_abs_mm": [
+            0.6,
+            2.7
+          ],
+          "mu_static": [
+            0.36,
+            0.58
+          ],
+          "handoff_u_mm": [
+            77,
+            83.5
+          ],
+          "handoff_x_mm": [
+            -0.6,
+            0.6
+          ],
+          "handoff_z_mm": [
+            -0.5,
+            0.5
+          ],
+          "lead_curl": [
+            -1.75,
+            1.75
+          ],
+          "lead_pitch": [
+            -1,
+            1
+          ]
+        },
+        "L3": {
+          "f": 1,
+          "feeder_abs_mm": [
+            2,
+            6.3
+          ],
+          "mu_static": [
+            0.72,
+            1.16
+          ],
+          "handoff_u_mm": [
+            74,
+            87
+          ],
+          "handoff_x_mm": [
+            -1.2,
+            1.2
+          ],
+          "handoff_z_mm": [
+            -1,
+            1
+          ],
+          "lead_curl": [
+            -3.5,
+            3.5
+          ],
+          "lead_pitch": [
+            -2,
+            2
+          ]
+        }
+      }
+    },
+    "visible_objects": {
+      "fixture": {
+        "origin_m": "shifted proxy origin, rounded to 5 decimals",
+        "yaw_deg": "rounded to 3 decimals",
+        "outlet_mm": "outlet_dx_mm",
+        "feed_mm_s": "speed_mm_s rounded to 2 decimals"
+      },
+      "cable": {
+        "pickup_offset_mm": [
+          "feeder_mm rounded to 3 decimals",
+          0
+        ],
+        "receiving_window_mm": [
+          "handoff_x_mm",
+          "handoff_u_mm",
+          "handoff_z_mm"
+        ],
+        "diameter_mm": 10
+      }
+    },
+    "reference_expert": {
+      "left_target_mm": [
+        "pickup_offset_mm[0]",
+        -122,
+        "pickup_offset_mm[1]"
+      ],
+      "right_target_mm": [
+        "outlet_mm + receiving_window_mm[0]",
+        "receiving_window_mm[1]",
+        "receiving_window_mm[2]"
+      ],
+      "coordinate_order": [
+        "x",
+        "u",
+        "z"
+      ],
+      "per_step_cap_mm": 2.35,
+      "initial_feed_goal_mm": 156,
+      "max_retractions": 4,
+      "feedback": "4 fingertip RGB images, 180x240 pixels, plus proprioception and staging. No simulator force or object truth.",
+      "receive": "Use bilateral RGB patch support and a short axial test before releasing the left side. No oracle contact input."
+    },
+    "evaluator": {
+      "first_ignored_ticks": 40,
+      "contact_both_pads_gt_N": 0.035,
+      "throat_tolerance_mm": 0.25,
+      "contiguous_overlap_ms": 10,
+      "force_balance_limit_N": 0.003,
+      "hold_window_samples": 320,
+      "hold_reference": "maximum Euclidean distance from each tip-center sample to the final sample",
+      "draw_reference": "tip axial coordinate on last joint grip before left release; simultaneous assist is not solo draw",
+      "jam": {
+        "window_ms": 120,
+        "left_only": true,
+        "min_advance_mm": 3,
+        "tip_to_jaw_fraction_lt": 0.2,
+        "guide_load_gt_N": 0.04,
+        "min_load_ms": 80,
+        "slip_gt_mm": 0.8,
+        "or_curvature_growth_gt_per_m": 0.6,
+        "recovery_gain_gt_mm": 5,
+        "first_event_only": true
+      },
+      "jam_required": false,
+      "retraction_required": false,
+      "handover": "10 contiguous ms on the threaded cable arm a candidate. Loss of right grip while still held by left cancels it. Commit at left release with the right still loaded. After commitment a right drop is terminal.",
+      "slip_reference": "3-D closest material segment extended tangentially past ends only for measurement. Per continuous two-pad grasp. R34 clamped value logged only."
+    },
+    "outlet_insert": {
+      "levels": [
+        "L3"
+      ],
+      "revision": "R33",
+      "shape": "conical",
+      "length_mm": 10.0,
+      "entrance_radius_mm": 9.45,
+      "end_radius_mm": 6.14,
+      "u_intervals_mm": [
+        [
+          -20.178,
+          -10.178
+        ],
+        [
+          33.822,
+          43.822
+        ]
+      ],
+      "center_x_start_mm": [
+        0.0,
+        0.0
+      ],
+      "center_x_end_mm": [
+        0.0,
+        1.35
+      ],
+      "throats_unchanged": true,
+      "source": "rod.py:profile",
+      "affects_dynamics": true
+    },
+    "l3_infeed": {
+      "default": "standard",
+      "standard": {
+        "feeder_abs_mm": [
+          2.0,
+          6.3
+        ]
+      },
+      "entry_edge": {
+        "feeder_abs_mm": [
+          5.75,
+          6.3
+        ]
+      },
+      "unit": "mm",
+      "sign": "same draw as auxiliary stream",
+      "scope": "L3 only; select task.entry_profile before reset. All other draws and scoring are unchanged."
+    }
+  },
+  "name": "Bimanual cable threading and jam recovery",
+  "contact": "FlashTac + discrete elastic rod",
+  "quadrant": "Q3_Force"
+}

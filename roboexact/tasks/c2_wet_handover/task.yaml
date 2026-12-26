@@ -14,7 +14,11 @@ workspace:
   fluid_mass_kg: 0.050
 quadrant: Q3_Force
 prompt: "Pass the wet glass reagent bottle from the left hand to the right. Keep it supported, limit slip and avoid excessive gripping force."
+# Target runtime contract. This task is not registered on this branch.
+physics: MJWarp
 physics_hz: 1000
+tactile_oracle_hz: 250
+max_steps: 355
 control_hz: 25
 # R21 candidate parameters for matched policy evaluation, not calibration data.
 # Scalar ranges are uniform, integer ranges include both endpoints.

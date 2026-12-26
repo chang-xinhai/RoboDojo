@@ -1,0 +1,82 @@
+task_id: upright_silicone_pouch
+revision: pouch-v3
+status: integrated_pending_validation
+name: Bimanual ridge tracking and pouch closure
+prompt: "Lift the standing pouch by its left end. With the other hand, follow the narrow ridge in one continuous press. Recheck and correct gaps as needed, put the pouch down and release both hands."
+quadrant: Q3_Force
+physics: MJWarp
+contact: FlashTac + deformable pouch cross sections
+control_hz: 25
+max_steps: 350
+physics_hz: 1000
+tactile_oracle_hz: 250
+flashtac_kv_tau_s: 0.0005
+requires_dynamic_contact: true
+cuda_graph: false
+workspace:
+  origin_m: [0.36, 0, 0.87]
+  table_z_m: 0.750
+  length_mm: 240
+  pitch_mm: 16
+  presealed_segments: 6
+  extra_grip_face_mm: 0.445
+  start_left_mm: [0, 104, 33]
+  start_right_mm: [0, 16, 64]
+  initial_gap_mm: 20
+asset: assets/usd/upright_silicone_pouch.usda
+# Global poses are fixed. Only local shape, load and right-hand execution vary.
+# Declarative metadata below documents the reference implementation.
+layout:
+  frame: world_z_up
+  material_axis_world: [0, -1, 0]
+  section_centers_mm: [-112, -96, -80, -64, -48, -32, -16, 0, 16, 32, 48, 64, 80, 96, 112]
+  fixed_world_pose: true
+  fixed_initial_hand_poses: true
+  grip_sections_one_based: [1, 2, 3]
+  sweep_first_last_one_based: [7, 15]
+  examples: layout_examples.json
+  examples_scope: environment_only
+  reference_usda: {level: L1, episode_seed: 1221}
+  actuator_height_blend_gap_mm: {zero: 16.0, full: 13.5}
+  drift_gaussian_travel_mm: {center: 52.0, sigma: 13.0}
+  optical_hz: 25
+  diagnostic_wrench_hz: 250
+# For signed_* draw a sign and a uniform magnitude. Enumerated choices
+# are crease_center_mm, fold_sign and sliding_mass_water_equivalent_ml.
+difficulty:
+  L1:
+    signed_start_error_mm: [6.0, 10.0]
+    crease_center_mm: [48]
+    fold_sign: [1]
+    twist_deg: 1
+    bulge_mm: 0.85
+    inner_offset_mm: 0.31
+  L2:
+    inherits: L1
+    crease_center_mm: [32, 48, 64]
+    fold_sign: [-1, 1]
+    signed_twist_deg: [1.5, 3.0]
+    inner_offset_mm: [0.24, 0.36]
+    bulge_mm: [0.85, 1.25]
+    mass_g: [1.0, 2.3]
+    signed_mass_location_mm: [28, 74]
+    signed_drift_mm: [3, 6]
+    spring_force_n: [0.30, 0.52]
+  L3:
+    inherits: L2
+    sliding_mass_water_equivalent_ml: [1, 2]
+evaluation:
+  # Versioned reference thresholds implemented by score.py.
+  work_gap_inclusive_mm: 11.8
+  lift_min_clearance_exclusive_mm: 0.1
+  min_interarm_clearance_exclusive_mm: 0.0
+  hold_ms: 400
+  independent_lift_ms: 40
+  placement_window_ms: 40
+  placement_max_clearance_mm: 0.1
+  stable_segments: 15
+  initial_latches: "111111000000000"
+  contact_threshold_n: 0.05
+  release_threshold_n: 0.01
+  maximum_dose_exclusive: 1.0
+  check_water_tightness: false
